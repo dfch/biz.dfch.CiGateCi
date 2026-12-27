@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Ronald Rink, d-fens GmbH, https://d-fens.ch
+
+# Set up the tools for one gate job (feat-1-ci-gate-standard, REQ-005): uv and just, both
+# pinned. Python comes from uv: `uv run` installs the version of .python-version.
+#
+# Each version here equals tools/versions.env (UV_VERSION, JUST_VERSION); `just
+# check-pins` fails when one of them differs. Change a version in tools/versions.env and
+# here in the same commit.
+name: Set up the gate tools
+description: Install uv and just, pinned to tools/versions.env.
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # astral-sh/setup-uv v10.4.2
+      with:
+        version: "0.13.17"
+
+    # setup-uv puts the uv tool folder on the PATH, so the tool below is found in the next
+    # steps without a write to $GITHUB_PATH.
+    - name: Install just
+      shell: bash
+      run: uv tool install rust-just==1.60.0

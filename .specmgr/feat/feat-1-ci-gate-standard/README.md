@@ -3,7 +3,7 @@ created: '2026-12-27T14:10:03.423Z'
 id: feat-1-ci-gate-standard
 status: progress
 type: feat
-updated: '2026-12-27T15:33:30.156Z'
+updated: '2026-12-27T15:35:03.014Z'
 version: 1.0.0
 ---
 
@@ -140,10 +140,10 @@ Version set to align at adoption (D4): just 1.60.0, uv 0.13.17, zizmor 1.33.1, p
 
 #### Phase 120: CI and hooks
 
-- [ ] Task 120.100: `.github/actions/setup/action.yml` composite (uv + just pinned, GraphMgr pattern).
-- [ ] Task 120.110: `.github/workflows/ci.yml` — one job per gate, SHA-pinned checkout, `contents: read`, `persist-credentials: false`, per-job timeouts, concurrency group.
-- [ ] Task 120.120: `.pre-commit-config.yaml` — local `language: system` hooks calling only `just` recipes; commit-msg Conventional Commits (REQ-009).
-- [ ] Task 120.130: `.github/zizmor.yml`; required checks in the ruleset (owner step, documented).
+- [x] Task 120.100: `.github/actions/setup/action.yml` composite (uv + just pinned, GraphMgr pattern).
+- [x] Task 120.110: `.github/workflows/ci.yml` — one job per gate, SHA-pinned checkout, `contents: read`, `persist-credentials: false`, per-job timeouts, concurrency group.
+- [x] Task 120.120: `.pre-commit-config.yaml` — local `language: system` hooks calling only `just` recipes; commit-msg Conventional Commits (REQ-009).
+- [x] Task 120.130: `.github/zizmor.yml`; required checks in the ruleset (owner step, documented).
 - [ ] Task 120.140: Dogfood loop — run every job locally, iterate until the repo's own CI is green (ACC-001).
 
 #### Phase 130: SpecMgr documents
@@ -180,7 +180,7 @@ Version set to align at adoption (D4): just 1.60.0, uv 0.13.17, zizmor 1.33.1, p
 
 ### Current Status
 
-**As of 2026-12-27**: Phase 110 done - the repository gates itself. All nine standard gates exist in `tools/gates/` and pass locally (check-standard, check-pins, check-sudo, workflow-scan, check-workflows, commit-check, validate, reuse-lint, secret-scan); `uv.lock` is generated; ruff is clean; the marker manifest (13 files, standard 0.0.0) is vendored and pinned; and `tests/` (23 tests) covers the gates on good and bad input, including the check-standard drift cases of ACC-003. Next: Phase 120 (the CI workflow, the composite setup action, the pre-commit hooks and the ruleset) until the repository's own CI is green.
+**As of 2026-12-27**: Phase 120 core done - the repository has CI. `.github/workflows/ci.yml` defines 11 jobs (one per gate, plus lint-python and test-gates), each running exactly one `just` recipe, with SHA-pinned checkout, `contents: read`, `persist-credentials: false`, per-job timeouts and a concurrency group; `.github/actions/setup` installs the pinned uv and just; `.github/zizmor.yml` disables the self-repository audit (as GraphMgr does, because actionlint 1.7.12 does not accept the `$/` syntax zizmor suggests). Verified locally: check-workflows (11 jobs, 0 shape problems, actionlint exit 0), check-pins (23 `uses:`, 5 pins, 0 fail), workflow-scan (no findings), and all nine gates plus 23 tests pass. The branch-protection ruleset (required checks) is an owner step. Next: push `feat-1` and confirm the GitHub CI run is green (task 120.140, ACC-001), then Phase 130 (the SpecMgr SOP/TXT docs).
 
 ### Blockers
 
@@ -189,6 +189,10 @@ Version set to align at adoption (D4): just 1.60.0, uv 0.13.17, zizmor 1.33.1, p
 ### Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+#### 2026-12-27T15:35:03.014Z - Phase 120: CI workflow, setup action and zizmor config
+
+`.github/workflows/ci.yml` (11 jobs, one `just` recipe each), `.github/actions/setup` (pinned uv + just) and `.github/zizmor.yml` (the self-repository audit disabled, as GraphMgr) are in place and verified by their own gates: check-workflows (0 shape problems, actionlint exit 0), check-pins (0 fail) and workflow-scan (no findings). The ruleset (required checks) is an owner step; task 120.140 (the GitHub CI run green) awaits the push.
 
 #### 2026-12-27T15:33:30.156Z - Phase 110: the standard is self-adopted
 

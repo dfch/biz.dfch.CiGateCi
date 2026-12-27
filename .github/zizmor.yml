@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Ronald Rink, d-fens GmbH, https://d-fens.ch
+
+# Configuration of zizmor (the gate workflow-scan, tools/gates/workflow_scan.py;
+# feat-1-ci-gate-standard, task 120.130). Taken from the GraphMgr feat-25 configuration.
+rules:
+  # zizmor suggests `uses: $/.github/actions/...` for the local actions.
+  # actionlint 1.7.12 (ACTIONLINT_IMAGE, the gate check-workflows) does not
+  # accept this syntax yet, so the workflows keep `./.github/actions/...`.
+  # Check again with the next version of actionlint.
+  self-repository:
+    disable: true
