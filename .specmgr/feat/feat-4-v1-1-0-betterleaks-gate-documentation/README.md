@@ -4,7 +4,7 @@ created: '2026-12-27T18:09:44.873+01:00'
 id: feat-4-v1-1-0-betterleaks-gate-documentation
 status: planning
 type: feat
-updated: '2026-12-27T18:24:03.135+01:00'
+updated: '2026-12-27T19:07:09.027+01:00'
 version: 1.0.0
 ---
 
@@ -107,11 +107,11 @@ Order of work: code first (betterleaks, recipes, gates), then the English docume
 
 #### Phase 110: betterleaks switch
 
-- [ ] Task 110.100: Set up the worktree (uv sync; pre-commit install) so the local gates run.
-- [ ] Task 110.110: Verify the betterleaks v2.0.3 facts against the real release (image path, CLI flags, cosign identity) and capture the digest.
-- [ ] Task 110.120: versions.env: BETTERLEAKS_IMAGE replaces GITLEAKS_IMAGE; check_pins.py REQUIRED_KEYS and the tests/test_check_pins.py fixture follow.
-- [ ] Task 110.130: secret_scan.py: the betterleaks v2 offline scan (--redact, exit 1 on a finding, no -v/--validate) and the --root seam; the worktree-aware mount and safe.directory stay; the justfile secret-scan comment and the tests/test_wrappers.py docstring lose the gitleaks name.
-- [ ] Task 110.140: The seeded-secret test: a scratch repo built at runtime under the test tmp dir (outside the working tree, removed afterwards) and a Docker skip marker; secret-scan passes on the repository and fails on the fixture; the phase-end commit regenerates the manifest (standard_version stays 0.0.0 until the release recipe) and the standard.env pin (check-standard green).
+- [x] Task 110.100: Set up the worktree (uv sync; pre-commit install) so the local gates run.
+- [x] Task 110.110: Verify the betterleaks v2.0.3 facts against the real release (image path, CLI flags, cosign identity) and capture the digest.
+- [x] Task 110.120: versions.env: BETTERLEAKS_IMAGE replaces GITLEAKS_IMAGE; check_pins.py REQUIRED_KEYS and the tests/test_check_pins.py fixture follow.
+- [x] Task 110.130: secret_scan.py: the betterleaks v2 offline scan (--redact, exit 1 on a finding, no -v/--validate) and the --root seam; the worktree-aware mount and safe.directory stay; the justfile secret-scan comment and the tests/test_wrappers.py docstring lose the gitleaks name.
+- [x] Task 110.140: The seeded-secret test: a scratch repo built at runtime under the test tmp dir (outside the working tree, removed afterwards) and a Docker skip marker; secret-scan passes on the repository and fails on the fixture; the phase-end commit regenerates the manifest (standard_version stays 0.0.0 until the release recipe) and the standard.env pin (check-standard green).
 
 #### Phase 120: New recipes and gates
 
@@ -156,7 +156,7 @@ Order of work: code first (betterleaks, recipes, gates), then the English docume
 
 ### Current Status
 
-**As of 2026-12-27**: feat-4 created from issue #4 and the TSK 8c408671 handoff and revised after two refinement passes. The first pass fixed the REUSE gap for the generated de/fr READMEs, the missing acceptance criteria, the verify-tools scope against the real setup action, the README build ordering, the TSK staleness trap and the manifest batching. The second pass fixed the specmgr version probe (the version subcommand, not --version), added the check-translations test seam, reconciled the gate-run lists (REQ-008 with ACC-008), and noted the README typed citations, the close-out ordering and the manifest version default. The plan is implementation-ready. The owner confirmed the open decisions of the handoff; they are recorded as D15-D20 below. The worktree carries branch feat-4 from dev; nothing is implemented yet.
+**As of 2026-12-27 (phase 110 complete)**: the betterleaks switch is implemented and every local gate is green. The worktree is set up (uv sync; pre-commit install, the commit-msg hook shared via the common .git). betterleaks v2.0.3 is verified against the real release before the pin - every handoff claim holds (image, offline scan flags, cosign keyless signature via GitHub Actions) - and is pinned as BETTERLEAKS_IMAGE in tools/versions.env (GITLEAKS_IMAGE gone; check-pins follows); the cosign identity is recorded for the version-table TXT (phase 130). secret_scan.py runs the verified v2 offline git scan (--redact, --exit-code 1, no -v/--validate) with the --root DIR seam; the worktree-aware mount and safe.directory stay. The seeded-secret test builds a scratch repo at runtime under the test tmp dir (removed afterwards) with a Docker skip marker: the gate exits 1 with a redacted finding on the fixture and 0 on a clean repo; secret-scan passes on the repository. The manifest is regenerated (standard_version 0.0.0 until the release recipe) and the standard.env pin updated; check-standard is green. The TSK 8c408671 items 2, 3 and 5 are ticked. Next: phase 120 (the new recipes and gates), then the English documents, the translations, the README, the quality gate and the release.
 
 ### Blockers
 
@@ -165,6 +165,10 @@ Order of work: code first (betterleaks, recipes, gates), then the English docume
 ### Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+#### 2026-12-27T18:07:01.000Z - Phase 110: betterleaks switch
+
+Phase 110 complete. The worktree is set up (uv sync; pre-commit install - the commit-msg hook lives in the common .git and is shared across worktrees). betterleaks v2.0.3 was verified against the real release before the pin and every handoff claim holds: ghcr.io/betterleaks/betterleaks:v2.0.3 exists and pulls (multi-arch OCI index, linux/amd64 and linux/arm64), the index digest is sha256:71cbc4c4a4e5778ee99f178c0ddd1cfd5c7df2619c95b159fe3514e0dab27cf3 (captured via docker buildx imagetools inspect; recorded in versions.env as BETTERLEAKS_IMAGE), the CLI offers the offline git scan (`betterleaks git <repo>` with --redact, --no-banner and --exit-code, whose default is already 1), and -v/--validate plus -a/--analyze are the provider-checking modes that must not be used (the gate passes neither). The image is cosign-signed keyless: the signature verifies against the digest (cosign 3.1.7, installed for the check) with OIDC issuer https://token.actions.githubusercontent.com and certificate identity https://github.com/betterleaks/betterleaks/.github/workflows/release.yml@refs/tags/v2.0.3 (Fulcio, sigstore intermediate) - the identity to record in the version-table TXT (phase 130). Empirical checks against the pinned container: a runtime scratch repo with a seeded secret exits 1 with the finding REDACTED (rule generic-api-key), a clean scratch repo exits 0, and a linked worktree whose common dir is mounted at the same path walks the full history through the .git file indirection (a history-only secret is found; no --allow-external-objects needed). Implemented: versions.env BETTERLEAKS_IMAGE replaces GITLEAKS_IMAGE (the comment block above it names no scanner); check_pins.py REQUIRED_KEYS and the tests/test_check_pins.py fixture follow; secret_scan.py runs the verified v2 invocation and gains the --root DIR seam (the check_standard.py pattern, GateError on a bad path), keeping the worktree-aware mount, the read-only repo mount and the safe.directory env; the justfile secret-scan comment and the tests/test_wrappers.py docstring lose the gitleaks name. New test tests/test_secret_scan.py builds the scratch repo at runtime under the test tmp dir (outside the working tree, removed afterwards) with a Docker skip marker that keeps the offline suite intact. The manifest is regenerated (13 files, standard_version 0.0.0 until the release recipe - cosmetic) and the standard.env pin updated; check-standard is green. The TSK 8c408671 items 2, 3 and 5 are ticked (item 4, the TXT/SOP updates, belongs to phase 130; items 6-8 deferred; items 12-13 close-out). Gate run green: lint-python, test-gates (26 passed), secret-scan, check-pins, check-standard, check-sudo, reuse-lint, validate. No deviation from the handoff claims; no new decision (the D-slot stays free).
 
 #### 2026-12-27T17:23:41.000Z - Revised after the second refinement pass
 

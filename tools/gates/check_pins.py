@@ -69,7 +69,7 @@ REQUIRED_KEYS = (
     "REUSE_VERSION",
     "ZIZMOR_VERSION",
     "ACTIONLINT_IMAGE",
-    "GITLEAKS_IMAGE",
+    "BETTERLEAKS_IMAGE",
 )
 EXACT_VERSION = re.compile(r"[0-9]+(?:\.[0-9]+){1,3}")
 DIGEST = r"@sha256:[0-9a-f]{64}"

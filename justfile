@@ -54,7 +54,7 @@ check-workflows:
 workflow-scan:
     @{{ just_executable() }} _gate workflow_scan.py 110.120
 
-# Gate: no secret in the git history (gitleaks, pinned container).
+# Gate: no secret in the git history (betterleaks, pinned container).
 secret-scan:
     @{{ just_executable() }} _gate secret_scan.py 110.120
 

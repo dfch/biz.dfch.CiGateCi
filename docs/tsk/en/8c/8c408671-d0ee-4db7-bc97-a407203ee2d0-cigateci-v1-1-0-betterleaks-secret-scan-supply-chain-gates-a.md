@@ -4,7 +4,7 @@ created: '2026-12-27T17:27:03.512+01:00'
 id: 8c408671-d0ee-4db7-bc97-a407203ee2d0
 status: draft
 type: tsk
-updated: '2026-12-27T17:27:03.512+01:00'
+updated: '2026-12-27T19:06:45.297+01:00'
 version: 1.0.0
 ---
 
@@ -47,10 +47,10 @@ v2 migration docs. This list seeds the v1.1.0 work (a future feat-2 or direct
 implementation); nothing here is implemented yet. -->
 
 - [ ] Confirm the open decisions with the owner before the supply-chain items: whether vuln-scan is mandatory for every repo or an opt-in pack, whether to add the contracts and architecture packs now, and whether to bundle everything into one v1.1.0
-- [ ] Replace GITLEAKS_IMAGE with a digest-pinned BETTERLEAKS_IMAGE (ghcr.io/betterleaks/betterleaks:v2.0.3, cosign signature verified) in tools/versions.env
-- [ ] Update tools/gates/secret_scan.py to the betterleaks v2 offline git scan (--redact, exit 1 on a finding, no -v/--validate), keeping the worktree-aware mount and safe.directory
+- [x] Replace GITLEAKS_IMAGE with a digest-pinned BETTERLEAKS_IMAGE (ghcr.io/betterleaks/betterleaks:v2.0.3, cosign signature verified) in tools/versions.env
+- [x] Update tools/gates/secret_scan.py to the betterleaks v2 offline git scan (--redact, exit 1 on a finding, no -v/--validate), keeping the worktree-aware mount and safe.directory
 - [ ] Update the CI Tool Versions TXT (7818b7e6) and the CI Gate Standard SOP (5a8470d9) for the betterleaks secret scan
-- [ ] Add a seeded-secret test fixture and confirm secret-scan passes on the repository and fails on the fixture
+- [x] Add a seeded-secret test fixture and confirm secret-scan passes on the repository and fails on the fixture
 - [ ] Add SBOM generation to the language packs (java: cyclonedx-maven-plugin; js-ts and python: cdxgen)
 - [ ] Add a vuln-scan gate running OSV-Scanner over the SBOM with a baseline level-gate (the SpecMgrDemo model)
 - [ ] Add an optional license-check gate comparing SBOM licences against a permitted-licences list
