@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Ronald Rink, d-fens GmbH, https://d-fens.ch
+
+# Accepted deviations from the vendored manifest (feat-1, REQ-006; decision D12). One path
+# per line, or `path: reason`. A drifted file listed here warns instead of failing; a listed
+# file with no drift any more is a stale-deviation warning (remove it). The baseline is this
+# repository's recorded decision to carry the listed deviations. Empty at bootstrap.

@@ -1,0 +1,10 @@
+{
+  "files": {
+    "justfile": "sha256:da35df1d07a249df498623e224d343b42d7d33b1f75120a0059c158520feb198",
+    "tools/gates/_lib.py": "sha256:366135ebca8afe67e1c485a035e872bec8e59748d8dbb3b2019bbaada56cfbef",
+    "tools/gates/check_standard.py": "sha256:65d03e11e8305bd9c091316c4c6b551ea8ebac0be62d5e3dfbb6ccfcbf6055f9",
+    "tools/gates/check_sudo.py": "sha256:e8397fd5b90229610e65f26bde0c01d58a815fb6965a4ce4e58869fa6e67576a"
+  },
+  "generated": "2026-12-27T14:17:43Z",
+  "standard_version": "0.0.0"
+}
