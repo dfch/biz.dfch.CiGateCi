@@ -4,7 +4,7 @@ created: '2026-12-27T18:09:44.873+01:00'
 id: feat-4-v1-1-0-betterleaks-gate-documentation
 status: planning
 type: feat
-updated: '2026-12-27T18:16:25.941+01:00'
+updated: '2026-12-27T18:24:03.135+01:00'
 version: 1.0.0
 ---
 
@@ -25,7 +25,7 @@ The v1.1.0 release of the CI gate standard. It replaces the feature-frozen gitle
 - REQ-005: Every i18n-eligible SpecMgr document of this repository (SOP, TXT, TSK, SET; feat documents are excluded - they are always English) has de and fr variants created through the specmgr MCP: same id, EN source untouched, headings validated through the packaged de/fr tables.
 - REQ-006: A check-translations recipe reports WARN lines for translation drift (structural or stale, via the specmgr check_translation_drift) and for missing variants, exits 0 in WARN mode and 1 with --strict; a CI job runs the plain recipe (check-workflows forbids arguments in run steps).
 - REQ-007: A verify-tools recipe compares every installed tool version observable on the machine against tools/versions.env; a tool that is not installed is reported and skipped, a mismatch is a finding (exit 1); a CI job runs it after setup, proving end to end the two pins the setup action installs (uv and just - the action installs no other tool).
-- REQ-008: Every gate stays green on this repository (the mandatory set plus lint-python, test-gates and the new gates); the standard manifest is regenerated for 1.1.0; v1.1.0 is released with the manifest asset.
+- REQ-008: Every gate of the local gate run stays green on this repository: the mandatory set plus lint-python, test-gates, check-translations and check-readme - the same list as ACC-008. verify-tools is a diagnostic recipe with environment-dependent results, not part of that run; it proves itself as its CI job (REQ-007). The standard manifest is regenerated for 1.1.0; v1.1.0 is released with the manifest asset.
 
 ### Acceptance Criteria
 
@@ -82,13 +82,13 @@ Per-recipe TXTs: the inventory at ship time is 18 recipe TXTs - the 14 public re
 
 README: the TXT is the source of truth; the build is a byte-identical full copy (owner decision D18 - start with the full copy; GitHub renders the frontmatter as raw text, an accepted trade-off, and stripping it later is a contained transform change shared by build and check). A generated-from/do-not-edit note cannot be appended (that would break byte-identity) and lives instead as an HTML comment inside the TXT body. make-readme and check-readme are optional gates: the mandatory set is unchanged. Contracts: make-readme exits 0 when every variant file exists and was copied and 1 when a variant TXT is missing; check-readme exits 0 when all three READMEs byte-match their variants, 1 on a mismatch or a missing copy, and 2 when a source TXT cannot be read. The generated README.de.md and README.fr.md get REUSE.toml annotations: the byte-identical copies cannot carry an SPDX header the TXT body does not, and REUSE.toml is the mechanism README.md already uses.
 
-check-translations: it enumerates the tracked docs/*/de and docs/*/fr variants and makes one uvx invocation (the validate.py pattern, SPECMGR_VERSION read from versions.env at runtime, never hardcoded) that processes every pair in a single process; it prints WARN lines for structural drift and staleness. The drift tool raises a not-found error when a side is absent - it cannot report a missing variant - so the gate's own enumeration detects absent de/fr files and reports them as coverage WARNs without calling the tool for them. Exit 0 by default; --strict exits 1. The CI job runs the plain recipe, so the warning behaviour lives in the recipe.
+check-translations: it enumerates the tracked docs/*/de and docs/*/fr variants and makes one uvx invocation (the validate.py pattern, SPECMGR_VERSION read from versions.env at runtime, never hardcoded) that processes every pair in a single process; it prints WARN lines for structural drift and staleness. The drift tool raises a not-found error when a side is absent - it cannot report a missing variant - so the gate's own enumeration detects absent de/fr files and reports them as coverage WARNs without calling the tool for them. Exit 0 by default; --strict exits 1. The CI job runs the plain recipe, so the warning behaviour lives in the recipe. Like the other testable gates it carries a --root DIR seam (the check_standard.py pattern) so the fixture tests of task 120.150 can point the enumeration at a fixture tree.
 
-verify-tools: it compares every tool it can observe - uv and just (--version), pre-commit (--version), the uvx-resolved specmgr, reuse and zizmor (--version through uvx), and the digests of container images present in the local Docker (docker image inspect). A tool that is not installed, or an image not pulled, is reported and skipped (the TSK wording is "installed tool versions"); a mismatch exits 1; exit 2 is reserved for an operational failure (versions.env unreadable, a probe crashing). The setup action installs only uv and just (Python comes from uv run), so the CI job proves exactly those two pins end to end; the remaining keys are checked where they resolve - on a dev machine, all of them.
+verify-tools: it compares every tool it can observe - uv and just (--version), pre-commit (--version), the uvx-resolved reuse and zizmor (--version), the uvx-resolved specmgr (its version lives under the version subcommand - specmgr --version does not exist and exits 2, verified against the pinned 0.40.0), and the digests of container images present in the local Docker (docker image inspect). A tool that is not installed, or an image not pulled, is reported and skipped (the TSK wording is "installed tool versions"); a probe the tool does not support, or that cannot resolve a version, is reported and skipped like an uninstalled tool - only a mismatch exits 1; exit 2 is reserved for an operational failure of the recipe itself (versions.env unreadable). The setup action installs only uv and just (Python comes from uv run), so the CI job proves exactly those two pins end to end; the remaining keys are checked where they resolve - on a dev machine, all of them.
 
-Manifest: the justfile and tools/gates/*.py are manifest-covered (tools/standard-files.txt). The regeneration rides with the phase-end commit that touches them (tasks 110.140 and 120.150 state it), so every phase boundary keeps check-standard green; intermediate commits of a phase either batch the manifest-covered changes or regenerate too. The branch is not CI-gated (pushes to feat-4 trigger no workflow - CI runs on pull requests and dev/main pushes); the PR tip (task 150.120) must be green, and task 150.100 finalises the manifest for the release (the release recipe repeats it at tag time).
+Manifest: the justfile and tools/gates/*.py are manifest-covered (tools/standard-files.txt). The regeneration rides with the phase-end commit that touches them (tasks 110.140 and 120.150 state it), so every phase boundary keeps check-standard green; intermediate commits of a phase either batch the manifest-covered changes or regenerate too. The branch is not CI-gated (pushes to feat-4 trigger no workflow - CI runs on pull requests and dev/main pushes); the PR tip (task 150.120) must be green, and task 150.100 finalises the manifest for the release (the release recipe repeats it at tag time). The mid-feature regenerations record standard_version 0.0.0 (the make-manifest default) until the release recipe writes 1.1.0 - check-standard never reads that field, so it is cosmetic.
 
-TSK lifecycle: the check-boxes of TSK 8c408671-d0ee-4db7-bc97-a407203ee2d0 are ticked in the phase that completes each item - every tick of phases 110-130 happens before phase 140 creates the TSK de/fr variants, so no variant goes stale mid-feature. The final two ticks (the release, all-gates-green) happen in the close-out (task 900.110) together with a re-sync of the TSK de/fr variants (the EN updated bump makes them stale) and a Recent Updates entry; the TSK ends as done.
+TSK lifecycle: the check-boxes of TSK 8c408671-d0ee-4db7-bc97-a407203ee2d0 are ticked in the phase that completes each item - every tick of phases 110-130 happens before phase 140 creates the TSK de/fr variants, so no variant goes stale mid-feature. The final two ticks (the release, all-gates-green) happen in the close-out (task 900.110) together with a re-sync of the TSK de/fr variants (the EN updated bump makes them stale) and a Recent Updates entry; the TSK ends as done. Task 900.110 therefore runs before the task 900.100 review (ACC-007 needs its ticks).
 
 Order of work: code first (betterleaks, recipes, gates), then the English documents (recipe TXTs, SET, README TXT, SOP/TXT updates), then the de/fr translations (a variant requires its EN source), then the README build, then the quality gate, the PR and the release. check-translations is silent only once the translations are complete and every EN document edit after them has been re-synced (task 900.110 is the last one).
 
@@ -103,6 +103,7 @@ Order of work: code first (betterleaks, recipes, gates), then the English docume
 - [x] Task 100.100: Create tracking issue #4 with the v1.1.0 scope, the deferred items and the references.
 - [x] Task 100.110: Write this feature document from the SpecMgr template, validate it, commit and push to the feat-4 branch.
 - [x] Task 100.120: Revise the plan after the refinement review (the REUSE gap, the missing acceptance criteria, the verify-tools contract, the recipe inventory, the scratch-repo location, the gitleaks sweep, the setup-action scope, the README build ordering, the TSK lifecycle, the manifest batching, the typed references).
+- [x] Task 100.130: Revise the plan after the second refinement pass (the specmgr version probe, the check-translations test seam, the gate-run reconciliation, the README typed citations, the close-out ordering, the manifest version note).
 
 #### Phase 110: betterleaks switch
 
@@ -110,23 +111,23 @@ Order of work: code first (betterleaks, recipes, gates), then the English docume
 - [ ] Task 110.110: Verify the betterleaks v2.0.3 facts against the real release (image path, CLI flags, cosign identity) and capture the digest.
 - [ ] Task 110.120: versions.env: BETTERLEAKS_IMAGE replaces GITLEAKS_IMAGE; check_pins.py REQUIRED_KEYS and the tests/test_check_pins.py fixture follow.
 - [ ] Task 110.130: secret_scan.py: the betterleaks v2 offline scan (--redact, exit 1 on a finding, no -v/--validate) and the --root seam; the worktree-aware mount and safe.directory stay; the justfile secret-scan comment and the tests/test_wrappers.py docstring lose the gitleaks name.
-- [ ] Task 110.140: The seeded-secret test: a scratch repo built at runtime under the test tmp dir (outside the working tree, removed afterwards) and a Docker skip marker; secret-scan passes on the repository and fails on the fixture; the phase-end commit regenerates the manifest and the standard.env pin (check-standard green).
+- [ ] Task 110.140: The seeded-secret test: a scratch repo built at runtime under the test tmp dir (outside the working tree, removed afterwards) and a Docker skip marker; secret-scan passes on the repository and fails on the fixture; the phase-end commit regenerates the manifest (standard_version stays 0.0.0 until the release recipe) and the standard.env pin (check-standard green).
 
 #### Phase 120: New recipes and gates
 
-- [ ] Task 120.100: check_translations.py and the check-translations recipe (one uvx call for all pairs; the enumeration reports missing variants; WARN default, --strict).
-- [ ] Task 120.110: The verify-tools recipe and script (the Design Notes contract: installed tools compared, missing tools reported and skipped, mismatches exit 1).
+- [ ] Task 120.100: check_translations.py and the check-translations recipe (one uvx call for all pairs; the enumeration reports missing variants; a --root DIR seam for the fixture tests; WARN default, --strict).
+- [ ] Task 120.110: The verify-tools recipe and script (the Design Notes contract: installed tools compared, missing tools and unsupported probes reported and skipped, mismatches exit 1; verify each probe command against the pinned tool before wiring it - specmgr answers the version subcommand, not --version).
 - [ ] Task 120.120: The make-readme build recipe (byte-identical full copies of the en/de/fr README TXT variants; exit 0/1 per the contract).
 - [ ] Task 120.130: The check_readme gate and recipe (the three READMEs byte-match their variants; exit 0/1/2 per the contract).
 - [ ] Task 120.135: REUSE.toml: annotate the generated README.de.md and README.fr.md (the copies cannot carry an SPDX header the TXT body does not).
 - [ ] Task 120.140: The CI workflow jobs for check-translations, verify-tools and check-readme (one run step each, job id = recipe).
-- [ ] Task 120.150: Gate tests with good/bad fixtures for the new scripts (including a stale-variant fixture for --strict); the phase-end commit regenerates the manifest and the standard.env pin.
+- [ ] Task 120.150: Gate tests with good/bad fixtures for the new scripts (including a stale-variant fixture for --strict); the phase-end commit regenerates the manifest (standard_version stays 0.0.0 until the release recipe) and the standard.env pin.
 
 #### Phase 130: English documentation
 
 - [ ] Task 130.100: The recipe TXTs of the 11 CI-run recipes (the 9 mandatory gates plus lint-python and test-gates): purpose, command, parameters, exit codes 0/1/2, findings and fix, CI job mapping.
 - [ ] Task 130.105: The recipe TXTs of the 7 owner-run and new recipes (default, make-manifest, release, check-translations, verify-tools, make-readme, check-readme).
-- [ ] Task 130.110: The README TXT (current content, the running-the-gates quickstart, the catalog pointer, the do-not-edit HTML comment).
+- [ ] Task 130.110: The README TXT (current content, the running-the-gates quickstart, the catalog pointer, typed citations of the version-table TXT and the two SOPs, the do-not-edit HTML comment).
 - [ ] Task 130.120: The catalog SET (Items reference the 18 recipe TXTs; Description carries how to add a gate, the deviations/refresh flow, and typed citations of the version-table TXT and the two SOPs).
 - [ ] Task 130.130: The EN updates of the version-table TXT (7818b7e6) and the CI Gate Standard SOP (5a8470d9) for betterleaks, including the v1/v2 estate-split note and the cosign pin-set note.
 - [ ] Task 130.140: Verify the README TXT validates and its body extracts cleanly under the make-readme rule; the full build runs in task 140.140 (the de/fr variants do not exist yet).
@@ -144,18 +145,18 @@ Order of work: code first (betterleaks, recipes, gates), then the English docume
 - [ ] Task 150.100: Final manifest regeneration for the release (the release recipe repeats it at tag time); standard.env version 1.1.0 and pin.
 - [ ] Task 150.110: The full local gate run green (ACC-008); the CHANGELOG entry.
 - [ ] Task 150.120: The PR feat-4 to dev; the CI run green.
-- [ ] Task 150.130: Owner-run: just release 1.1.0 (manifest, tag, release asset); every gate green on the repository (TSK item 13).
+- [ ] Task 150.130: Owner-run: just release 1.1.0 (manifest, tag, release asset); the gates of ACC-008 green on the repository (TSK item 13).
 
 #### Phase 900: Close-out
 
-- [ ] Task 900.100: Review the feature against the acceptance criteria, close issue #4, set status done.
+- [ ] Task 900.100: Review the feature against the acceptance criteria (after task 900.110 - ACC-007 needs its TSK ticks), close issue #4, set status done.
 - [ ] Task 900.110: Tick the final TSK 8c408671 items (v1.1.0 release, all gates green), prepend its Recent Updates entry, re-sync its de/fr variants, set its status to done, and confirm check-translations --strict is green.
 
 ## Progress
 
 ### Current Status
 
-**As of 2026-12-27**: feat-4 created from issue #4 and the TSK 8c408671 handoff, revised after a plan-refinement review (the REUSE gap for the generated de/fr READMEs, the missing acceptance criteria, the verify-tools scope against the real setup action, the README build ordering, the TSK staleness trap and the manifest batching are fixed in this revision). The owner confirmed the open decisions of the handoff; they are recorded as D15-D20 below. Nothing is implemented yet; the worktree carries branch feat-4 from dev.
+**As of 2026-12-27**: feat-4 created from issue #4 and the TSK 8c408671 handoff and revised after two refinement passes. The first pass fixed the REUSE gap for the generated de/fr READMEs, the missing acceptance criteria, the verify-tools scope against the real setup action, the README build ordering, the TSK staleness trap and the manifest batching. The second pass fixed the specmgr version probe (the version subcommand, not --version), added the check-translations test seam, reconciled the gate-run lists (REQ-008 with ACC-008), and noted the README typed citations, the close-out ordering and the manifest version default. The plan is implementation-ready. The owner confirmed the open decisions of the handoff; they are recorded as D15-D20 below. The worktree carries branch feat-4 from dev; nothing is implemented yet.
 
 ### Blockers
 
@@ -164,6 +165,10 @@ Order of work: code first (betterleaks, recipes, gates), then the English docume
 ### Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+#### 2026-12-27T17:23:41.000Z - Revised after the second refinement pass
+
+The second pass verified every fix of the first revision (no regressions, the inventory arithmetic and the TSK lifecycle mapping re-confirmed against the live repo, the reference graph clean with 5 resolved references) and found one error, one gap, three discrepancies and two improvements, all fixed here. E1: the verify-tools specmgr probe - specmgr --version does not exist (it exits 2, verified against the pinned 0.40.0); the version lives under the version subcommand, so the Design Notes contract and task 120.110 now name it, and a probe the tool does not support is a reported skip, with exit 2 reserved for an operational failure of the recipe. G1: check_translations gains the stated --root DIR test seam (the check_standard.py pattern) so the stale-variant fixture of tasks 120.100/120.150 is buildable. D1: REQ-008 reconciled with ACC-008 - the local gate run is the mandatory set plus lint-python, test-gates, check-translations and check-readme; verify-tools is a diagnostic recipe checked by its CI job; task 150.130 refers to the gates of ACC-008. D2: the typed citations of the version-table TXT and the two SOPs are added to the README TXT task (130.110), completing the Design Notes sentence. D3: the close-out ordering is stated - task 900.110 runs before the task 900.100 review (ACC-007 needs its TSK ticks). I1: tasks 110.140 and 120.150 note that the mid-feature make-manifest regenerations record standard_version 0.0.0 until the release recipe writes 1.1.0 (cosmetic; check-standard never reads the field). I2: task 120.110 carries the pre-implementation probe fact-check habit that task 110.110 gives betterleaks.
 
 #### 2026-12-27T17:16:07.000Z - Revised after the plan-refinement review
 
