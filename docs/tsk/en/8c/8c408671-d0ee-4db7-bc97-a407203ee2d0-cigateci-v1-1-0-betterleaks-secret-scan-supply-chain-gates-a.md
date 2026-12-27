@@ -4,7 +4,7 @@ created: '2026-12-27T17:27:03.512+01:00'
 id: 8c408671-d0ee-4db7-bc97-a407203ee2d0
 status: draft
 type: tsk
-updated: '2026-12-27T20:24:03.839+01:00'
+updated: '2026-12-27T20:31:00.796+01:00'
 version: 1.0.0
 ---
 
@@ -46,17 +46,17 @@ SpecMgrDemo feat-5/6/7/8/9 (vuln-scan, license-check, sbom, verify-tools); bette
 v2 migration docs. This list seeds the v1.1.0 work (a future feat-2 or direct
 implementation); nothing here is implemented yet. -->
 
-- [ ] Confirm the open decisions with the owner before the supply-chain items: whether vuln-scan is mandatory for every repo or an opt-in pack, whether to add the contracts and architecture packs now, and whether to bundle everything into one v1.1.0
+- [x] Confirm the open decisions with the owner before the supply-chain items: whether vuln-scan is mandatory for every repo or an opt-in pack, whether to add the contracts and architecture packs now, and whether to bundle everything into one v1.1.0
 - [x] Replace GITLEAKS_IMAGE with a digest-pinned BETTERLEAKS_IMAGE (ghcr.io/betterleaks/betterleaks:v2.0.3, cosign signature verified) in tools/versions.env
 - [x] Update tools/gates/secret_scan.py to the betterleaks v2 offline git scan (--redact, exit 1 on a finding, no -v/--validate), keeping the worktree-aware mount and safe.directory
-- [ ] Update the CI Tool Versions TXT (7818b7e6) and the CI Gate Standard SOP (5a8470d9) for the betterleaks secret scan
+- [x] Update the CI Tool Versions TXT (7818b7e6) and the CI Gate Standard SOP (5a8470d9) for the betterleaks secret scan
 - [x] Add a seeded-secret test fixture and confirm secret-scan passes on the repository and fails on the fixture
 - [ ] Add SBOM generation to the language packs (java: cyclonedx-maven-plugin; js-ts and python: cdxgen)
 - [ ] Add a vuln-scan gate running OSV-Scanner over the SBOM with a baseline level-gate (the SpecMgrDemo model)
 - [ ] Add an optional license-check gate comparing SBOM licences against a permitted-licences list
 - [x] Add an optional verify-tools recipe checking that installed tool versions equal tools/versions.env
-- [ ] Write a CI gate catalog TXT under docs/ covering each gate: purpose, command, exit codes (0/1/2), finding interpretation and fix, how to add a gate, and the check-standard deviations and refresh flow
-- [ ] Add a "running the gates" quickstart and a gate-catalog pointer to the README
+- [x] Write a CI gate catalog TXT under docs/ covering each gate: purpose, command, exit codes (0/1/2), finding interpretation and fix, how to add a gate, and the check-standard deviations and refresh flow
+- [x] Add a "running the gates" quickstart and a gate-catalog pointer to the README
 - [ ] Release v1.1.0 with just release 1.1.0 (manifest bump, tag, GitHub release asset, CHANGELOG, marker)
 - [ ] Confirm every gate stays green on the repository and the standard's own CI passes
 
