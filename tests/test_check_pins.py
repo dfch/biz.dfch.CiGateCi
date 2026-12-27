@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Ronald Rink, d-fens GmbH, https://d-fens.ch
+
+"""check-pins on a good and bad fixture tree (feat-1, ACC-002, task 110.140)."""
+
+from _lib import EXIT_FAIL, EXIT_PASS
+
+import check_pins
+
+HEX = "a" * 64
+GOOD_VERSIONS = (
+    "PYTHON_VERSION=3.14.11\n"
+    "UV_VERSION=0.13.17\n"
+    "JUST_VERSION=1.60.0\n"
+    "PRE_COMMIT_VERSION=4.7.0\n"
+    "SPECMGR_VERSION=0.40.0\n"
+    "REUSE_VERSION=6.3.0\n"
+    "ZIZMOR_VERSION=1.33.1\n"
+    f"ACTIONLINT_IMAGE=rhysd/actionlint:1.7.12@sha256:{HEX}\n"
+    f"GITLEAKS_IMAGE=zricethezav/gitleaks:v8.30.1@sha256:{HEX}\n"
+)
+
+
+def build(root, versions=GOOD_VERSIONS, python="3.14.11\n", precommit='minimum_pre_commit_version: "4.7.0"\n'):
+    (root / "tools").mkdir(parents=True, exist_ok=True)
+    (root / "tools" / "versions.env").write_text(versions, encoding="utf-8")
+    (root / ".python-version").write_text(python, encoding="utf-8")
+    (root / ".pre-commit-config.yaml").write_text(precommit, encoding="utf-8")
+    return root
+
+
+def test_pass(tmp_path):
+    build(tmp_path)
+    assert check_pins.main(["--root", str(tmp_path)]) == EXIT_PASS
+
+
+def test_python_mismatch_fails(tmp_path):
+    build(tmp_path, python="3.12.0\n")
+    assert check_pins.main(["--root", str(tmp_path)]) == EXIT_FAIL
+
+
+def test_missing_key_fails(tmp_path):
+    build(tmp_path, versions=GOOD_VERSIONS.replace("ZIZMOR_VERSION=1.33.1\n", ""))
+    assert check_pins.main(["--root", str(tmp_path)]) == EXIT_FAIL
+
+
+def test_image_without_digest_fails(tmp_path):
+    build(tmp_path, versions=GOOD_VERSIONS.replace(f"ACTIONLINT_IMAGE=rhysd/actionlint:1.7.12@sha256:{HEX}", "ACTIONLINT_IMAGE=rhysd/actionlint:1.7.12"))
+    assert check_pins.main(["--root", str(tmp_path)]) == EXIT_FAIL

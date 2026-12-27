@@ -3,7 +3,7 @@ created: '2026-12-27T14:10:03.423Z'
 id: feat-1-ci-gate-standard
 status: progress
 type: feat
-updated: '2026-12-27T14:10:03.423Z'
+updated: '2026-12-27T15:33:30.156Z'
 version: 1.0.0
 ---
 
@@ -131,12 +131,12 @@ Version set to align at adoption (D4): just 1.60.0, uv 0.13.17, zizmor 1.33.1, p
 
 #### Phase 110: Self-adoption of the standard
 
-- [ ] Task 110.100: `tools/versions.env` with the pinned set (D4).
-- [ ] Task 110.110: `justfile` with one recipe per gate (mandatory set plus `test-gates`), `set shell := ["bash", "-euo", "pipefail", "-c"]`.
-- [ ] Task 110.120: `tools/gates/` — extract and adapt `validate`, `commit-check`, `check-pins`, `check-sudo`, `check-workflows`, `workflow-scan`, `secret-scan`, `reuse-lint` from GraphMgr `scripts/gates/` and SpecMgrDemo `tools/gates/`.
-- [ ] Task 110.130: `tools/gates/check_standard.py` — the marker drift gate (manifest pin, file comparison, deviations baseline, offline).
-- [ ] Task 110.140: `tests/` — gate tests with good/bad fixtures for every custom gate (`test-gates`).
-- [ ] Task 110.150: `tools/standard.env`, `tools/standard-manifest.json`, `tools/standard-deviations.txt` for the repo's own tree.
+- [x] Task 110.100: `tools/versions.env` with the pinned set (D4).
+- [x] Task 110.110: `justfile` with one recipe per gate (mandatory set plus `test-gates`), `set shell := ["bash", "-euo", "pipefail", "-c"]`.
+- [x] Task 110.120: `tools/gates/` — extract and adapt `validate`, `commit-check`, `check-pins`, `check-sudo`, `check-workflows`, `workflow-scan`, `secret-scan`, `reuse-lint` from GraphMgr `scripts/gates/` and SpecMgrDemo `tools/gates/`.
+- [x] Task 110.130: `tools/gates/check_standard.py` — the marker drift gate (manifest pin, file comparison, deviations baseline, offline).
+- [x] Task 110.140: `tests/` — gate tests with good/bad fixtures for every custom gate (`test-gates`).
+- [x] Task 110.150: `tools/standard.env`, `tools/standard-manifest.json`, `tools/standard-deviations.txt` for the repo's own tree.
 
 #### Phase 120: CI and hooks
 
@@ -180,7 +180,7 @@ Version set to align at adoption (D4): just 1.60.0, uv 0.13.17, zizmor 1.33.1, p
 
 ### Current Status
 
-**As of 2026-12-27**: Bootstrap done (Phase 100). The public repo `dfch/biz.dfch.CiGateCi` exists (template-repo feature enabled), tracking issue #1 is open, and the repo is cloned at `/home/user/src/biz.dfch.CiGateCi`. License, REUSE.toml, README, .gitignore and CHANGELOG are in place; this feature document carries the plan and the decision log. Next: Phase 110 (self-adoption of the standard — versions.env, justfile, gate scripts), then Phase 120 (CI and hooks) until the repo's own CI is green.
+**As of 2026-12-27**: Phase 110 done - the repository gates itself. All nine standard gates exist in `tools/gates/` and pass locally (check-standard, check-pins, check-sudo, workflow-scan, check-workflows, commit-check, validate, reuse-lint, secret-scan); `uv.lock` is generated; ruff is clean; the marker manifest (13 files, standard 0.0.0) is vendored and pinned; and `tests/` (23 tests) covers the gates on good and bad input, including the check-standard drift cases of ACC-003. Next: Phase 120 (the CI workflow, the composite setup action, the pre-commit hooks and the ruleset) until the repository's own CI is green.
 
 ### Blockers
 
@@ -189,6 +189,10 @@ Version set to align at adoption (D4): just 1.60.0, uv 0.13.17, zizmor 1.33.1, p
 ### Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+#### 2026-12-27T15:33:30.156Z - Phase 110: the standard is self-adopted
+
+All nine gates written (CiGateCi's own MIT code following the GraphMgr structure and the SpecMgrDemo checksum policy, decision D1) and passing locally; `uv.lock` generated; ruff clean; the 13-file marker manifest vendored and pinned in `tools/standard.env`; and 23 gate tests green, including the check-standard good/bad/deviation/stale cases of ACC-003. The justfile's `_gate` dispatcher names the writing task for any gate still missing. Phase 120 (CI workflow, setup action, pre-commit hooks, ruleset) is next.
 
 #### 2026-12-27T14:10:03.423Z - Created
 

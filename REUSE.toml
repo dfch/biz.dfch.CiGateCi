@@ -21,10 +21,22 @@ path = ["README.md", "CHANGELOG.md"]
 SPDX-FileCopyrightText = "2026 Ronald Rink, d-fens GmbH, https://d-fens.ch"
 SPDX-License-Identifier = "MIT"
 
-# JSON cannot hold a comment (for example the vendored manifest and the
-# versions files in JSON form).
+# JSON cannot hold a comment (for example the vendored manifest).
 [[annotations]]
 path = "**/*.json"
+SPDX-FileCopyrightText = "2026 Ronald Rink, d-fens GmbH, https://d-fens.ch"
+SPDX-License-Identifier = "MIT"
+
+# .python-version: uv ignores comment lines, but other readers of the file (the
+# setup actions, the check-pins gate) expect the version only.
+[[annotations]]
+path = ".python-version"
+SPDX-FileCopyrightText = "2026 Ronald Rink, d-fens GmbH, https://d-fens.ch"
+SPDX-License-Identifier = "MIT"
+
+# uv.lock: uv writes and rewrites it (`uv lock`); a header would be lost.
+[[annotations]]
+path = "uv.lock"
 SPDX-FileCopyrightText = "2026 Ronald Rink, d-fens GmbH, https://d-fens.ch"
 SPDX-License-Identifier = "MIT"
 

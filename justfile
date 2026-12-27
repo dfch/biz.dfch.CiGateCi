@@ -32,39 +32,48 @@ _gate script task *args:
 
 # Gate: every tracked specmgr document is valid (specmgr lint).
 validate:
-    @_gate validate.py 110.120
+    @{{ just_executable() }} _gate validate.py 110.120
 
 # Gate: the commit messages of the range follow Conventional Commits.
 commit-check *args:
-    @_gate commit_check.py 110.120 {{ args }}
+    @{{ just_executable() }} _gate commit_check.py 110.120 {{ args }}
 
 # Gate: every pin is exact and equal to tools/versions.env.
 check-pins:
-    @_gate check_pins.py 110.120
+    @{{ just_executable() }} _gate check_pins.py 110.120
 
 # Gate: no script of the project runs a command with sudo.
 check-sudo:
-    @_gate check_sudo.py 110.120
+    @{{ just_executable() }} _gate check_sudo.py 110.120
 
 # Gate: the workflows are correct and each job runs one gate.
 check-workflows:
-    @_gate check_workflows.py 110.120
+    @{{ just_executable() }} _gate check_workflows.py 110.120
 
 # Gate: the workflows have no security findings (zizmor, offline).
 workflow-scan:
-    @_gate workflow_scan.py 110.120
+    @{{ just_executable() }} _gate workflow_scan.py 110.120
 
 # Gate: no secret in the git history (gitleaks, pinned container).
 secret-scan:
-    @_gate secret_scan.py 110.120
+    @{{ just_executable() }} _gate secret_scan.py 110.120
 
 # Gate: the repository complies with the REUSE Specification 3.3.
 reuse-lint:
-    @_gate reuse_lint.py 110.120
+    @{{ just_executable() }} _gate reuse_lint.py 110.120
 
 # Gate: the copied standard files match the vendored manifest (the marker, REQ-006).
 check-standard:
-    @_gate check_standard.py 110.130
+    @{{ just_executable() }} _gate check_standard.py 110.130
+
+# Lint: the Python files pass ruff (format and check).
+lint-python:
+    @uv run --frozen ruff format --check .
+    @uv run --frozen ruff check .
+
+# Test: each own gate passes on good and fails on bad examples (tests/).
+test-gates:
+    @uv run --frozen pytest
 
 # Make tools/standard-manifest.json from tools/standard-files.txt (not a gate).
 make-manifest *args:
