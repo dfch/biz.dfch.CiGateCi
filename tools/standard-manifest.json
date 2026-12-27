@@ -1,7 +1,7 @@
 {
   "files": {
     ".pre-commit-config.yaml": "sha256:9f27da2496c5a8eef507a94844c65b86a2a15a49afd09658f5ba6fc5c4cb7739",
-    "justfile": "sha256:8abcefa679f287cbb5850862086e4bd3c4e934e03571ee530b4344be0ed2e0fd",
+    "justfile": "sha256:d3a0b42845f079ed945b6f11e9523068c7de42777a59c2b13351ebcbf6c0362f",
     "tools/gates/_lib.py": "sha256:366135ebca8afe67e1c485a035e872bec8e59748d8dbb3b2019bbaada56cfbef",
     "tools/gates/check_pins.py": "sha256:195cd67657490e50bf2ab97a5ae6d0b938fa0b9ef749345e6717f2694226b47a",
     "tools/gates/check_standard.py": "sha256:65d03e11e8305bd9c091316c4c6b551ea8ebac0be62d5e3dfbb6ccfcbf6055f9",
@@ -14,6 +14,6 @@
     "tools/gates/workflow_scan.py": "sha256:c3cc52a64544e13b3e8be09e12f8b8e5da266df480c66817cd99bc97be72fcdc",
     "tools/release/make-manifest.py": "sha256:2613a3bc7f7be8392733423dfebe43531d5b2a02bee7cd40dbb831c8ce0c12df"
   },
-  "generated": "2026-12-27T15:31:57Z",
-  "standard_version": "0.0.0"
+  "generated": "2026-12-27T15:57:57Z",
+  "standard_version": "1.0.0"
 }

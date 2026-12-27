@@ -78,3 +78,17 @@ test-gates:
 # Make tools/standard-manifest.json from tools/standard-files.txt (not a gate).
 make-manifest *args:
     @uv run --frozen python tools/release/make-manifest.py {{ args }}
+
+# Release: publish a standard version - regenerate the manifest, tag, and create the GitHub release (owner-run, not a gate).
+release version:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    uv run --frozen python tools/release/make-manifest.py --version "{{version}}" --write
+    pin=$(uv run --frozen python -c "import hashlib; print(hashlib.sha256(open('tools/standard-manifest.json', 'rb').read()).hexdigest())")
+    sed -i "s/^STANDARD_VERSION=.*/STANDARD_VERSION={{version}}/" tools/standard.env
+    sed -i "s/^STANDARD_MANIFEST_SHA256=.*/STANDARD_MANIFEST_SHA256=${pin}/" tools/standard.env
+    just check-standard
+    git add tools/standard-manifest.json tools/standard.env
+    git commit -m "chore(release): v{{version}}"
+    git tag "v{{version}}"
+    gh release create "v{{version}}" tools/standard-manifest.json --title "v{{version}}" --notes "biz.dfch.CiGateCi v{{version}}: the marker manifest for this standard version."
