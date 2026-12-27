@@ -3,7 +3,7 @@ created: '2026-12-27T14:10:03.423Z'
 id: feat-1-ci-gate-standard
 status: progress
 type: feat
-updated: '2026-12-27T15:52:18.205Z'
+updated: '2026-12-27T15:53:43.921Z'
 version: 1.0.0
 ---
 
@@ -155,10 +155,10 @@ Version set to align at adoption (D4): just 1.60.0, uv 0.13.17, zizmor 1.33.1, p
 
 #### Phase 140: Language packs
 
-- [ ] Task 140.100: `packs/python`, `packs/dotnet`, `packs/java`, `packs/js-ts` extracted from GraphMgr/SpecMgrDemo; `packs/sql` from the feat-62 toolset.
-- [ ] Task 140.110: `packs/lua` reference (stylua/luacheck/busted).
-- [ ] Task 140.120: `packs/cpp` deferred note (BydCanProtocol).
-- [ ] Task 140.130: Each pack README names its tools, pins and adoption steps (ACC-007).
+- [x] Task 140.100: `packs/python`, `packs/dotnet`, `packs/java`, `packs/js-ts` extracted from GraphMgr/SpecMgrDemo; `packs/sql` from the feat-62 toolset.
+- [x] Task 140.110: `packs/lua` reference (stylua/luacheck/busted).
+- [x] Task 140.120: `packs/cpp` deferred note (BydCanProtocol).
+- [x] Task 140.130: Each pack README names its tools, pins and adoption steps (ACC-007).
 
 #### Phase 150: Marker mechanism and release
 
@@ -180,7 +180,7 @@ Version set to align at adoption (D4): just 1.60.0, uv 0.13.17, zizmor 1.33.1, p
 
 ### Current Status
 
-**As of 2026-12-27**: Phase 130 done - the standard is written down. Three SpecMgr documents exist under `docs/` and pass `specmgr lint`: the SOP 'CI Gate Standard' (5a8470d9: the just contract, the nine gates, the pinning and security rules, the marker, the hooks), the TXT 'CI Tool Versions' (7818b7e6: the aligned tool set, decision D4) and the SOP 'Adopting the CI Gate Standard' (acf6bf2c: the new-repo and migration checklists). Phase 120 is verified: the CI run on PR #2 is green (all 11 jobs). Next: Phase 140 (the language packs), then the v1.0.0 release and the handover.
+**As of 2026-12-27**: Phase 140 done - the language packs are in place. `packs/` holds the five language packs (python, dotnet, java, js-ts, sql), the lua reference and the cpp deferred note, each with a README naming its tools, pins, gate recipes and adoption steps (ACC-007); a `packs/**` REUSE annotation covers them. The python pack mirrors this repo's own `lint-python` and `test-gates`. Next: Phase 150 (the marker release machinery and v1.0.0), then the handover.
 
 ### Blockers
 
@@ -189,6 +189,10 @@ Version set to align at adoption (D4): just 1.60.0, uv 0.13.17, zizmor 1.33.1, p
 ### Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+#### 2026-12-27T15:53:43.921Z - Phase 140: the language packs
+
+`packs/` holds python, dotnet, java, js-ts and sql (extracted from GraphMgr, SpecMgrDemo and the feat-62 pg-sandbox toolset), the lua reference and the cpp deferred note (BydCanProtocol), each with a README naming its tools, pins, gate recipe fragments and adoption steps - ACC-007 is met. The packs are templates the adopting repos copy; the core gates stay language agnostic. Phase 150 (the marker release machinery and v1.0.0) is next.
 
 #### 2026-12-27T15:52:18.205Z - Phase 130: the standard is written down as SpecMgr documents
 

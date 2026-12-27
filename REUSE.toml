@@ -46,3 +46,9 @@ SPDX-License-Identifier = "MIT"
 path = "tests/fixtures/**"
 SPDX-FileCopyrightText = "2026 Ronald Rink, d-fens GmbH, https://d-fens.ch"
 SPDX-License-Identifier = "MIT"
+
+# The language packs (their READMEs and any gate scripts they carry).
+[[annotations]]
+path = "packs/**"
+SPDX-FileCopyrightText = "2026 Ronald Rink, d-fens GmbH, https://d-fens.ch"
+SPDX-License-Identifier = "MIT"
