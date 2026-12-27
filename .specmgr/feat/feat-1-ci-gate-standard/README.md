@@ -3,7 +3,7 @@ created: '2026-12-27T14:10:03.423Z'
 id: feat-1-ci-gate-standard
 status: progress
 type: feat
-updated: '2026-12-27T15:35:03.014Z'
+updated: '2026-12-27T15:43:22.545Z'
 version: 1.0.0
 ---
 
@@ -32,11 +32,11 @@ The repo is MIT-licensed, REUSE-compliant, a GitHub template repository, and it 
 
 ### Acceptance Criteria
 
-- [ ] ACC-001: The repo's own CI runs the mandatory gate set; every job runs exactly one `just` recipe and the `check-workflows` gate passes on the workflow.
-- [ ] ACC-002: `check-pins` passes; every repeated version equals `tools/versions.env`.
-- [ ] ACC-003: `check-standard` passes on the repo's own tree, and `test-gates` shows it failing on a deliberately drifted copy and passing with the drift listed in the deviations baseline.
+- [x] ACC-001: The repo's own CI runs the mandatory gate set; every job runs exactly one `just` recipe and the `check-workflows` gate passes on the workflow.
+- [x] ACC-002: `check-pins` passes; every repeated version equals `tools/versions.env`.
+- [x] ACC-003: `check-standard` passes on the repo's own tree, and `test-gates` shows it failing on a deliberately drifted copy and passing with the drift listed in the deviations baseline.
 - [ ] ACC-004: A scratch repository generated from the template lists the recipes with `just` and passes `check-pins` and `check-standard` without edits.
-- [ ] ACC-005: `reuse-lint` passes (MIT, SPDX headers or REUSE.toml annotations).
+- [x] ACC-005: `reuse-lint` passes (MIT, SPDX headers or REUSE.toml annotations).
 - [ ] ACC-006: The SOP (standard), the TXT (version table) and the SOP (adoption) exist under `docs/` in the sharded layout and pass `specmgr lint`.
 - [ ] ACC-007: `packs/` holds the five language packs, the lua reference and the cpp deferred note, each with a README naming its tools and pins.
 - [ ] ACC-008: Release `v1.0.0` exists with the manifest attached as a release asset; issue #1 is closed; the SpecMgr migration issue exists (D3).
@@ -144,7 +144,7 @@ Version set to align at adoption (D4): just 1.60.0, uv 0.13.17, zizmor 1.33.1, p
 - [x] Task 120.110: `.github/workflows/ci.yml` — one job per gate, SHA-pinned checkout, `contents: read`, `persist-credentials: false`, per-job timeouts, concurrency group.
 - [x] Task 120.120: `.pre-commit-config.yaml` — local `language: system` hooks calling only `just` recipes; commit-msg Conventional Commits (REQ-009).
 - [x] Task 120.130: `.github/zizmor.yml`; required checks in the ruleset (owner step, documented).
-- [ ] Task 120.140: Dogfood loop — run every job locally, iterate until the repo's own CI is green (ACC-001).
+- [x] Task 120.140: Dogfood loop — run every job locally, iterate until the repo's own CI is green (ACC-001).
 
 #### Phase 130: SpecMgr documents
 
@@ -180,7 +180,7 @@ Version set to align at adoption (D4): just 1.60.0, uv 0.13.17, zizmor 1.33.1, p
 
 ### Current Status
 
-**As of 2026-12-27**: Phase 120 core done - the repository has CI. `.github/workflows/ci.yml` defines 11 jobs (one per gate, plus lint-python and test-gates), each running exactly one `just` recipe, with SHA-pinned checkout, `contents: read`, `persist-credentials: false`, per-job timeouts and a concurrency group; `.github/actions/setup` installs the pinned uv and just; `.github/zizmor.yml` disables the self-repository audit (as GraphMgr does, because actionlint 1.7.12 does not accept the `$/` syntax zizmor suggests). Verified locally: check-workflows (11 jobs, 0 shape problems, actionlint exit 0), check-pins (23 `uses:`, 5 pins, 0 fail), workflow-scan (no findings), and all nine gates plus 23 tests pass. The branch-protection ruleset (required checks) is an owner step. Next: push `feat-1` and confirm the GitHub CI run is green (task 120.140, ACC-001), then Phase 130 (the SpecMgr SOP/TXT docs).
+**As of 2026-12-27**: Phase 120 done - the repository's own CI is green on GitHub. Draft PR #2 (feat-1 -> dev) ran `.github/workflows/ci.yml` (run 52131957989, event pull_request): all 11 jobs passed (validate, commit-check, check-pins, check-sudo, check-workflows, workflow-scan, secret-scan, reuse-lint, check-standard, lint-python, test-gates). The setup action installed the pinned uv and just on the runners, every job ran its single `just` recipe green, and the workflow police passed on the workflow itself - ACC-001 is met and task 120.140 is closed (ACC-002, ACC-003 and ACC-005 are demonstrated by the green gates and the test suite). The branch-protection ruleset (required checks) remains an owner step. Next: Phase 130 (the SpecMgr SOP/TXT docs).
 
 ### Blockers
 
@@ -189,6 +189,10 @@ Version set to align at adoption (D4): just 1.60.0, uv 0.13.17, zizmor 1.33.1, p
 ### Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+#### 2026-12-27T15:43:22.545Z - Phase 120 verified: the CI run is green on GitHub
+
+Draft PR #2 (feat-1 -> dev) ran `.github/workflows/ci.yml` (run 52131957989): all 11 jobs passed. The setup action installed the pinned uv and just, every job ran its single `just` recipe green, and check-workflows / check-pins / workflow-scan passed on the workflow itself. ACC-001 is met and task 120.140 is closed; ACC-002, ACC-003 and ACC-005 are demonstrated by the green gates and the 23 tests. The ruleset (required checks) is an owner step. Phase 130 (the SpecMgr docs) is next.
 
 #### 2026-12-27T15:35:03.014Z - Phase 120: CI workflow, setup action and zizmor config
 
