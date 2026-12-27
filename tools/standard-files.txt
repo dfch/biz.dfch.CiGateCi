@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Ronald Rink, d-fens GmbH, https://d-fens.ch
+
+# The files an adopter copies (feat-1, REQ-006). One path or glob per line; `#` comments.
+# `just make-manifest --write` hashes the files that exist and writes the manifest; put
+# the printed STANDARD_MANIFEST_SHA256 into tools/standard.env. The list grows with the
+# standard: the workflow template, the setup action and the gate tests join it as they
+# land (Phase 120 and Phase 150).
+tools/gates/*.py
+tools/release/*.py
+justfile
+.pre-commit-config.yaml

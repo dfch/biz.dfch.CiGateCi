@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Ronald Rink, d-fens GmbH, https://d-fens.ch
+
+# biz.dfch.CiGateCi is the in-house CI gate standard. Python is used for the CI
+# tooling (the gate scripts in tools/gates/) and for specmgr. This is not a
+# package: there is no build system and no console script (feat-1-ci-gate-standard).
+[project]
+name = "biz-dfch-cigategci-tools"
+version = "0.1.0"
+description = "CI gate tooling of biz.dfch.CiGateCi (not a package)"
+readme = "README.md"
+authors = [
+    { name = "Ronald Rink", email = "8310360+dfch@users.noreply.github.com" },
+]
+requires-python = ">=3.14,<3.15"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    # The gate scripts in tools/gates/ and their tests (feat-1, Phase 110).
+    "pytest>=9.2.0,<10",
+    "pyyaml>=6.0.5,<7",
+    "ruff>=0.17.8,<0.18",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+# Python files and pyproject.toml only. The Markdown files are specs and docs.
+include = ["*.py", "*.pyi", "pyproject.toml"]
+# The specmgr documents and feature plans, the language packs (they gate other
+# repositories, not this one) and the gate-test examples are not CI tooling of
+# this repo. "*.md" also keeps Markdown out when it is given on the command line.
+extend-exclude = ["docs", ".specmgr", "packs", "*.md", "tests/fixtures"]
+force-exclude = true
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+
+# The tests of the gate scripts (`just test-gates`). The gate scripts are not a
+# package; tests/conftest.py puts tools/gates/ on sys.path.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "-p", "no:cacheprovider"]

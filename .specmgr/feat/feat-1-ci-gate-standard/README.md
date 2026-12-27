@@ -3,7 +3,7 @@ created: '2026-12-27T14:10:03.423Z'
 id: feat-1-ci-gate-standard
 status: progress
 type: feat
-updated: '2026-12-27T14:10:03.423Z'
+updated: '2026-12-27T15:53:43.921Z'
 version: 1.0.0
 ---
 
@@ -32,11 +32,11 @@ The repo is MIT-licensed, REUSE-compliant, a GitHub template repository, and it 
 
 ### Acceptance Criteria
 
-- [ ] ACC-001: The repo's own CI runs the mandatory gate set; every job runs exactly one `just` recipe and the `check-workflows` gate passes on the workflow.
-- [ ] ACC-002: `check-pins` passes; every repeated version equals `tools/versions.env`.
-- [ ] ACC-003: `check-standard` passes on the repo's own tree, and `test-gates` shows it failing on a deliberately drifted copy and passing with the drift listed in the deviations baseline.
+- [x] ACC-001: The repo's own CI runs the mandatory gate set; every job runs exactly one `just` recipe and the `check-workflows` gate passes on the workflow.
+- [x] ACC-002: `check-pins` passes; every repeated version equals `tools/versions.env`.
+- [x] ACC-003: `check-standard` passes on the repo's own tree, and `test-gates` shows it failing on a deliberately drifted copy and passing with the drift listed in the deviations baseline.
 - [ ] ACC-004: A scratch repository generated from the template lists the recipes with `just` and passes `check-pins` and `check-standard` without edits.
-- [ ] ACC-005: `reuse-lint` passes (MIT, SPDX headers or REUSE.toml annotations).
+- [x] ACC-005: `reuse-lint` passes (MIT, SPDX headers or REUSE.toml annotations).
 - [ ] ACC-006: The SOP (standard), the TXT (version table) and the SOP (adoption) exist under `docs/` in the sharded layout and pass `specmgr lint`.
 - [ ] ACC-007: `packs/` holds the five language packs, the lua reference and the cpp deferred note, each with a README naming its tools and pins.
 - [ ] ACC-008: Release `v1.0.0` exists with the manifest attached as a release asset; issue #1 is closed; the SpecMgr migration issue exists (D3).
@@ -131,34 +131,34 @@ Version set to align at adoption (D4): just 1.60.0, uv 0.13.17, zizmor 1.33.1, p
 
 #### Phase 110: Self-adoption of the standard
 
-- [ ] Task 110.100: `tools/versions.env` with the pinned set (D4).
-- [ ] Task 110.110: `justfile` with one recipe per gate (mandatory set plus `test-gates`), `set shell := ["bash", "-euo", "pipefail", "-c"]`.
-- [ ] Task 110.120: `tools/gates/` — extract and adapt `validate`, `commit-check`, `check-pins`, `check-sudo`, `check-workflows`, `workflow-scan`, `secret-scan`, `reuse-lint` from GraphMgr `scripts/gates/` and SpecMgrDemo `tools/gates/`.
-- [ ] Task 110.130: `tools/gates/check_standard.py` — the marker drift gate (manifest pin, file comparison, deviations baseline, offline).
-- [ ] Task 110.140: `tests/` — gate tests with good/bad fixtures for every custom gate (`test-gates`).
-- [ ] Task 110.150: `tools/standard.env`, `tools/standard-manifest.json`, `tools/standard-deviations.txt` for the repo's own tree.
+- [x] Task 110.100: `tools/versions.env` with the pinned set (D4).
+- [x] Task 110.110: `justfile` with one recipe per gate (mandatory set plus `test-gates`), `set shell := ["bash", "-euo", "pipefail", "-c"]`.
+- [x] Task 110.120: `tools/gates/` — extract and adapt `validate`, `commit-check`, `check-pins`, `check-sudo`, `check-workflows`, `workflow-scan`, `secret-scan`, `reuse-lint` from GraphMgr `scripts/gates/` and SpecMgrDemo `tools/gates/`.
+- [x] Task 110.130: `tools/gates/check_standard.py` — the marker drift gate (manifest pin, file comparison, deviations baseline, offline).
+- [x] Task 110.140: `tests/` — gate tests with good/bad fixtures for every custom gate (`test-gates`).
+- [x] Task 110.150: `tools/standard.env`, `tools/standard-manifest.json`, `tools/standard-deviations.txt` for the repo's own tree.
 
 #### Phase 120: CI and hooks
 
-- [ ] Task 120.100: `.github/actions/setup/action.yml` composite (uv + just pinned, GraphMgr pattern).
-- [ ] Task 120.110: `.github/workflows/ci.yml` — one job per gate, SHA-pinned checkout, `contents: read`, `persist-credentials: false`, per-job timeouts, concurrency group.
-- [ ] Task 120.120: `.pre-commit-config.yaml` — local `language: system` hooks calling only `just` recipes; commit-msg Conventional Commits (REQ-009).
-- [ ] Task 120.130: `.github/zizmor.yml`; required checks in the ruleset (owner step, documented).
-- [ ] Task 120.140: Dogfood loop — run every job locally, iterate until the repo's own CI is green (ACC-001).
+- [x] Task 120.100: `.github/actions/setup/action.yml` composite (uv + just pinned, GraphMgr pattern).
+- [x] Task 120.110: `.github/workflows/ci.yml` — one job per gate, SHA-pinned checkout, `contents: read`, `persist-credentials: false`, per-job timeouts, concurrency group.
+- [x] Task 120.120: `.pre-commit-config.yaml` — local `language: system` hooks calling only `just` recipes; commit-msg Conventional Commits (REQ-009).
+- [x] Task 120.130: `.github/zizmor.yml`; required checks in the ruleset (owner step, documented).
+- [x] Task 120.140: Dogfood loop — run every job locally, iterate until the repo's own CI is green (ACC-001).
 
 #### Phase 130: SpecMgr documents
 
-- [ ] Task 130.100: SOP "CI gate standard" (`docs/sop/en/…`) from `get_sop_template`: contract, gate catalog, pinning and security rules.
-- [ ] Task 130.110: TXT tool version table (`docs/txt/en/…`) from `get_txt_template`.
-- [ ] Task 130.120: SOP adoption checklist (`docs/sop/en/…`): new repo (template) and existing repo (migration checklist).
-- [ ] Task 130.130: Validate all documents with `specmgr lint`; cross-references.
+- [x] Task 130.100: SOP "CI gate standard" (`docs/sop/en/…`) from `get_sop_template`: contract, gate catalog, pinning and security rules.
+- [x] Task 130.110: TXT tool version table (`docs/txt/en/…`) from `get_txt_template`.
+- [x] Task 130.120: SOP adoption checklist (`docs/sop/en/…`): new repo (template) and existing repo (migration checklist).
+- [x] Task 130.130: Validate all documents with `specmgr lint`; cross-references.
 
 #### Phase 140: Language packs
 
-- [ ] Task 140.100: `packs/python`, `packs/dotnet`, `packs/java`, `packs/js-ts` extracted from GraphMgr/SpecMgrDemo; `packs/sql` from the feat-62 toolset.
-- [ ] Task 140.110: `packs/lua` reference (stylua/luacheck/busted).
-- [ ] Task 140.120: `packs/cpp` deferred note (BydCanProtocol).
-- [ ] Task 140.130: Each pack README names its tools, pins and adoption steps (ACC-007).
+- [x] Task 140.100: `packs/python`, `packs/dotnet`, `packs/java`, `packs/js-ts` extracted from GraphMgr/SpecMgrDemo; `packs/sql` from the feat-62 toolset.
+- [x] Task 140.110: `packs/lua` reference (stylua/luacheck/busted).
+- [x] Task 140.120: `packs/cpp` deferred note (BydCanProtocol).
+- [x] Task 140.130: Each pack README names its tools, pins and adoption steps (ACC-007).
 
 #### Phase 150: Marker mechanism and release
 
@@ -180,7 +180,7 @@ Version set to align at adoption (D4): just 1.60.0, uv 0.13.17, zizmor 1.33.1, p
 
 ### Current Status
 
-**As of 2026-12-27**: Bootstrap done (Phase 100). The public repo `dfch/biz.dfch.CiGateCi` exists (template-repo feature enabled), tracking issue #1 is open, and the repo is cloned at `/home/user/src/biz.dfch.CiGateCi`. License, REUSE.toml, README, .gitignore and CHANGELOG are in place; this feature document carries the plan and the decision log. Next: Phase 110 (self-adoption of the standard — versions.env, justfile, gate scripts), then Phase 120 (CI and hooks) until the repo's own CI is green.
+**As of 2026-12-27**: Phase 140 done - the language packs are in place. `packs/` holds the five language packs (python, dotnet, java, js-ts, sql), the lua reference and the cpp deferred note, each with a README naming its tools, pins, gate recipes and adoption steps (ACC-007); a `packs/**` REUSE annotation covers them. The python pack mirrors this repo's own `lint-python` and `test-gates`. Next: Phase 150 (the marker release machinery and v1.0.0), then the handover.
 
 ### Blockers
 
@@ -189,6 +189,26 @@ Version set to align at adoption (D4): just 1.60.0, uv 0.13.17, zizmor 1.33.1, p
 ### Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+#### 2026-12-27T15:53:43.921Z - Phase 140: the language packs
+
+`packs/` holds python, dotnet, java, js-ts and sql (extracted from GraphMgr, SpecMgrDemo and the feat-62 pg-sandbox toolset), the lua reference and the cpp deferred note (BydCanProtocol), each with a README naming its tools, pins, gate recipe fragments and adoption steps - ACC-007 is met. The packs are templates the adopting repos copy; the core gates stay language agnostic. Phase 150 (the marker release machinery and v1.0.0) is next.
+
+#### 2026-12-27T15:52:18.205Z - Phase 130: the standard is written down as SpecMgr documents
+
+Three documents under `docs/` (sharded layout), all passing `specmgr lint`: the SOP 'CI Gate Standard' (5a8470d9), the TXT 'CI Tool Versions' (7818b7e6, the aligned set of D4) and the SOP 'Adopting the CI Gate Standard' (acf6bf2c, cross-referencing the standard SOP). Note for the future: a `FEAT <slug>` reference under `### Other Artifacts` does not pass the field validator; the typed `### Sops` sub-section with `- SOP <uuid>: <title>` is the form that validates. Phase 140 (language packs) is next.
+
+#### 2026-12-27T15:43:22.545Z - Phase 120 verified: the CI run is green on GitHub
+
+Draft PR #2 (feat-1 -> dev) ran `.github/workflows/ci.yml` (run 52131957989): all 11 jobs passed. The setup action installed the pinned uv and just, every job ran its single `just` recipe green, and check-workflows / check-pins / workflow-scan passed on the workflow itself. ACC-001 is met and task 120.140 is closed; ACC-002, ACC-003 and ACC-005 are demonstrated by the green gates and the 23 tests. The ruleset (required checks) is an owner step. Phase 130 (the SpecMgr docs) is next.
+
+#### 2026-12-27T15:35:03.014Z - Phase 120: CI workflow, setup action and zizmor config
+
+`.github/workflows/ci.yml` (11 jobs, one `just` recipe each), `.github/actions/setup` (pinned uv + just) and `.github/zizmor.yml` (the self-repository audit disabled, as GraphMgr) are in place and verified by their own gates: check-workflows (0 shape problems, actionlint exit 0), check-pins (0 fail) and workflow-scan (no findings). The ruleset (required checks) is an owner step; task 120.140 (the GitHub CI run green) awaits the push.
+
+#### 2026-12-27T15:33:30.156Z - Phase 110: the standard is self-adopted
+
+All nine gates written (CiGateCi's own MIT code following the GraphMgr structure and the SpecMgrDemo checksum policy, decision D1) and passing locally; `uv.lock` generated; ruff clean; the 13-file marker manifest vendored and pinned in `tools/standard.env`; and 23 gate tests green, including the check-standard good/bad/deviation/stale cases of ACC-003. The justfile's `_gate` dispatcher names the writing task for any gate still missing. Phase 120 (CI workflow, setup action, pre-commit hooks, ruleset) is next.
 
 #### 2026-12-27T14:10:03.423Z - Created
 

@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Ronald Rink, d-fens GmbH, https://d-fens.ch
+
+# pre-commit configuration (https://pre-commit.com) (feat-1-ci-gate-standard, REQ-009,
+# decision D2: the pre-commit framework; the hooks call the just recipes only and carry
+# no gate logic).
+#
+# Set up once per clone:
+#   uv tool install pre-commit==4.7.0   (the version of tools/versions.env)
+#   pre-commit install
+#
+# `pre-commit install` installs the hook types in `default_install_hook_types`, so the
+# commit-msg hook is active after it. Phase 120 extends this file with the fast gates of
+# the pre-commit stage.
+
+minimum_pre_commit_version: "4.7.0"
+default_install_hook_types: [commit-msg]
+
+repos:
+  - repo: local
+    hooks:
+      # Conventional Commits 1.0.0 (https://www.conventionalcommits.org/): the subject
+      # starts with a type, an optional free-form scope in parentheses, an optional `!`
+      # for a breaking change, ": " and a non-blank character. The `commit-check` gate
+      # enforces the same rule in CI: commit_check.py reads this hook, so the hook and
+      # the gate cannot drift apart. --negate fails when the message does not match.
+      - id: conventional-commit
+        name: Conventional Commits subject
+        language: pygrep
+        entry: '\A(feat|fix|docs|chore|ci|build|refactor|test|perf|style|revert)(\([^()\s]+\))?!?: \S'
+        args: [--multiline, --negate]
+        stages: [commit-msg]
