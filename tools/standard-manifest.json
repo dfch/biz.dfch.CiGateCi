@@ -1,19 +1,23 @@
 {
   "files": {
     ".pre-commit-config.yaml": "sha256:9f27da2496c5a8eef507a94844c65b86a2a15a49afd09658f5ba6fc5c4cb7739",
-    "justfile": "sha256:fbe109b430fbe3b84123cd625654fcb7a4a62a29791b1c5139f8a90dc6ae6f25",
-    "tools/gates/_lib.py": "sha256:366135ebca8afe67e1c485a035e872bec8e59748d8dbb3b2019bbaada56cfbef",
+    "justfile": "sha256:dde9c743c1eab61f805e92d480308931b0e221f21976c22f43a6e26e39f3b116",
+    "tools/gates/_lib.py": "sha256:60763fd84038f8fddd732ec9bb85736762652bd97f3bd931d30b560568595910",
     "tools/gates/check_pins.py": "sha256:d241e224b9e90a122c5302577309ba40c3b9d178799fa979ad9ee164883a5f90",
+    "tools/gates/check_readme.py": "sha256:fa68207d640847711283d02252e8915df66acf0a02eab603e7e1ac7a06bb5323",
     "tools/gates/check_standard.py": "sha256:65d03e11e8305bd9c091316c4c6b551ea8ebac0be62d5e3dfbb6ccfcbf6055f9",
     "tools/gates/check_sudo.py": "sha256:e8397fd5b90229610e65f26bde0c01d58a815fb6965a4ce4e58869fa6e67576a",
+    "tools/gates/check_translations.py": "sha256:7d92d7450f10dde6e74fba74dee5f7f75f5fad0e6d9de500d25a90c1cb7fc8df",
     "tools/gates/check_workflows.py": "sha256:0e8e8ce8b90ee2c7b801eb16931edbee824917c3a3615869b5542962dc128208",
     "tools/gates/commit_check.py": "sha256:bc2208764a9f8b2011afa18b59ffb77c3fab7328a2f5462b95930ce51562cee2",
+    "tools/gates/make_readme.py": "sha256:65ed52d7f445521ac5dba106302314d4cca579a2f419777a6812be7d9007afca",
     "tools/gates/reuse_lint.py": "sha256:1465c273cb1e7175690b596141ff5cae8f0e8bc58edc8c2e5bdd8a6eaa323841",
     "tools/gates/secret_scan.py": "sha256:ad9053fe40f9031969e26c53dc79abad568b5420330026a595a0b324b20eaf62",
     "tools/gates/validate.py": "sha256:ae5ac843eb1deb76bdaeadb1b7202adce6935287781af8ed0bdb0ccc08332493",
+    "tools/gates/verify_tools.py": "sha256:1a5cf73259f8e0d5e792629920c99891e0719c97828e6cb9416c8f65e76837b9",
     "tools/gates/workflow_scan.py": "sha256:c3cc52a64544e13b3e8be09e12f8b8e5da266df480c66817cd99bc97be72fcdc",
     "tools/release/make-manifest.py": "sha256:2613a3bc7f7be8392733423dfebe43531d5b2a02bee7cd40dbb831c8ce0c12df"
   },
-  "generated": "2026-12-27T18:06:17Z",
+  "generated": "2026-12-27T19:23:40Z",
   "standard_version": "0.0.0"
 }

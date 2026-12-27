@@ -66,6 +66,18 @@ reuse-lint:
 check-standard:
     @{{ just_executable() }} _gate check_standard.py 110.130
 
+# Gate: every document has its de/fr variants without drift (WARN; --strict exits 1, feat-4).
+check-translations *args:
+    @{{ just_executable() }} _gate check_translations.py 120.100 {{ args }}
+
+# Diagnostic: the installed tool versions against tools/versions.env (a mismatch exits 1).
+verify-tools:
+    @{{ just_executable() }} _gate verify_tools.py 120.110
+
+# Gate: the generated READMEs byte-match their README TXT variants (feat-4, REQ-004).
+check-readme:
+    @{{ just_executable() }} _gate check_readme.py 120.130
+
 # Lint: the Python files pass ruff (format and check).
 lint-python:
     @uv run --frozen ruff format --check .
@@ -78,6 +90,10 @@ test-gates:
 # Make tools/standard-manifest.json from tools/standard-files.txt (not a gate).
 make-manifest *args:
     @uv run --frozen python tools/release/make-manifest.py {{ args }}
+
+# Build: README.md, README.de.md and README.fr.md from the README TXT variants (not a gate).
+make-readme:
+    @uv run --frozen python tools/gates/make_readme.py
 
 # Release: publish a standard version - regenerate the manifest, tag, and create the GitHub release (owner-run, not a gate).
 release version:

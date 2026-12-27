@@ -169,3 +169,40 @@ def main_wrapper(main: Any) -> None:
         print(f"ERROR: {error}", file=sys.stderr)
         code = EXIT_ERROR
     sys.exit(code)
+
+
+# feat-4-v1-1-0-betterleaks-gate-documentation (tasks 120.120/120.130, decision D18): the
+# README mechanism. The README content lives in one SpecMgr TXT per language; the TXT of a
+# language carries the stable token README_MARKER in its do-not-edit HTML comment, and
+# make_readme.py and check_readme.py locate the source of each language with it (the
+# orchestrator's marker convention of phase 120; phase 130 writes the TXTs).
+README_MARKER = "readme-source"
+
+# The README languages and their generated files: byte-identical full copies of the TXT
+# variants (frontmatter, body and Updates included; no transform, so check-readme compares
+# bytes). The order is the build and check order.
+README_LANGUAGES = {"en": "README.md", "de": "README.de.md", "fr": "README.fr.md"}
+
+
+def readme_sources(root: Path) -> dict[str, list[Path]]:
+    """Return the README TXT candidates per language: the files below docs/txt/<lang>/ whose
+    text contains the README_MARKER token.
+
+    The scan is a filesystem walk, not git: make-readme is a build step and builds what is
+    on disk, tracked or not; the --root fixture trees of the tests need no git folder. A
+    language with no candidate or with more than one is an error the callers report
+    (make-readme: exit 1; check-readme: exit 2).
+    """
+    result: dict[str, list[Path]] = {}
+    for lang in README_LANGUAGES:
+        directory = root / "docs" / "txt" / lang
+        found: list[Path] = []
+        for path in sorted(directory.rglob("*.md")):
+            try:
+                text = path.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            if README_MARKER in text:
+                found.append(path)
+        result[lang] = found
+    return result

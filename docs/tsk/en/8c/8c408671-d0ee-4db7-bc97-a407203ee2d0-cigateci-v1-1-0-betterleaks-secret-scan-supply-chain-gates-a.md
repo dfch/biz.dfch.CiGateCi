@@ -4,7 +4,7 @@ created: '2026-12-27T17:27:03.512+01:00'
 id: 8c408671-d0ee-4db7-bc97-a407203ee2d0
 status: draft
 type: tsk
-updated: '2026-12-27T19:06:45.297+01:00'
+updated: '2026-12-27T20:24:03.839+01:00'
 version: 1.0.0
 ---
 
@@ -54,7 +54,7 @@ implementation); nothing here is implemented yet. -->
 - [ ] Add SBOM generation to the language packs (java: cyclonedx-maven-plugin; js-ts and python: cdxgen)
 - [ ] Add a vuln-scan gate running OSV-Scanner over the SBOM with a baseline level-gate (the SpecMgrDemo model)
 - [ ] Add an optional license-check gate comparing SBOM licences against a permitted-licences list
-- [ ] Add an optional verify-tools recipe checking that installed tool versions equal tools/versions.env
+- [x] Add an optional verify-tools recipe checking that installed tool versions equal tools/versions.env
 - [ ] Write a CI gate catalog TXT under docs/ covering each gate: purpose, command, exit codes (0/1/2), finding interpretation and fix, how to add a gate, and the check-standard deviations and refresh flow
 - [ ] Add a "running the gates" quickstart and a gate-catalog pointer to the README
 - [ ] Release v1.1.0 with just release 1.1.0 (manifest bump, tag, GitHub release asset, CHANGELOG, marker)
