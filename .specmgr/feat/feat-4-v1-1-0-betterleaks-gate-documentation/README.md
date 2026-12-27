@@ -2,9 +2,9 @@
 classification: null
 created: '2026-12-27T18:09:44.873+01:00'
 id: feat-4-v1-1-0-betterleaks-gate-documentation
-status: planning
+status: review
 type: feat
-updated: '2026-12-27T20:25:23.538+01:00'
+updated: '2026-12-27T20:50:05.358+01:00'
 version: 1.0.0
 ---
 
