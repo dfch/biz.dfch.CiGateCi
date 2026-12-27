@@ -34,16 +34,21 @@ digest, downloaded binaries by checksum. The CI setup gates itself.
 
 ## Adoption
 
-This repository is a GitHub template repository. A new repository generates
-from it and can run the gates immediately. An existing repository adopts the
-standard through its own migration feature; the adoption checklist is an SOP
-under `docs/`. Drift is the consuming repository's responsibility: the marker
-manifest makes code drift detectable with the blocking `check-standard` gate.
+This repository is a GitHub template repository, and `v1.0.0` is the first
+released version. A new repository generates from the template and can run the
+gates immediately. An existing repository adopts the standard through its own
+migration feature; the adoption checklist is the "Adopting the CI Gate Standard"
+SOP under `docs/`. Drift is the consuming repository's responsibility: it vendors
+the marker manifest of the version it adopted and the blocking `check-standard`
+gate detects drift.
+
 
 ## Status
 
-Bootstrap. See `.specmgr/feat/feat-1-ci-gate-standard/README.md` for the plan,
-the decision log (D1–D13) and the task list.
+Released: `v1.0.0` (the tag and the GitHub release with the marker manifest).
+See `.specmgr/feat/feat-1-ci-gate-standard/README.md` for the plan, the decision
+log and the task list, and the adoption SOP under `docs/` for how to adopt.
+
 
 ## License
 
