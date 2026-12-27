@@ -3,7 +3,7 @@ created: '2026-12-27T14:10:03.423Z'
 id: feat-1-ci-gate-standard
 status: progress
 type: feat
-updated: '2026-12-27T15:43:22.545Z'
+updated: '2026-12-27T15:52:18.205Z'
 version: 1.0.0
 ---
 
@@ -148,10 +148,10 @@ Version set to align at adoption (D4): just 1.60.0, uv 0.13.17, zizmor 1.33.1, p
 
 #### Phase 130: SpecMgr documents
 
-- [ ] Task 130.100: SOP "CI gate standard" (`docs/sop/en/…`) from `get_sop_template`: contract, gate catalog, pinning and security rules.
-- [ ] Task 130.110: TXT tool version table (`docs/txt/en/…`) from `get_txt_template`.
-- [ ] Task 130.120: SOP adoption checklist (`docs/sop/en/…`): new repo (template) and existing repo (migration checklist).
-- [ ] Task 130.130: Validate all documents with `specmgr lint`; cross-references.
+- [x] Task 130.100: SOP "CI gate standard" (`docs/sop/en/…`) from `get_sop_template`: contract, gate catalog, pinning and security rules.
+- [x] Task 130.110: TXT tool version table (`docs/txt/en/…`) from `get_txt_template`.
+- [x] Task 130.120: SOP adoption checklist (`docs/sop/en/…`): new repo (template) and existing repo (migration checklist).
+- [x] Task 130.130: Validate all documents with `specmgr lint`; cross-references.
 
 #### Phase 140: Language packs
 
@@ -180,7 +180,7 @@ Version set to align at adoption (D4): just 1.60.0, uv 0.13.17, zizmor 1.33.1, p
 
 ### Current Status
 
-**As of 2026-12-27**: Phase 120 done - the repository's own CI is green on GitHub. Draft PR #2 (feat-1 -> dev) ran `.github/workflows/ci.yml` (run 52131957989, event pull_request): all 11 jobs passed (validate, commit-check, check-pins, check-sudo, check-workflows, workflow-scan, secret-scan, reuse-lint, check-standard, lint-python, test-gates). The setup action installed the pinned uv and just on the runners, every job ran its single `just` recipe green, and the workflow police passed on the workflow itself - ACC-001 is met and task 120.140 is closed (ACC-002, ACC-003 and ACC-005 are demonstrated by the green gates and the test suite). The branch-protection ruleset (required checks) remains an owner step. Next: Phase 130 (the SpecMgr SOP/TXT docs).
+**As of 2026-12-27**: Phase 130 done - the standard is written down. Three SpecMgr documents exist under `docs/` and pass `specmgr lint`: the SOP 'CI Gate Standard' (5a8470d9: the just contract, the nine gates, the pinning and security rules, the marker, the hooks), the TXT 'CI Tool Versions' (7818b7e6: the aligned tool set, decision D4) and the SOP 'Adopting the CI Gate Standard' (acf6bf2c: the new-repo and migration checklists). Phase 120 is verified: the CI run on PR #2 is green (all 11 jobs). Next: Phase 140 (the language packs), then the v1.0.0 release and the handover.
 
 ### Blockers
 
@@ -189,6 +189,10 @@ Version set to align at adoption (D4): just 1.60.0, uv 0.13.17, zizmor 1.33.1, p
 ### Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+#### 2026-12-27T15:52:18.205Z - Phase 130: the standard is written down as SpecMgr documents
+
+Three documents under `docs/` (sharded layout), all passing `specmgr lint`: the SOP 'CI Gate Standard' (5a8470d9), the TXT 'CI Tool Versions' (7818b7e6, the aligned set of D4) and the SOP 'Adopting the CI Gate Standard' (acf6bf2c, cross-referencing the standard SOP). Note for the future: a `FEAT <slug>` reference under `### Other Artifacts` does not pass the field validator; the typed `### Sops` sub-section with `- SOP <uuid>: <title>` is the form that validates. Phase 140 (language packs) is next.
 
 #### 2026-12-27T15:43:22.545Z - Phase 120 verified: the CI run is green on GitHub
 
