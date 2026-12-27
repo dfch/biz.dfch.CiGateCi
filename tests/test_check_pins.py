@@ -45,5 +45,10 @@ def test_missing_key_fails(tmp_path):
 
 
 def test_image_without_digest_fails(tmp_path):
-    build(tmp_path, versions=GOOD_VERSIONS.replace(f"ACTIONLINT_IMAGE=rhysd/actionlint:1.7.12@sha256:{HEX}", "ACTIONLINT_IMAGE=rhysd/actionlint:1.7.12"))
+    build(
+        tmp_path,
+        versions=GOOD_VERSIONS.replace(
+            f"ACTIONLINT_IMAGE=rhysd/actionlint:1.7.12@sha256:{HEX}", "ACTIONLINT_IMAGE=rhysd/actionlint:1.7.12"
+        ),
+    )
     assert check_pins.main(["--root", str(tmp_path)]) == EXIT_FAIL
