@@ -4,7 +4,7 @@ created: '2026-12-28T22:45:54.111+01:00'
 id: feat-6-gate-improvement-1-2-0
 status: planning
 type: feat
-updated: '2026-12-28T23:59:14.781+01:00'
+updated: '2026-12-29T00:01:05.415+01:00'
 version: 1.0.0
 ---
 
@@ -121,8 +121,8 @@ Order of work: the scope confirmation (phase 110) precedes the supply chain (120
 
 #### Phase 110: Scope confirmation
 
-- [ ] Task 110.100: Confirm the open scope decisions with the owner before the supply-chain items: the vuln-scan v1.2.0 bundling (opt-in model decided, D20); whether the contracts and architecture packs join now or stay deferred (the D5 precedent); record the answers under Decisions Made.
-- [ ] Task 110.110: If the owner confirms the contracts and architecture packs join v1.2.0, revise this plan with a phase for the packs (new REQs, ACCs and tasks) before phase 120 starts.
+- [x] Task 110.100: Confirm the open scope decisions with the owner before the supply-chain items: the vuln-scan v1.2.0 bundling (opt-in model decided, D20); whether the contracts and architecture packs join now or stay deferred (the D5 precedent); record the answers under Decisions Made.
+- [x] Task 110.110: If the owner confirms the contracts and architecture packs join v1.2.0, revise this plan with a phase for the packs (new REQs, ACCs and tasks) before phase 120 starts.
 
 #### Phase 120: Supply chain
 
@@ -181,17 +181,21 @@ Order of work: the scope confirmation (phase 110) precedes the supply chain (120
 
 ### Current Status
 
-**As of 2026-12-28**: Phase 100 (feature plan) is complete - the plan document is written, refined after the refinement review and carried by the phase-end commit on the feat-6 branch (the orchestrator commits; the branch push rides with the final PR step, task 180.110). The tracking issue #6 tracks the feature and the feature carries the id feat-6-gate-improvement-1-2-0 (renamed from the feat-0 default via set_feat_id, per the house convention D3 applies). TSK 56e9b389-be88-4dac-ae4e-a0cf642df626 is switched to active (en/de/fr); v1.1.0 is released (tag v1.1.0) and the mandatory gate set is unchanged; no feature-scope implementation work is done yet. Next is phase 110 (scope confirmation); its owner answers are in hand and will be recorded as D22 by that phase.
+**As of 2026-12-29**: Phase 110 (scope confirmation) is complete - the owner answers of 2026-12-28 are recorded as decision D22: the supply-chain trio (per-pack SBOM generation, the opt-in vuln-scan gate with the SpecMgrDemo baseline level gate, the optional license-check gate with the NOTICE fold-in) is confirmed to ship in v1.2.0, and the contracts and architecture packs stay deferred (the D5 precedent); the phase-120 supply-chain work is unblocked. The tracking issue #6 tracks the feature and the feature carries the id feat-6-gate-improvement-1-2-0 (renamed from the feat-0 default via set_feat_id, per the house convention D3 applies). TSK 56e9b389-be88-4dac-ae4e-a0cf642df626 is active (en/de/fr) with its first checkbox (the scope confirmation) ticked; v1.1.0 is released (tag v1.1.0) and the mandatory gate set is unchanged. Next is phase 120 (supply chain).
 
 ### Blockers
 
 - The de ss heading re-sync (Task 900.120) waits on dfch/biz.dfch.SpecMgr issue #349: specmgr must ship the ss spelling in the de heading table (the two SOP headings map through the table, so a local replacement would break parsing and the drift check - the feat-4 lesson) and a specmgr version bump must land here first.
-- The supply-chain items (phase 120) wait on the owner scope confirmation (Task 110.100): the v1.2.0 bundling of the opt-in vuln-scan and whether the contracts and architecture packs join now or stay deferred (the D5 precedent).
+- RESOLVED (phase 110, recorded as D22): the owner scope confirmation is in - the supply-chain trio bundles in v1.2.0; the contracts and architecture packs stay deferred (the D5 precedent); phase 120 is unblocked.
 - None else open at creation.
 
 ### Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+#### 2026-12-28T23:00:54.610Z - Phase 110: Scope confirmed (D22)
+
+The owner answered on 2026-12-28 and the answers are recorded as decision D22 under the new Decisions Made section: the supply-chain trio (per-pack SBOM generation, the opt-in vuln-scan gate with the SpecMgrDemo baseline level gate, the optional license-check gate with the NOTICE fold-in) bundles in v1.2.0; the contracts and architecture packs stay deferred per the D5 precedent, so Task 110.110's condition proved false - it is ticked as resolved without revision and no plan revision is needed. Both phase-110 tasks are ticked; the supply-chain blocker is resolved; TSK 56e9b389-be88-4dac-ae4e-a0cf642df626 has its first checkbox (the scope confirmation) ticked in en/de/fr. Phase 120 (supply chain) is next and unblocked.
 
 #### 2026-12-28T22:59:10.466Z - Phase 100: Feature plan complete
 
@@ -204,6 +208,14 @@ Issue #6 (v1.2.0: supply-chain gates, dead-code gate, gate expansion and hardeni
 #### 2026-12-28T21:45:53.386Z - Created
 
 The plan drafted from TSK 56e9b389-be88-4dac-ae4e-a0cf642df626 (the v1.2.0 work package seeded at the feat-4 close-out): the supply-chain items deferred by decision D20 (SBOM, vuln-scan, license-check), the dead-code gate (blocking by default, per-pack tooling, SQL deferred), the gate expansion the owner confirmed on 2026-12-28 (diagrams, check-branch-flow, the per-pack build/format/test gates, the optional Tier 2 items), the feat-4 review hardening findings, the de ss follow-up (SpecMgr #349) and the v1.2.0 release. The tracking issue is to be created as Task 100.100; the feature keeps the default feat-0 id until then.
+
+### Decisions Made
+
+<!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+#### 2026-12-28T23:00:54.610Z - D22: v1.2.0 scope confirmed - supply-chain trio bundles; contracts/architecture packs stay deferred
+
+The owner answered on 2026-12-28 (recorded by the orchestrator): (a) the supply-chain trio is CONFIRMED to ship in v1.2.0 - the per-pack SBOM generation (java: cyclonedx-maven-plugin; js-ts and python: cdxgen), the opt-in vuln-scan gate (OSV-Scanner over the SBOM, the SpecMgrDemo baseline level gate) and the optional license-check gate (permitted-licences list, folding in the NOTICE and license-attribution check); D20's deferred scope is delivered by phase 120. (b) The contracts and architecture packs STAY DEFERRED per the D5 precedent - a pack lands when a repo first needs it; they do not join v1.2.0, Task 110.110's condition is therefore not met and no plan revision is needed.
 
 ### Related PRs / Commits
 

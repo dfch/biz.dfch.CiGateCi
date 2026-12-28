@@ -4,7 +4,7 @@ created: '2026-12-28T18:54:25.770+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
 status: active
 type: tsk
-updated: '2026-12-28T23:55:31.780+01:00'
+updated: '2026-12-29T00:01:07.442+01:00'
 version: 1.0.0
 ---
 
@@ -23,7 +23,7 @@ decisions before the supply-chain items. The dead-code gate joined the scope by 
 decision on 2026-12-28: blocking by default, per-pack tooling, SQL deferred - the dead-code
 items below carry the decisions. -->
 
-- [ ] Confirm the open scope decisions with the owner before the supply-chain items: the vuln-scan opt-in model is decided (D20) - confirm the v1.2.0 bundling and whether the contracts and architecture packs join now or stay deferred (D5 precedent)
+- [x] Confirm the open scope decisions with the owner before the supply-chain items: the vuln-scan opt-in model is decided (D20) - confirm the v1.2.0 bundling and whether the contracts and architecture packs join now or stay deferred (D5 precedent)
 - [ ] Add SBOM generation to the language packs (java: cyclonedx-maven-plugin; js-ts and python: cdxgen) - TSK 8c408671 item 6
 - [ ] Add the vuln-scan gate running OSV-Scanner over the SBOM with a baseline level-gate (the SpecMgrDemo model) - opt-in per D20; the mandatory set stays offline and universal - TSK 8c408671 item 7
 - [ ] Add the optional license-check gate comparing SBOM licences against a permitted-licences list - TSK 8c408671 item 8

@@ -4,7 +4,7 @@ created: '2026-12-28T18:54:39.626+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
 status: active
 type: tsk
-updated: '2026-12-28T23:55:32.469+01:00'
+updated: '2026-12-29T00:01:08.183+01:00'
 version: 1.0.0
 ---
 
@@ -24,7 +24,7 @@ périmètre ouvertes avant les points supply chain. Le gate dead-code a rejoint 
 le 2026-12-28 par décision du propriétaire : bloquant par défaut, outils par pack, SQL
 reporté - les points dead-code ci-dessous portent les décisions. -->
 
-- [ ] Confirmer les décisions de périmètre ouvertes avec le propriétaire avant les points supply chain : le modèle opt-in de vuln-scan est décidé (D20) - confirmer le regroupement v1.2.0 et si les packs contracts et architecture viennent maintenant ou restent reportés (précédent D5)
+- [x] Confirmer les décisions de périmètre ouvertes avec le propriétaire avant les points supply chain : le modèle opt-in de vuln-scan est décidé (D20) - confirmer le regroupement v1.2.0 et si les packs contracts et architecture viennent maintenant ou restent reportés (précédent D5)
 - [ ] Ajouter la génération SBOM aux packs de langue (java : cyclonedx-maven-plugin ; js-ts et python : cdxgen) - TSK 8c408671 point 6
 - [ ] Ajouter un gate vuln-scan exécutant OSV-Scanner sur le SBOM avec un gate de niveau baseline (le modèle SpecMgrDemo) - opt-in selon D20 ; l'ensemble obligatoire reste hors ligne et universel - TSK 8c408671 point 7
 - [ ] Ajouter un gate license-check optionnel comparant les licences SBOM à une liste de licences autorisées - TSK 8c408671 point 8

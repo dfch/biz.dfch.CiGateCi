@@ -4,7 +4,7 @@ created: '2026-12-28T18:54:39.495+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
 status: active
 type: tsk
-updated: '2026-12-28T23:55:32.109+01:00'
+updated: '2026-12-29T00:01:07.821+01:00'
 version: 1.0.0
 ---
 
@@ -25,7 +25,7 @@ Eigentümerentscheid vom 2026-12-28 in den Umfang gekommen: standardmäßig bloc
 Werkzeug pro Sprachpaket, SQL verschoben - die dead-code-Punkte unten tragen die
 Entscheidungen. -->
 
-- [ ] Die offenen Bereichsentscheidungen mit dem Eigentümer vor den Supply-Chain-Punkten bestätigen: Das Opt-in-Modell für vuln-scan ist entschieden (D20) - die v1.2.0-Bündelung bestätigen und ob die contracts- und architecture-Pakete jetzt kommen oder verschoben bleiben (D5-Präzedenzfall)
+- [x] Die offenen Bereichsentscheidungen mit dem Eigentümer vor den Supply-Chain-Punkten bestätigen: Das Opt-in-Modell für vuln-scan ist entschieden (D20) - die v1.2.0-Bündelung bestätigen und ob die contracts- und architecture-Pakete jetzt kommen oder verschoben bleiben (D5-Präzedenzfall)
 - [ ] SBOM-Erzeugung zu den Sprachpaketen hinzufügen (java: cyclonedx-maven-plugin; js-ts und python: cdxgen) - TSK 8c408671 Punkt 6
 - [ ] Ein vuln-scan-Gate hinzufügen, das OSV-Scanner über die SBOM mit einem Baseline-Level-Gate laufen lässt (das SpecMgrDemo-Modell) - Opt-in gemäß D20; die verpflichtende Menge bleibt offline und universell - TSK 8c408671 Punkt 7
 - [ ] Ein optionales license-check-Gate hinzufügen, das SBOM-Lizenzen gegen eine Liste erlaubter Lizenzen vergleicht - TSK 8c408671 Punkt 8
