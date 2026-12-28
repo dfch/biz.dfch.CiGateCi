@@ -54,7 +54,7 @@ check-workflows:
 workflow-scan:
     @{{ just_executable() }} _gate workflow_scan.py 110.120
 
-# Gate: no secret in the git history (gitleaks, pinned container).
+# Gate: no secret in the git history (betterleaks, pinned container).
 secret-scan:
     @{{ just_executable() }} _gate secret_scan.py 110.120
 
@@ -65,6 +65,22 @@ reuse-lint:
 # Gate: the copied standard files match the vendored manifest (the marker, REQ-006).
 check-standard:
     @{{ just_executable() }} _gate check_standard.py 110.130
+
+# Gate: the document variants have no drift and no staleness (WARN; --strict exits 1, feat-4).
+check-translation-drift *args:
+    @{{ just_executable() }} _gate check_translation_drift.py 160.110 {{ args }}
+
+# Gate: every EN document has a variant in every mandated language, no orphan variant (feat-4).
+check-translation-coverage *args:
+    @{{ just_executable() }} _gate check_translation_coverage.py 160.120 {{ args }}
+
+# Diagnostic: the installed tool versions against tools/versions.env (a mismatch exits 1).
+verify-tools:
+    @{{ just_executable() }} _gate verify_tools.py 120.110
+
+# Gate: the generated READMEs byte-match their README TXT variants (feat-4, REQ-004).
+check-readme:
+    @{{ just_executable() }} _gate check_readme.py 120.130
 
 # Lint: the Python files pass ruff (format and check).
 lint-python:
@@ -78,6 +94,10 @@ test-gates:
 # Make tools/standard-manifest.json from tools/standard-files.txt (not a gate).
 make-manifest *args:
     @uv run --frozen python tools/release/make-manifest.py {{ args }}
+
+# Build: README.md, README.de.md and README.fr.md from the README TXT variants (not a gate).
+make-readme:
+    @uv run --frozen python tools/gates/make_readme.py
 
 # Release: publish a standard version - regenerate the manifest, tag, and create the GitHub release (owner-run, not a gate).
 release version:

@@ -17,7 +17,7 @@ GOOD_VERSIONS = (
     "REUSE_VERSION=6.3.0\n"
     "ZIZMOR_VERSION=1.33.1\n"
     f"ACTIONLINT_IMAGE=rhysd/actionlint:1.7.12@sha256:{HEX}\n"
-    f"GITLEAKS_IMAGE=zricethezav/gitleaks:v8.30.1@sha256:{HEX}\n"
+    f"BETTERLEAKS_IMAGE=ghcr.io/betterleaks/betterleaks:v2.0.3@sha256:{HEX}\n"
 )
 
 

@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Ronald Rink, d-fens GmbH, https://d-fens.ch
 
 """The thin wrapper gates stop on a bad argument before they start an external tool
-(feat-1, task 110.140). They run specmgr, zizmor, gitleaks and reuse, which the CI jobs
+(feat-1, task 110.140). They run specmgr, zizmor, betterleaks and reuse, which the CI jobs
 exercise; here only the argument handling is tested, offline."""
 
 from _lib import EXIT_ERROR

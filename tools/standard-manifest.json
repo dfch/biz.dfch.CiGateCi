@@ -1,19 +1,24 @@
 {
   "files": {
     ".pre-commit-config.yaml": "sha256:9f27da2496c5a8eef507a94844c65b86a2a15a49afd09658f5ba6fc5c4cb7739",
-    "justfile": "sha256:d3a0b42845f079ed945b6f11e9523068c7de42777a59c2b13351ebcbf6c0362f",
-    "tools/gates/_lib.py": "sha256:366135ebca8afe67e1c485a035e872bec8e59748d8dbb3b2019bbaada56cfbef",
-    "tools/gates/check_pins.py": "sha256:195cd67657490e50bf2ab97a5ae6d0b938fa0b9ef749345e6717f2694226b47a",
+    "justfile": "sha256:f312bed9e3389fffa58ea6ba2b619b5a57520f673d8676a4e4e81694b6002b32",
+    "tools/gates/_lib.py": "sha256:fcb0c801e7e4d201eecb6d69df85d33498a2063dd3b352ee20e424da6bf092a8",
+    "tools/gates/check_pins.py": "sha256:d241e224b9e90a122c5302577309ba40c3b9d178799fa979ad9ee164883a5f90",
+    "tools/gates/check_readme.py": "sha256:a8534a0c142a996b16b519d08c47daade6f541f477e6c20fdf628d8b0f3cc916",
     "tools/gates/check_standard.py": "sha256:65d03e11e8305bd9c091316c4c6b551ea8ebac0be62d5e3dfbb6ccfcbf6055f9",
     "tools/gates/check_sudo.py": "sha256:e8397fd5b90229610e65f26bde0c01d58a815fb6965a4ce4e58869fa6e67576a",
+    "tools/gates/check_translation_coverage.py": "sha256:2f28c414c0a603281663baf00c757067d694febee40abbdaf448abed26fa88de",
+    "tools/gates/check_translation_drift.py": "sha256:92ba1687683ba0d2469c91acb98cfbe3ac374fc76d6811282f2c113a24060663",
     "tools/gates/check_workflows.py": "sha256:0e8e8ce8b90ee2c7b801eb16931edbee824917c3a3615869b5542962dc128208",
     "tools/gates/commit_check.py": "sha256:bc2208764a9f8b2011afa18b59ffb77c3fab7328a2f5462b95930ce51562cee2",
+    "tools/gates/make_readme.py": "sha256:3cb5c3674431b7da397caab848920681c43c6e733462dee7c846153748c56d4b",
     "tools/gates/reuse_lint.py": "sha256:1465c273cb1e7175690b596141ff5cae8f0e8bc58edc8c2e5bdd8a6eaa323841",
-    "tools/gates/secret_scan.py": "sha256:6a285205569e4ec752b8027146f2fdf8fdff548da0db44dfea786a685b2a881a",
+    "tools/gates/secret_scan.py": "sha256:ad9053fe40f9031969e26c53dc79abad568b5420330026a595a0b324b20eaf62",
     "tools/gates/validate.py": "sha256:ae5ac843eb1deb76bdaeadb1b7202adce6935287781af8ed0bdb0ccc08332493",
+    "tools/gates/verify_tools.py": "sha256:1bdf0a6544b1388a1e79096f3f154298a9dafbcaf2258815b49ff279aa66ff1c",
     "tools/gates/workflow_scan.py": "sha256:c3cc52a64544e13b3e8be09e12f8b8e5da266df480c66817cd99bc97be72fcdc",
     "tools/release/make-manifest.py": "sha256:2613a3bc7f7be8392733423dfebe43531d5b2a02bee7cd40dbb831c8ce0c12df"
   },
-  "generated": "2026-12-27T15:57:57Z",
-  "standard_version": "1.0.0"
+  "generated": "2026-12-28T09:44:00Z",
+  "standard_version": "1.1.0"
 }
