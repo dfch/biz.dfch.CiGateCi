@@ -4,7 +4,7 @@ created: '2026-12-27T20:39:54.848+01:00'
 id: 58d81483-dcb0-439b-ac3c-b047dc272131
 status: draft
 type: txt
-updated: '2026-12-27T20:39:54.848+01:00'
+updated: '2026-12-28T06:34:28.375+01:00'
 version: 1.0.0
 ---
 
@@ -43,7 +43,7 @@ Digest, heruntergeladene Binaries nach Checksumme. Die CI prüft ihr Setup selbs
 | `packs/` | Sprachpakete: python, dotnet, java, js-ts, sql; lua (Referenz); cpp (zurückgestellt) |
 | `.github/workflows/` | Die CI: ein Job pro Gate |
 | `.github/actions/setup/` | Die composite Setup-Action (uv + just, gepinnt) |
-| `docs/` | Nur SpecMgr-Dokumente: die zwei SOPs, das Versionstabelle-TXT, die TSK, die 18 Rezept-TXTs, der Katalog-SET und das README-TXT |
+| `docs/` | Nur SpecMgr-Dokumente: die zwei SOPs, das Versionstabelle-TXT, die TSK, die 19 Rezept-TXTs, der Katalog-SET und das README-TXT |
 | `.specmgr/feat/` | Die Feature-Pläne |
 | `README.md`, `README.de.md`, `README.fr.md` | Erzeugt aus den README-TXT-Varianten: byte-identische Vollkopien (Entscheidung D18) |
 
@@ -61,10 +61,11 @@ vendiert das Marker-Manifest der adoptierten Version, und das blockierende
 
 Der lokale Gate-Lauf ist die verpflichtenden neun - `validate`, `commit-check`,
 `check-pins`, `check-sudo`, `check-workflows`, `workflow-scan`, `secret-scan`,
-`reuse-lint`, `check-standard` - plus `lint-python`, `test-gates`, `check-translations`
-und `check-readme`. just einmalig installieren (`uv tool install rust-just==1.60.0`, das
-gepinnte JUST_VERSION; CI installiert uv und just über die Setup-Action), dann die
-Rezepte aus der Repository-Wurzel ausführen:
+`reuse-lint`, `check-standard` - plus `lint-python`, `test-gates`,
+`check-translation-drift`, `check-translation-coverage` und `check-readme`. just einmalig
+installieren (`uv tool install rust-just==1.60.0`, das gepinnte JUST_VERSION; CI
+installiert uv und just über die Setup-Action), dann die Rezepte aus der
+Repository-Wurzel ausführen:
 
 ```text
 just validate
@@ -78,24 +79,26 @@ just reuse-lint
 just check-standard
 just lint-python
 just test-gates
-just check-translations
+just check-translation-drift
+just check-translation-coverage
 just check-readme
 ```
 
 Grün bedeutet Exit 0 ohne Befunde; CI führt dieselben Rezepte aus, eines pro Job, und die
-Job-ID ist der Gate-Name. Zwei Lesarten sind besonders: `check-translations` endet mit 0
-in seinem Standard-WARN-Modus - die WARN-Zeilen lesen (sie melden Drift der
-Übersetzungen und fehlende Varianten); und der README-Mechanismus ist ein Paar -
-`just make-readme` baut die generierten READMEs aus den README-TXT-Varianten,
-`just check-readme` verifiziert, dass die committeten Kopien byte-identisch damit
-übereinstimmen. `verify-tools` ist eine Diagnose mit umgebungsabhängigen Ergebnissen (sie
-beweist die installierten Tool-Versionen gegen `tools/versions.env`); sie ist nicht Teil
-des lokalen Laufs - ihr CI-Job beweist sie.
+Job-ID ist der Gate-Name. Zwei Lesarten sind besonders: `check-translation-drift` und
+`check-translation-coverage` enden mit 0 in ihrem Standard-WARN-Modus - die WARN-Zeilen
+lesen (sie melden Drift der Übersetzungen und Veraltung; fehlende und verwaiste
+Varianten); und der README-Mechanismus ist ein Paar - `just make-readme` baut die
+generierten READMEs aus den README-TXT-Varianten, `just check-readme` verifiziert, dass
+die committeten Kopien byte-identisch damit übereinstimmen. `verify-tools` ist eine
+Diagnose mit umgebungsabhängigen Ergebnissen (sie beweist die installierten
+Tool-Versionen gegen `tools/versions.env`); sie ist nicht Teil des lokalen Laufs - ihr
+CI-Job beweist sie.
 
 ## Catalog
 
 Die rezeptscharfe Referenz - Zweck, Befehl, Parameter, Exit-Codes, Befund-Interpretation
-und Fix sowie die CI-Job-Zuordnung der 18 öffentlichen Rezepte - ist der Katalog-SET:
+und Fix sowie die CI-Job-Zuordnung der 19 öffentlichen Rezepte - ist der Katalog-SET:
 
 SET 45ec586c-36ab-4c44-b2cb-dc7d79ba5bd7: CI Gate Catalog
 

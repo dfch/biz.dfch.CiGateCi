@@ -4,7 +4,7 @@ created: '2026-12-27T20:30:47.684+01:00'
 id: 58d81483-dcb0-439b-ac3c-b047dc272131
 status: draft
 type: txt
-updated: '2026-12-27T20:31:59.933+01:00'
+updated: '2026-12-28T06:34:28.070+01:00'
 version: 1.0.0
 ---
 
@@ -41,7 +41,7 @@ containers by digest, downloaded binaries by checksum. The CI setup gates itself
 | `packs/` | Language packs: python, dotnet, java, js-ts, sql; lua (reference); cpp (deferred) |
 | `.github/workflows/` | The CI: one job per gate |
 | `.github/actions/setup/` | The composite setup action (uv + just, pinned) |
-| `docs/` | SpecMgr documents only: the two SOPs, the version-table TXT, the TSK, the 18 recipe TXTs, the catalog SET and the README TXT |
+| `docs/` | SpecMgr documents only: the two SOPs, the version-table TXT, the TSK, the 19 recipe TXTs, the catalog SET and the README TXT |
 | `.specmgr/feat/` | The feature plans |
 | `README.md`, `README.de.md`, `README.fr.md` | Generated from the README TXT variants: byte-identical full copies (decision D18) |
 
@@ -58,10 +58,10 @@ the blocking `check-standard` gate detects drift.
 
 The local gate run is the mandatory nine - `validate`, `commit-check`, `check-pins`,
 `check-sudo`, `check-workflows`, `workflow-scan`, `secret-scan`, `reuse-lint`,
-`check-standard` - plus `lint-python`, `test-gates`, `check-translations` and
-`check-readme`. Install just once (`uv tool install rust-just==1.60.0`, the pinned
-JUST_VERSION; CI installs uv and just through the setup action), then run the recipes from
-the repository root:
+`check-standard` - plus `lint-python`, `test-gates`, `check-translation-drift`,
+`check-translation-coverage` and `check-readme`. Install just once (`uv tool install
+rust-just==1.60.0`, the pinned JUST_VERSION; CI installs uv and just through the setup
+action), then run the recipes from the repository root:
 
 ```text
 just validate
@@ -75,23 +75,25 @@ just reuse-lint
 just check-standard
 just lint-python
 just test-gates
-just check-translations
+just check-translation-drift
+just check-translation-coverage
 just check-readme
 ```
 
 Green means exit 0 without findings; CI runs the same recipes, one per job, and the job id
-is the gate name. Two readings are special: `check-translations` exits 0 in its default
-WARN mode - read the WARN lines (they report translation drift and missing variants); and
-the README mechanism is a pair - `just make-readme` builds the generated READMEs from the
-README TXT variants, `just check-readme` verifies that the committed copies byte-match
-them. `verify-tools` is a diagnostic with environment-dependent results (it proves the
-installed tool versions against `tools/versions.env`); it is not part of the local run -
-its CI job proves it.
+is the gate name. Two readings are special: `check-translation-drift` and
+`check-translation-coverage` exit 0 in their default WARN mode - read the WARN lines (they
+report translation drift and staleness; missing and orphan variants); and the README
+mechanism is a pair - `just make-readme` builds the generated READMEs from the README TXT
+variants, `just check-readme` verifies that the committed copies byte-match them.
+`verify-tools` is a diagnostic with environment-dependent results (it proves the installed
+tool versions against `tools/versions.env`); it is not part of the local run - its CI job
+proves it.
 
 ## Catalog
 
 The per-recipe reference - purpose, command, parameters, exit codes, finding interpretation
-and fix, and the CI job mapping of each of the 18 public recipes - is the catalog SET:
+and fix, and the CI job mapping of each of the 19 public recipes - is the catalog SET:
 
 SET 45ec586c-36ab-4c44-b2cb-dc7d79ba5bd7: CI Gate Catalog
 

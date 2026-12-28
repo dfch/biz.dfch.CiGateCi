@@ -171,6 +171,81 @@ def main_wrapper(main: Any) -> None:
     sys.exit(code)
 
 
+# feat-4-v1-1-0-betterleaks-gate-documentation (task 160.100, decision D21): the shared
+# document enumeration of the two translation gates (check-translation-drift and
+# check-translation-coverage), moved out of check_translations.py so both gates share one
+# implementation and cannot drift apart. The shape follows the gate it was moved out of
+# (phase 120): the git pathspecs, the id extraction, the document scan.
+
+# The house layout of a document: docs/<type>/<lang>/<shard>/<file>.md. The git pathspec
+# of one language: `*` also matches `/` (the validate.py pattern), so this is every
+# Markdown file below docs/<...>/<lang>/, the shard directories included.
+LANG_PATTERN = "docs/*/{lang}/*.md"
+
+# The discovery pathspec: every Markdown file at least three levels below docs/ (`*` also
+# matches `/`), so one git pass lists the language components of all of them.
+DISCOVERY_PATTERN = "docs/*/*/*.md"
+
+# The source language of every variant: EN is the source, never a variant.
+SOURCE_LANGUAGE = "en"
+
+# A language of the ISO-639-1 shape (two lowercase letters); a path component that is not
+# of this shape is not a language and is filtered out of the discovery.
+LANG_SHAPE = re.compile(r"[a-z]{2}")
+
+UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+FILE_ID = re.compile(rf"^({UUID})(?:-.*)?\.md$")
+FRONTMATTER_ID = re.compile(rf"^id:\s*({UUID})\s*$", re.MULTILINE)
+
+
+def document_id(root: Path, rel: str) -> str | None:
+    """Return the id of a document: from its file name (`<id>-<slug>.md`), else its frontmatter."""
+    match = FILE_ID.match(Path(rel).name)
+    if match:
+        return match.group(1)
+    try:
+        head = (root / rel).read_text(encoding="utf-8", errors="replace")[:4096]
+    except OSError:
+        return None
+    match = FRONTMATTER_ID.search(head)
+    return match.group(1) if match else None
+
+
+def languages(root: Path) -> list[str]:
+    """Return the variant languages present under docs/, sorted: the language path components
+    of the documents in ISO-639-1 shape, the source language excluded.
+
+    One git pathspec pass (DISCOVERY_PATTERN); a component that is not of the ISO shape is
+    not a language and is filtered out silently - the document scan warns about the paths
+    it cannot use.
+    """
+    found: set[str] = set()
+    for rel in git_files([DISCOVERY_PATTERN], untracked=True, cwd=root):
+        parts = Path(rel).parts
+        if len(parts) < 4 or parts[0] != "docs":
+            continue
+        lang = parts[2]
+        if LANG_SHAPE.fullmatch(lang) and lang != SOURCE_LANGUAGE:
+            found.add(lang)
+    return sorted(found)
+
+
+def scan(root: Path, lang: str, warnings: list[str]) -> list[tuple[str, str, str]]:
+    """Return the (type, id, path) of every document of one language below docs/; warn on the rest."""
+    result: list[tuple[str, str, str]] = []
+    for rel in git_files([LANG_PATTERN.format(lang=lang)], untracked=True, cwd=root):
+        parts = Path(rel).parts
+        if len(parts) != 5 or parts[0] != "docs" or parts[2] != lang:
+            warnings.append(f"WARN  {rel}: unexpected document path (expected docs/<type>/{lang}/<shard>/<file>)")
+            continue
+        doc_id = document_id(root, rel)
+        if doc_id is None:
+            warnings.append(f"WARN  {rel}: no id in the file name or the frontmatter; the pair is not checked")
+            continue
+        result.append((parts[1], doc_id, rel))
+    return result
+
+
 # feat-4-v1-1-0-betterleaks-gate-documentation (tasks 120.120/120.130, decision D18): the
 # README mechanism. The README content lives in one SpecMgr TXT per language; the TXT of a
 # language carries the stable token README_MARKER in its do-not-edit HTML comment, and

@@ -1,13 +1,14 @@
 {
   "files": {
     ".pre-commit-config.yaml": "sha256:9f27da2496c5a8eef507a94844c65b86a2a15a49afd09658f5ba6fc5c4cb7739",
-    "justfile": "sha256:dde9c743c1eab61f805e92d480308931b0e221f21976c22f43a6e26e39f3b116",
-    "tools/gates/_lib.py": "sha256:60763fd84038f8fddd732ec9bb85736762652bd97f3bd931d30b560568595910",
+    "justfile": "sha256:f312bed9e3389fffa58ea6ba2b619b5a57520f673d8676a4e4e81694b6002b32",
+    "tools/gates/_lib.py": "sha256:fcb0c801e7e4d201eecb6d69df85d33498a2063dd3b352ee20e424da6bf092a8",
     "tools/gates/check_pins.py": "sha256:d241e224b9e90a122c5302577309ba40c3b9d178799fa979ad9ee164883a5f90",
     "tools/gates/check_readme.py": "sha256:fa68207d640847711283d02252e8915df66acf0a02eab603e7e1ac7a06bb5323",
     "tools/gates/check_standard.py": "sha256:65d03e11e8305bd9c091316c4c6b551ea8ebac0be62d5e3dfbb6ccfcbf6055f9",
     "tools/gates/check_sudo.py": "sha256:e8397fd5b90229610e65f26bde0c01d58a815fb6965a4ce4e58869fa6e67576a",
-    "tools/gates/check_translations.py": "sha256:7d92d7450f10dde6e74fba74dee5f7f75f5fad0e6d9de500d25a90c1cb7fc8df",
+    "tools/gates/check_translation_coverage.py": "sha256:2f28c414c0a603281663baf00c757067d694febee40abbdaf448abed26fa88de",
+    "tools/gates/check_translation_drift.py": "sha256:92ba1687683ba0d2469c91acb98cfbe3ac374fc76d6811282f2c113a24060663",
     "tools/gates/check_workflows.py": "sha256:0e8e8ce8b90ee2c7b801eb16931edbee824917c3a3615869b5542962dc128208",
     "tools/gates/commit_check.py": "sha256:bc2208764a9f8b2011afa18b59ffb77c3fab7328a2f5462b95930ce51562cee2",
     "tools/gates/make_readme.py": "sha256:65ed52d7f445521ac5dba106302314d4cca579a2f419777a6812be7d9007afca",
@@ -18,6 +19,6 @@
     "tools/gates/workflow_scan.py": "sha256:c3cc52a64544e13b3e8be09e12f8b8e5da266df480c66817cd99bc97be72fcdc",
     "tools/release/make-manifest.py": "sha256:2613a3bc7f7be8392733423dfebe43531d5b2a02bee7cd40dbb831c8ce0c12df"
   },
-  "generated": "2026-12-27T19:47:24Z",
+  "generated": "2026-12-28T05:35:31Z",
   "standard_version": "1.1.0"
 }

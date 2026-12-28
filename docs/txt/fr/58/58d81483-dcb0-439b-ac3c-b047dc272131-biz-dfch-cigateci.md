@@ -4,7 +4,7 @@ created: '2026-12-27T20:42:36.137+01:00'
 id: 58d81483-dcb0-439b-ac3c-b047dc272131
 status: draft
 type: txt
-updated: '2026-12-27T20:43:11.301+01:00'
+updated: '2026-12-28T06:34:28.680+01:00'
 version: 1.0.0
 ---
 
@@ -44,7 +44,7 @@ elle-même.
 | `packs/` | Packs de langue : python, dotnet, java, js-ts, sql ; lua (référence) ; cpp (reporté) |
 | `.github/workflows/` | La CI : un job par gate |
 | `.github/actions/setup/` | L'action de setup composite (uv + just, épinglés) |
-| `docs/` | Uniquement des documents SpecMgr : les deux SOP, la TXT de la table de versions, la TSK, les 18 TXT de recettes, le SET catalogue et la TXT README |
+| `docs/` | Uniquement des documents SpecMgr : les deux SOP, la TXT de la table de versions, la TSK, les 19 TXT de recettes, le SET catalogue et la TXT README |
 | `.specmgr/feat/` | Les plans de fonctionnalité |
 | `README.md`, `README.de.md`, `README.fr.md` | Générés à partir des variantes TXT README : copies complètes byte-identiques (décision D18) |
 
@@ -62,10 +62,10 @@ détecte la dérive.
 
 Le run de gates local est les neuf obligatoires - `validate`, `commit-check`,
 `check-pins`, `check-sudo`, `check-workflows`, `workflow-scan`, `secret-scan`,
-`reuse-lint`, `check-standard` - plus `lint-python`, `test-gates`, `check-translations` et
-`check-readme`. Installer just une fois (`uv tool install rust-just==1.60.0`, le
-JUST_VERSION épinglé ; la CI installe uv et just via l'action de setup), puis exécuter les
-recettes depuis la racine du repository :
+`reuse-lint`, `check-standard` - plus `lint-python`, `test-gates`,
+`check-translation-drift`, `check-translation-coverage` et `check-readme`. Installer just
+une fois (`uv tool install rust-just==1.60.0`, le JUST_VERSION épinglé ; la CI installe uv
+et just via l'action de setup), puis exécuter les recettes depuis la racine du repository :
 
 ```text
 just validate
@@ -79,23 +79,26 @@ just reuse-lint
 just check-standard
 just lint-python
 just test-gates
-just check-translations
+just check-translation-drift
+just check-translation-coverage
 just check-readme
 ```
 
 Vert signifie exit 0 sans constat ; la CI exécute les mêmes recettes, une par job, et
-l'identifiant du job est le nom du gate. Deux lectures sont spéciales : `check-translations` se termine par 0 en mode WARN par défaut - lire les lignes WARN (elles
-rapportent la dérive de traduction et les variantes manquantes) ; et le mécanisme README
-est une paire - `just make-readme` construit les README générés à partir des variantes TXT
-README, `just check-readme` vérifie que les copies committées leur correspondent byte pour
-byte. `verify-tools` est un diagnostic aux résultats dépendants de l'environnement (il
-prouve les versions d'outils installées contre `tools/versions.env`) ; il ne fait pas
-partie du run local - son job CI le prouve.
+l'identifiant du job est le nom du gate. Deux lectures sont spéciales :
+`check-translation-drift` et `check-translation-coverage` se terminent par 0 en mode WARN
+par défaut - lire les lignes WARN (elles rapportent la dérive de traduction et
+l'obsolescence ; les variantes manquantes et orphelines) ; et le mécanisme README est une
+paire - `just make-readme` construit les README générés à partir des variantes TXT README,
+`just check-readme` vérifie que les copies committées leur correspondent byte pour byte.
+`verify-tools` est un diagnostic aux résultats dépendants de l'environnement (il prouve les
+versions d'outils installées contre `tools/versions.env`) ; il ne fait pas partie du run
+local - son job CI le prouve.
 
 ## Catalog
 
 La référence par recette - objet, commande, paramètres, codes de sortie, interprétation et
-correction des constats et correspondance de job CI des 18 recettes publiques - est le SET
+correction des constats et correspondance de job CI des 19 recettes publiques - est le SET
 catalogue :
 
 SET 45ec586c-36ab-4c44-b2cb-dc7d79ba5bd7: CI Gate Catalog

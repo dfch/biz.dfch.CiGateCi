@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Ronald Rink, d-fens GmbH, https://d-fens.ch
+
+# The mandated variant languages of the translation coverage gate
+# (feat-4-v1-1-0-betterleaks-gate-documentation, REQ-005 and decision D21): one ISO-639-1
+# code per line; blank lines and `#` comment lines are ignored. The file is the
+# repository's configuration, not manifest-covered - the same status as versions.env.
+#
+# `just check-translation-coverage` warns when an EN document lacks a variant in one of
+# these languages, and when an orphan variant (a variant whose (type, id) has no EN
+# source) exists in any language. The drift gate (check-translation-drift) discovers the
+# languages under docs/ on its own and does not read this file.
+
+de
+fr

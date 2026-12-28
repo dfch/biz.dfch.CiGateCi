@@ -10,10 +10,11 @@ Semantic Versioning. Every release tag `vX.Y.Z` publishes the marker manifest
 ### Added
 
 - The betterleaks secret scan (decision D15): the `secret-scan` gate runs betterleaks v2.0.3 in offline detection mode from a digest-pinned container (`--redact`, exit 1 on a finding, no provider verification); the image signature is verified with cosign at pin-set time and recorded in the CI tool versions TXT.
-- The per-recipe documentation: one TXT under `docs/txt` per public `just` recipe (18 recipes, en/de/fr) and the CI Gate Catalog SET that indexes them, carrying the how-to-add-a-gate and the check-standard deviations/refresh flow.
+- The per-recipe documentation: one TXT under `docs/txt` per public `just` recipe (19 recipes, en/de/fr) and the CI Gate Catalog SET that indexes them, carrying the how-to-add-a-gate and the check-standard deviations/refresh flow.
 - The generated READMEs: `README.md`, `README.de.md` and `README.fr.md` are byte-identical full copies of the README TXT variants, built by `make-readme` and enforced by the `check-readme` gate (decision D18).
-- The DE and FR translations of every i18n-eligible SpecMgr document (the two SOPs, the CI tool versions TXT, the TSK handoff, the README TXT, the catalog SET and the 18 recipe TXTs).
-- The `check-translations` gate (decision D19): translation drift and missing variants are WARN lines by default; `--strict` exits 1.
+- The DE and FR translations of every i18n-eligible SpecMgr document (the two SOPs, the CI tool versions TXT, the TSK handoff, the README TXT, the catalog SET and the 19 recipe TXTs).
+- The `check-translation-drift` gate: structural drift and staleness of the document variants via the specmgr check_translation_drift (all pairs in one uvx process); a variant language the pinned specmgr has no heading table for is an informational skip that never counts toward `--strict`; WARN lines by default, `--strict` exits 1 (decisions D19, D21).
+- The `check-translation-coverage` gate: every EN document has a variant in every mandated language (`tools/translation-languages.txt`) and no orphan variant exists in any language; pure git enumeration, no specmgr dependency; WARN lines by default, `--strict` exits 1 (decisions D19, D21).
 - The `verify-tools` diagnostic recipe: the installed tool versions against `tools/versions.env` (a mismatch exits 1; a tool that is not installed is reported and skipped).
 
 ### Changed

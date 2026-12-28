@@ -66,9 +66,13 @@ reuse-lint:
 check-standard:
     @{{ just_executable() }} _gate check_standard.py 110.130
 
-# Gate: every document has its de/fr variants without drift (WARN; --strict exits 1, feat-4).
-check-translations *args:
-    @{{ just_executable() }} _gate check_translations.py 120.100 {{ args }}
+# Gate: the document variants have no drift and no staleness (WARN; --strict exits 1, feat-4).
+check-translation-drift *args:
+    @{{ just_executable() }} _gate check_translation_drift.py 160.110 {{ args }}
+
+# Gate: every EN document has a variant in every mandated language, no orphan variant (feat-4).
+check-translation-coverage *args:
+    @{{ just_executable() }} _gate check_translation_coverage.py 160.120 {{ args }}
 
 # Diagnostic: the installed tool versions against tools/versions.env (a mismatch exits 1).
 verify-tools:

@@ -4,7 +4,7 @@ created: '2026-12-27T20:42:36.259+01:00'
 id: 45ec586c-36ab-4c44-b2cb-dc7d79ba5bd7
 status: draft
 type: set
-updated: '2026-12-27T20:43:11.234+01:00'
+updated: '2026-12-28T06:34:13.506+01:00'
 version: 1.1.0
 ---
 
@@ -76,7 +76,8 @@ tape et crée la release GitHub avec le manifeste comme asset.
 - TXT 156c507d-dc17-4b0c-aca4-f9bac9786d2b: Gate secret-scan
 - TXT 9fdd05c8-1c77-45a6-84b4-18f1f4a41198: Gate reuse-lint
 - TXT a94845e1-355c-4968-afb1-070a6a4e263a: Gate check-standard
-- TXT 57565437-3561-4255-bc47-fe58d61498b2: Gate check-translations
+- TXT 10c22903-2e00-4a76-858f-6311a6dd61f1: Gate check-translation-drift
+- TXT b890f876-3b8c-4bb8-a4fd-4a1718f68f89: Gate check-translation-coverage
 - TXT 1dd12723-58d7-48e3-85f7-769f0467b883: Recette verify-tools
 - TXT 2bc46cec-a7b8-424e-acb2-5b143bbff76c: Gate check-readme
 - TXT fa584463-c850-4c8f-98cb-20941c5730db: Recette lint-python
