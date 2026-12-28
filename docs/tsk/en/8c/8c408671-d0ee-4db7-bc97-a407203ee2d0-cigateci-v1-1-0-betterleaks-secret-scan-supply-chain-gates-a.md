@@ -2,9 +2,9 @@
 classification: null
 created: '2026-12-27T17:27:03.512+01:00'
 id: 8c408671-d0ee-4db7-bc97-a407203ee2d0
-status: draft
+status: done
 type: tsk
-updated: '2026-12-27T20:31:00.796+01:00'
+updated: '2026-12-28T18:55:03.741+01:00'
 version: 1.0.0
 ---
 
@@ -57,12 +57,24 @@ implementation); nothing here is implemented yet. -->
 - [x] Add an optional verify-tools recipe checking that installed tool versions equal tools/versions.env
 - [x] Write a CI gate catalog TXT under docs/ covering each gate: purpose, command, exit codes (0/1/2), finding interpretation and fix, how to add a gate, and the check-standard deviations and refresh flow
 - [x] Add a "running the gates" quickstart and a gate-catalog pointer to the README
-- [ ] Release v1.1.0 with just release 1.1.0 (manifest bump, tag, GitHub release asset, CHANGELOG, marker)
-- [ ] Confirm every gate stays green on the repository and the standard's own CI passes
+- [x] Release v1.1.0 with just release 1.1.0 (manifest bump, tag, GitHub release asset, CHANGELOG, marker)
+- [x] Confirm every gate stays green on the repository and the standard's own CI passes
 
 ## Recent Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+### 2026-12-28T17:52:58.000Z - Closed out with v1.1.0
+
+The v1.1.0 scope is delivered and released. betterleaks v2 replaced gitleaks (items 2-5),
+verify-tools landed (item 9), the gate documentation was written in its superseding form -
+one TXT per recipe plus the catalog SET (items 10-11, decisions D16/D17) - the owner
+confirmed the open decisions (item 1, D15/D20), v1.1.0 is released (item 12: tag v1.1.0 and
+the GitHub release with the manifest asset) and every gate is green (item 13: the full local
+run at the release tip plus the standard's own CI on dev). Items 6-8 (SBOM, vuln-scan,
+license-check) are deferred to v1.2.0 by decision D20 and carried into the v1.2.0 task list,
+together with the review hardening findings. The feature that delivered this list is
+feat-4-v1-1-0-betterleaks-gate-documentation (done).
 
 ### 2026-12-27 16:27:03.390Z - Created
 

@@ -2,9 +2,9 @@
 classification: null
 created: '2026-12-27T20:42:24.491+01:00'
 id: 8c408671-d0ee-4db7-bc97-a407203ee2d0
-status: draft
+status: done
 type: tsk
-updated: '2026-12-27T20:42:24.491+01:00'
+updated: '2026-12-28T18:55:04.082+01:00'
 version: 1.0.0
 ---
 
@@ -63,12 +63,24 @@ implémentation directe) ; rien n'est encore implémenté ici. -->
 - [x] Ajouter une recette verify-tools optionnelle vérifiant que les versions d'outils installées sont égales à tools/versions.env
 - [x] Écrire un TXT de catalogue de gates CI sous docs/ couvrant chaque gate : objet, commande, codes de sortie (0/1/2), interprétation et correction des constats, comment ajouter un gate, et le flux de déviations et de rafraîchissement de check-standard
 - [x] Ajouter un quickstart "running the gates" et un pointeur vers le catalogue de gates au README
-- [ ] Publier v1.1.0 avec just release 1.1.0 (incrémentation du manifeste, tag, asset de release GitHub, CHANGELOG, marqueur)
-- [ ] Confirmer que chaque gate reste vert sur le repository et que la CI du standard elle-même passe
+- [x] Publier v1.1.0 avec just release 1.1.0 (incrémentation du manifeste, tag, asset de release GitHub, CHANGELOG, marqueur)
+- [x] Confirmer que chaque gate reste vert sur le repository et que la CI du standard elle-même passe
 
 ## Mises à jour récentes
 
 <!-- Entrée la plus récente d'abord -- insérer les nouvelles entrées directement sous ce commentaire. -->
+
+### 2026-12-28T17:52:58.000Z - Clôturé avec v1.1.0
+
+Le périmètre v1.1.0 est livré et publié. betterleaks v2 a remplacé gitleaks (points 2-5),
+verify-tools est arrivé (point 9), la documentation des gates a été écrite dans sa forme
+supersédée - un TXT par recette plus le catalogue SET (points 10-11, décisions D16/D17) - le
+propriétaire a confirmé les décisions ouvertes (point 1, D15/D20), v1.1.0 est publié (point
+12 : tag v1.1.0 et la release GitHub avec l'asset manifeste) et chaque gate est vert (point
+13 : la course locale complète au tip du release plus la CI du standard sur dev). Les points
+6-8 (SBOM, vuln-scan, license-check) sont reportés à v1.2.0 par la décision D20 et repris
+dans la liste de tâches v1.2.0 - avec les constats de durcissement des reviews. La feature
+qui a livré cette liste est feat-4-v1-1-0-betterleaks-gate-documentation (terminée).
 
 ### 2026-12-27 16:27:03.390Z - Créé
 

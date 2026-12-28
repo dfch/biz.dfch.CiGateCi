@@ -2,9 +2,9 @@
 classification: null
 created: '2026-12-27T18:09:44.873+01:00'
 id: feat-4-v1-1-0-betterleaks-gate-documentation
-status: review
+status: done
 type: feat
-updated: '2026-12-28T10:44:45.132+01:00'
+updated: '2026-12-28T18:54:02.404+01:00'
 version: 1.0.0
 ---
 
@@ -146,8 +146,8 @@ Order of work: code first (betterleaks, recipes, gates), then the English docume
 
 - [x] Task 150.100: Final manifest regeneration for the release (the release recipe repeats it at tag time); standard.env version 1.1.0 and pin.
 - [x] Task 150.110: The full local gate run green (ACC-008); the CHANGELOG entry.
-- [ ] Task 150.120: The PR feat-4 to dev; the CI run green.
-- [ ] Task 150.130: Owner-run: just release 1.1.0 (manifest, tag, release asset); the gates of ACC-008 green on the repository (TSK item 13).
+- [x] Task 150.120: The PR feat-4 to dev; the CI run green.
+- [x] Task 150.130: Owner-run: just release 1.1.0 (manifest, tag, release asset); the gates of ACC-008 green on the repository (TSK item 13).
 
 #### Phase 160: Gate split - drift + coverage (decision D21)
 
@@ -161,23 +161,27 @@ Order of work: code first (betterleaks, recipes, gates), then the English docume
 
 #### Phase 900: Close-out
 
-- [ ] Task 900.100: Review the feature against the acceptance criteria (after task 900.110 - ACC-007 needs its TSK ticks), close issue #4, set status done.
-- [ ] Task 900.110: Tick the final TSK 8c408671 items (v1.1.0 release, all gates green), prepend its Recent Updates entry, re-sync its de/fr variants, set its status to done, and confirm check-translation-drift and check-translation-coverage --strict are green.
+- [x] Task 900.100: Review the feature against the acceptance criteria (after task 900.110 - ACC-007 needs its TSK ticks), close issue #4, set status done.
+- [x] Task 900.110: Tick the final TSK 8c408671 items (v1.1.0 release, all gates green), prepend its Recent Updates entry, re-sync its de/fr variants, set its status to done, and confirm check-translation-drift and check-translation-coverage --strict are green.
 
 ## Progress
 
 ### Current Status
 
-**As of 2026-12-28 (phase 160 complete)**: the gate split (decision D21) has landed - check-translation-drift (dynamic language discovery under docs/, the complete pairs through one uvx process, hole pairs skipped silently, the unsupported-language informational skip via the heading-table probe, the empty-tree rule) and check-translation-coverage (the mandated set from tools/translation-languages.txt, the missing-mandated and orphan warnings over every language, no specmgr dependency) replace check-translations (script, recipe, CI job, tests, fixtures and TXT retired); the shared enumeration (languages, scan, document_id) lives in _lib.py. The two new recipe TXTs exist in en/de/fr (drift 10c22903-2e00-4a76-858f-6311a6dd61f1, coverage b890f876-3b8c-4bb8-a4fd-4a1718f68f89), the catalog SET carries 19 Items, the README TXT lists the two gates and counts 19 recipes, the three READMEs are regenerated, the CHANGELOG entry names the two gates, the manifest is re-pinned (18 files, standard 1.1.0) and the full local gate run is green: both translation gates silent (25 EN documents, 50 variants, 0 findings) and exit 0 with --strict. Remaining: task 150.120 (the PR - open, #5; it must carry this scope addition for re-review) and task 150.130 (the owner-run release).
+**As of 2026-12-28 (done)**: feat-4 is complete and v1.1.0 is released. PR #5 merged into dev; the release ran (just release 1.1.0: the manifest regenerated at tag time - 18 files, pin d5f86957a277929f98e71f5de6c0cca895dfb2e3cf46a7b2469ffd815b0b1796 - commit chore(release): v1.1.0 (7e43768), tag v1.1.0, the GitHub release with the standard-manifest.json asset); dev's CI is green at the release and the full local gate run is green at the release tip (all 14 recipes of the ACC-008 list). The TSK 8c408671 is closed out (final ticks 12-13, the Recent Updates entry, the de/fr re-sync, status done); its items 6-8 (the supply chain) are deferred to v1.2.0 by D20 and carried into the v1.2.0 task list together with the review hardening findings. All acceptance criteria ACC-001..ACC-009 are met. The feat-4 worktree and branch are removed (merged). Issue #4 closes with this feature.
 
 ### Blockers
 
 - RESOLVED (recorded in the phase-130 Updates entry): the phase-120 wall record was stale. The orchestrator performed the amend - the phase-110 commit is now 0963e95 (the pre-amend 8f8c365 was purged), the AWS example-key literal is fragment-assembled in tests/test_secret_scan.py, and just secret-scan is green at the phase-120 boundary (no leaks found; reconfirmed in the phase-130 gate run). The betterleaks digest capture and cosign verification are done (phase 110).
-- The owner-run release (task 150.130) remains owner- and network-dependent. A stall shows here.
+- None open. The owner-run release (task 150.130) happened: v1.1.0 is released (tag v1.1.0, the GitHub release with the manifest asset), dev's CI green at the release.
 
 ### Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+#### 2026-12-28T17:52:58.000Z - Closed out: v1.1.0 released, feature done
+
+PR #5 merged into dev (b8bcec4). The release ran: just release 1.1.0 regenerated the manifest at tag time (18 files, pin d5f86957a277929f98e71f5de6c0cca895dfb2e3cf46a7b2469ffd815b0b1796), committed chore(release): v1.1.0 (7e43768), tagged v1.1.0 and published the GitHub release with the standard-manifest.json asset; dev's CI is green at the release (run 52344685346) and the full local gate run is green at the release tip (all 14 recipes of the ACC-008 list: validate 77/0, test-gates 80, both translation gates silent with --strict 0, check-readme 3/3, check-standard 18/1.1.0/0, and the rest clean). Tasks 150.120 and 150.130 are ticked. Task 900.110: the final TSK items (12-13) are ticked in en/de/fr, its Recent Updates entry is prepended, its de/fr variants are re-synced and its status is done. Task 900.100: the acceptance criteria are all met (ACC-001..ACC-009), issue #4 closes, the feature status is done. The v1.2.0 follow-up task list (created in this close-out) carries the deferred supply-chain items (TSK 8c408671 items 6-8, decision D20) and the review hardening findings (the make-readme atomicity, the verify-tools digest-branch tests, the readme-source marker specificity, the coverage-config UnicodeDecodeError, the drift-probe catch breadth, the en-in-config rejection, the make-readme Design Note wording) plus the de.json ss follow-up (dfch/biz.dfch.SpecMgr issue #349). The feat-4 worktree and branch are removed (merged). Operational note: the gh release create step needs the tag on the remote first (the recipe does not push); the orchestrator completed the release: dev and the tag pushed, the release created with the recipe's own title and notes.
 
 #### 2026-12-28T09:44:39.000Z - Hardening pass after the third review
 
@@ -264,6 +268,8 @@ The secret scan switches from the feature-frozen gitleaks to betterleaks v2 (by 
 - Issue #4 (this repository): the tracker of this feature.
 - TSK 8c408671-d0ee-4db7-bc97-a407203ee2d0: the handoff, merged via PR #3.
 - FEAT feat-1-ci-gate-standard / PR #2: the predecessor (decisions D1-D14).
+- PR #5 (merged): the feat-4 implementation, feat-4 to dev (b8bcec4).
+- Release v1.1.0: tag v1.1.0 and the GitHub release with the marker manifest (task 150.130; commit 7e43768).
 
 ### More Information
 

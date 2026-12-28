@@ -2,9 +2,9 @@
 classification: null
 created: '2026-12-27T20:39:49.097+01:00'
 id: 8c408671-d0ee-4db7-bc97-a407203ee2d0
-status: draft
+status: done
 type: tsk
-updated: '2026-12-28T06:45:56.547+01:00'
+updated: '2026-12-28T18:55:03.913+01:00'
 version: 1.0.0
 ---
 
@@ -65,12 +65,25 @@ implementiert. -->
 - [x] Ein optionales verify-tools-Rezept hinzufügen, das prüft, ob die installierten Tool-Versionen tools/versions.env entsprechen
 - [x] Ein CI-Gate-Katalog-TXT unter docs/ schreiben, das jedes Gate abdeckt: Zweck, Befehl, Exit-Codes (0/1/2), Befund-Interpretation und Fix, wie man ein Gate ergänzt, und den check-standard-Abweichungs- und Refresh-Flow
 - [x] Einen "running the gates"-Quickstart und einen Gate-Katalog-Verweis zum README hinzufügen
-- [ ] v1.1.0 mit just release 1.1.0 veröffentlichen (Manifest-Bump, Tag, GitHub-Release-Asset, CHANGELOG, Marker)
-- [ ] Bestätigen, dass jedes Gate am Repository grün bleibt und die CI des Standards selbst besteht
+- [x] v1.1.0 mit just release 1.1.0 veröffentlichen (Manifest-Bump, Tag, GitHub-Release-Asset, CHANGELOG, Marker)
+- [x] Bestätigen, dass jedes Gate am Repository grün bleibt und die CI des Standards selbst besteht
 
 ## Kürzliche Aktualisierungen
 
 <!-- Neuester Eintrag zuerst -- neue Einträge direkt unter diesem Kommentar einfügen. -->
+
+### 2026-12-28T17:52:58.000Z - Abgeschlossen mit v1.1.0
+
+Der v1.1.0-Umfang ist geliefert und veröffentlicht. betterleaks v2 hat gitleaks ersetzt
+(Punkte 2-5), verify-tools ist gelandet (Punkt 9), die Gate-Dokumentation wurde in ihrer
+überholten Form geschrieben - ein TXT pro Rezept plus der Katalog-SET (Punkte 10-11,
+Entscheidungen D16/D17) - der Eigentümer hat die offenen Entscheidungen bestätigt (Punkt 1,
+D15/D20), v1.1.0 ist veröffentlicht (Punkt 12: Tag v1.1.0 und das GitHub-Release mit dem
+Manifest-Asset) und jedes Gate ist grün (Punkt 13: der komplette lokale Lauf am Release-Tip
+plus die CI des Standards auf dev). Die Punkte 6-8 (SBOM, vuln-scan, license-check) sind
+durch Entscheidung D20 auf v1.2.0 verschoben und in die v1.2.0-Aufgabenliste übernommen -
+zusammen mit den Hardening-Befunden der Reviews. Das Feature, das diese Liste geliefert hat,
+ist feat-4-v1-1-0-betterleaks-gate-documentation (fertig).
 
 ### 2026-12-27 16:27:03.390Z - Erstellt
 
