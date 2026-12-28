@@ -12,8 +12,9 @@ _lib.readme_sources): exactly one file per language may carry it.
 
 Contract: exit 0 when every variant file exists and was copied; exit 1 when a variant TXT
 is missing or ambiguous (no marker file, or more than one -- the source cannot be resolved);
-exit 2 when the recipe itself fails (a bad argument, an unwritable target). The README TXTs
-arrive with phase 130; until then the build reports the missing variants and exits 1.
+exit 2 when the recipe itself fails (a bad argument, an unwritable target). Exactly one
+readme-source-marked file per language is expected under docs/txt/; the build reports the
+missing variants and exits 1.
 
 Usage: uv run --frozen python tools/gates/make_readme.py [--root DIR]
   --root: the repository to build (default: this repository; the tests use fixture trees).

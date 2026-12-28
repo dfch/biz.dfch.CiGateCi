@@ -16,8 +16,9 @@ one file per language may carry it.
 
 Contract: exit 0 when all three READMEs byte-match their variants; exit 1 on a mismatch or
 a missing copy; exit 2 when a source TXT cannot be read (no marker file or more than one --
-an ambiguous source cannot be compared -- or an unreadable file). The README TXTs arrive
-with phase 130; until then the gate reports the unreadable sources and exits 2.
+an ambiguous source cannot be compared -- or an unreadable file). Exactly one
+readme-source-marked file per language is expected under docs/txt/; a missing or ambiguous
+source is reported and the gate exits 2.
 
 Usage: uv run --frozen python tools/gates/check_readme.py [--root DIR]
   --root: the repository to check (default: this repository; the tests use fixture trees).
@@ -76,7 +77,10 @@ def main(argv: list[str]) -> int:
             print(f"FAIL  {target}: differs from {source.relative_to(root)} (rebuild with `just make-readme`)")
             mismatches += 1
     if unreadable:
-        print("check-readme: a source TXT is missing or ambiguous (the README TXTs arrive with phase 130)")
+        print(
+            "check-readme: a source TXT is missing or ambiguous "
+            "(expected exactly one readme-source-marked file per language under docs/txt/)"
+        )
         return EXIT_ERROR
     if mismatches:
         print(f"check-readme: {mismatches} README(s) do not match their variant")

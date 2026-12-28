@@ -92,7 +92,7 @@ def test_duplicate_documents_fail_strict(monkeypatch):
 
 
 def test_empty_tree_is_an_error():
-    with pytest.raises(GateError):
+    with pytest.raises(GateError, match="no EN document"):
         check_translation_drift.main(["--root", str(FIXTURES / "empty")])
 
 

@@ -40,6 +40,7 @@ from _lib import (
     REPO_ROOT,
     UTF8_ENV,
     VERSIONS_FILE,
+    GateError,
     main_wrapper,
     read_versions,
     version,
@@ -171,6 +172,8 @@ def main(argv: list[str]) -> int:
     root = REPO_ROOT
     if argv[:1] == ["--root"] and len(argv) == 2:
         root = Path(argv[1]).resolve()
+        if not root.is_dir():
+            raise GateError(f"{root} is not a directory")
     elif argv:
         print("usage: verify_tools.py [--root DIR]")
         return EXIT_ERROR
