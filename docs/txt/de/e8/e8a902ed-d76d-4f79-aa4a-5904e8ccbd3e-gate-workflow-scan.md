@@ -4,7 +4,7 @@ created: '2026-12-27T20:41:06.611+01:00'
 id: e8a902ed-d76d-4f79-aa4a-5904e8ccbd3e
 status: draft
 type: txt
-updated: '2026-12-27T20:41:06.611+01:00'
+updated: '2026-12-28T06:45:57.184+01:00'
 version: 1.0.0
 ---
 
@@ -15,7 +15,7 @@ Sicherheitsbefunde von zizmor (feat-1, REQ-005) - Template-Injection, zu breite
 Berechtigungen, nach dem Checkout behaltene Zugangsdaten und in .github/dependabot.yml ein
 fehlender Cooldown. zizmor von ZIZMOR_VERSION (tools/versions.env) läuft mit uvx, offline
 - nur die Audits, die keine GitHub-API brauchen - und wird von .github/zizmor.yml
-konfiguriert (mit --config übergeben, damit er auch für Pfade außerhalb von .github/ gilt).
+konfiguriert (mit --config übergeben, damit er auch für Pfade ausserhalb von .github/ gilt).
 
 ## Command
 

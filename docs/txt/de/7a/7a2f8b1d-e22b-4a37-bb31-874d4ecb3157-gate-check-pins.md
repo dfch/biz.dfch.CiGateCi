@@ -4,7 +4,7 @@ created: '2026-12-27T20:40:54.867+01:00'
 id: 7a2f8b1d-e22b-4a37-bb31-874d4ecb3157
 status: draft
 type: txt
-updated: '2026-12-27T20:40:54.867+01:00'
+updated: '2026-12-28T06:45:56.935+01:00'
 version: 1.0.0
 ---
 
@@ -47,7 +47,7 @@ Das Rezept startet das Gate-Skript `tools/gates/check_pins.py` mit `uv run --fro
 Den wiederholten Pin so beheben, dass er tools/versions.env gleich ist - und wenn sich die
 Version selbst ändert, versions.env und jede Stelle, die check-pins vergleicht, im
 derselben Commit ändern - dann `just check-pins` erneut ausführen. Eine ungenaue Version
-(1.2 statt 1.2.3) oder eine Container-Referenz ohne Digest ist ein Pinning-Verstoß, auch
+(1.2 statt 1.2.3) oder eine Container-Referenz ohne Digest ist ein Pinning-Verstoss, auch
 wenn die Version stimmt.
 
 ## CI job mapping

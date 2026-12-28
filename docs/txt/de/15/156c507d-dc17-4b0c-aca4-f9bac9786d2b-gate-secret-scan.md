@@ -4,7 +4,7 @@ created: '2026-12-27T20:41:06.668+01:00'
 id: 156c507d-dc17-4b0c-aca4-f9bac9786d2b
 status: draft
 type: txt
-updated: '2026-12-27T20:43:10.991+01:00'
+updated: '2026-12-28T06:45:40.985+01:00'
 version: 1.0.0
 ---
 
@@ -33,7 +33,7 @@ Das Rezept startet das Gate-Skript `tools/gates/secret_scan.py` mit `uv run --fr
 ## Parameters
 
 Über das Rezept keine. Das Skript akzeptiert `--root DIR` (die Tests bauen
-Scratch-Repositories zur Laufzeit außerhalb des Arbeitsbaums).
+Scratch-Repositories zur Laufzeit ausserhalb des Arbeitsbaums).
 
 ## Exit codes
 

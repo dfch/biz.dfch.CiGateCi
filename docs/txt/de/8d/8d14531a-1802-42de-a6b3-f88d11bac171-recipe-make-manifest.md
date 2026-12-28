@@ -4,7 +4,7 @@ created: '2026-12-27T20:41:22.283+01:00'
 id: 8d14531a-1802-42de-a6b3-f88d11bac171
 status: draft
 type: txt
-updated: '2026-12-27T20:41:22.283+01:00'
+updated: '2026-12-28T06:45:56.991+01:00'
 version: 1.0.0
 ---
 
@@ -39,7 +39,7 @@ tools/standard-manifest.json, statt es auf stdout zu drucken).
 ## Findings and fix
 
 Kein Gate - es hat keine Befunde; seine Ausgabe ist das Manifest und sein sha256. Die
-Regenerierung reitet mit dem phasenabschließenden Commit, der eine manifest-abgedeckte
+Regenerierung reitet mit dem phasenabschliessenden Commit, der eine manifest-abgedeckte
 Datei berührt (die justfile, tools/gates/*.py und tools/release/*.py sind durch die Liste
 abgedeckt), damit jeder Phasen-Übergang check-standard grün hält; die dokumentierte
 standard_version bleibt 0.0.0, bis das release-Rezept die Release-Version schreibt

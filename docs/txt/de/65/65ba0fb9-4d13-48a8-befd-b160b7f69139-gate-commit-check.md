@@ -4,7 +4,7 @@ created: '2026-12-27T20:40:54.804+01:00'
 id: 65ba0fb9-4d13-48a8-befd-b160b7f69139
 status: draft
 type: txt
-updated: '2026-12-27T20:40:54.804+01:00'
+updated: '2026-12-28T06:45:56.782+01:00'
 version: 1.0.0
 ---
 
@@ -16,7 +16,7 @@ REQ-005/REQ-009). Die Regel hat eine Quelle: den pygrep-Hook `conventional-commi
 wendet sie an, wie pre-commit es tut (--multiline, --negate), damit Hook und Gate nicht
 auseinanderdriften. Merge-Commits werden übersprungen, Commits, die bereits auf einem
 geschützten Branch liegen (origin/dev, origin/main, origin/release/*), werden übersprungen,
-und ein Push-Lauf schließt jeden geschützten Ref aus, außer dem gepushten.
+und ein Push-Lauf schliesst jeden geschützten Ref aus, ausser dem gepushten.
 
 ## Command
 
@@ -36,7 +36,7 @@ push: before..after, oder nur after für einen neuen Branch), sonst `origin/dev.
 ## Exit codes
 
 - 0: jede geprüfte Meldung entspricht dem Hook-Regex.
-- 1: mindestens eine Meldung verstößt gegen Conventional Commits; der Report nennt den
+- 1: mindestens eine Meldung verstösst gegen Conventional Commits; der Report nennt den
   Commit.
 - 2: das Gate kann nicht entscheiden - ein unbekanntes Argument, ein fehlender oder
   unlesbarer Ereignis-Payload oder ein base/head-Commit, der nicht im Klon ist (fail

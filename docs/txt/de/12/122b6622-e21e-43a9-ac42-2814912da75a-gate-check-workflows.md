@@ -4,7 +4,7 @@ created: '2026-12-27T20:41:06.554+01:00'
 id: 122b6622-e21e-43a9-ac42-2814912da75a
 status: draft
 type: txt
-updated: '2026-12-27T20:43:10.793+01:00'
+updated: '2026-12-28T06:45:56.625+01:00'
 version: 1.0.0
 ---
 
@@ -39,7 +39,7 @@ Repositorys liegen, sie werden in den Container eingebunden).
 - 0: die Form-Prüfungen und actionlint bestehen. Ein Repository ohne Workflow-Dateien
   besteht mit der Meldung "no workflows" - der Fixture-Pfad, kein Überspringen dieses
   Repositorys.
-- 1: mindestens ein Form-Verstoß oder actionlint-Befund; der Report nennt den Job, die
+- 1: mindestens ein Form-Verstoss oder actionlint-Befund; der Report nennt den Job, die
   Datei und die Zeile.
 - 2: das Gate kann nicht entscheiden - ein Workflow kann nicht geparst werden, oder der
   gepinnte Container oder das Tool fehlt.

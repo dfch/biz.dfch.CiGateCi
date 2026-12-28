@@ -4,7 +4,7 @@ created: '2026-12-27T20:41:16.150+01:00'
 id: 2bc46cec-a7b8-424e-acb2-5b143bbff76c
 status: draft
 type: txt
-updated: '2026-12-27T20:43:10.953+01:00'
+updated: '2026-12-28T06:45:56.681+01:00'
 version: 1.0.0
 ---
 
@@ -43,7 +43,7 @@ Das Rezept startet das Gate-Skript `tools/gates/check_readme.py` mit `uv run --f
 
 Ein abweichendes README: die Kopie nicht bearbeiten - das README-TXT bearbeiten und
 `just make-readme` ausführen (der Bau ist eine byte-identische Vollkopie; eine
-handbearbeitete Kopie ist der Verstoß, den das Gate fangen soll). Exit 2: den Quell-Marker
+handbearbeitete Kopie ist der Verstoss, den das Gate fangen soll). Exit 2: den Quell-Marker
 beheben - genau eine Datei pro Sprache trägt das Marker-Token, und kein anderes Dokument
 trägt es.
 

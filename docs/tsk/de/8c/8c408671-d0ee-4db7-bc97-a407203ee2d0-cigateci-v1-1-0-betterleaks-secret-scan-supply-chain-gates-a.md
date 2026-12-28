@@ -4,7 +4,7 @@ created: '2026-12-27T20:39:49.097+01:00'
 id: 8c408671-d0ee-4db7-bc97-a407203ee2d0
 status: draft
 type: tsk
-updated: '2026-12-27T20:39:49.097+01:00'
+updated: '2026-12-28T06:45:56.547+01:00'
 version: 1.0.0
 ---
 
@@ -30,9 +30,9 @@ prefilter/filter).
 
 SUPPLY CHAIN. Der Standard hat secret-scan (Secrets in der Historie) und reuse-lint
 (Datei-Header), aber nichts für Abhängigkeits-Schwachstellen oder
-Abhängigkeits-Lizenzen - die Lücke, die SpecMgrDemo schließt (vuln-scan über
+Abhängigkeits-Lizenzen - die Lücke, die SpecMgrDemo schliesst (vuln-scan über
 OSV-Scanner, license-check, sbom). CI hat Netzwerk für api.osv.dev (anders als der
-Offline-Stack von feat-135, der SCA bewusst ausschließt).
+Offline-Stack von feat-135, der SCA bewusst ausschliesst).
 
 DOKUMENTATION. Es gibt keine Operators-Referenz pro Gate; die SOP nennt die Regeln des
 Standards, nicht wie man jedes Gate ausführt und interpretiert.
@@ -76,7 +76,7 @@ implementiert. -->
 
 Die v1.1.0-Aufgabenliste, übergeben an einen künftigen Agenten: den
 feature-eingefrorenen gitleaks Secret-Scan durch betterleaks v2 ersetzen (Entscheidung
-D15, vorgeschlagen), die Supply-Chain-Lücke bei Abhängigkeiten schließen (SBOM,
+D15, vorgeschlagen), die Supply-Chain-Lücke bei Abhängigkeiten schliessen (SBOM,
 vuln-scan, optionales license-check) und die Gates dokumentieren (ein Katalog-TXT + ein
 README-Quickstart), dann v1.1.0 veröffentlichen. Die Empfehlungen sind als
 vorgeschlagen eingebettet; der Supply-Chain-Umfang, die optionalen Pakete und die

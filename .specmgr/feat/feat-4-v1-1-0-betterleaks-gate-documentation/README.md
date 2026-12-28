@@ -4,7 +4,7 @@ created: '2026-12-27T18:09:44.873+01:00'
 id: feat-4-v1-1-0-betterleaks-gate-documentation
 status: review
 type: feat
-updated: '2026-12-28T06:39:27.299+01:00'
+updated: '2026-12-28T06:47:09.817+01:00'
 version: 1.0.0
 ---
 
@@ -178,6 +178,10 @@ Order of work: code first (betterleaks, recipes, gates), then the English docume
 ### Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+#### 2026-12-28T05:46:46.000Z - German spelling adjustment (owner request)
+
+The owner requested the German spelling with ss instead of the sharp s. 18 replacements across 12 de documents (außerhalb, Verstoß, schließt, heißt and neighbours -> ausserhalb, Verstoss, schliesst, heisst; via the specmgr update with language=de - only the updated field bumped, the EN sources untouched, every update validated). The two SOP headings "Sicherheit und Vorsichtsmaßnahmen" keep the sharp s: the specmgr de heading table fixes that key (it maps to the canonical Safety and Precautions), so replacing it would break parsing and the drift check - an upstream table change would be needed to spell it otherwise. The two SOP files whose only sharp s is that heading and the 11 de documents with no sharp s were not rewritten (no pointless updated bumps). Gates green after the change: validate 77/0, check-translation-drift --strict and check-translation-coverage --strict silent (50 pairs, 0 findings), the READMEs rebuilt and byte-identical (README.de.md unchanged - its source TXT carried no sharp s).
 
 #### 2026-12-28T05:36:31.000Z - Phase 160: Gate split - drift + coverage (decision D21)
 

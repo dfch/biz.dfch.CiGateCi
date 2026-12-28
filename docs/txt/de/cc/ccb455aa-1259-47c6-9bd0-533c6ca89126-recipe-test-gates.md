@@ -4,7 +4,7 @@ created: '2026-12-27T20:41:16.225+01:00'
 id: ccb455aa-1259-47c6-9bd0-533c6ca89126
 status: draft
 type: txt
-updated: '2026-12-27T20:43:11.083+01:00'
+updated: '2026-12-28T06:45:57.140+01:00'
 version: 1.0.0
 ---
 
@@ -39,7 +39,7 @@ pytest-Argumente werden nicht weitergereicht.
 Der fehlgeschlagene Test nennt das Gate-Verhalten, das gebrochen ist: das Gate-Skript (oder
 die Fixture, die der Test antreibt) beheben und `just test-gates` erneut ausführen. Ein
 Test, der auf einem Rechner fehlschlägt, auf einem anderen aber nicht, zeigt auf eine
-Prüfung, die außerhalb von Docker oder uvx anders reagiert - die Skip-Marker prüfen, bevor
+Prüfung, die ausserhalb von Docker oder uvx anders reagiert - die Skip-Marker prüfen, bevor
 der Test geändert wird.
 
 ## CI job mapping

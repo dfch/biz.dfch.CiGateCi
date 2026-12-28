@@ -4,7 +4,7 @@ created: '2026-12-27T20:40:54.738+01:00'
 id: 8d569ccd-0d92-4e1e-87f4-5857e51d357a
 status: draft
 type: txt
-updated: '2026-12-27T20:43:11.179+01:00'
+updated: '2026-12-28T06:45:57.038+01:00'
 version: 1.0.0
 ---
 
@@ -12,7 +12,7 @@ version: 1.0.0
 
 Zweck: jedes getrackte specmgr-Dokument des Repositorys ist gültig. Das Gate lintet die
 getrackten Markdown-Dateien unter `docs/` und `.specmgr/` mit `specmgr lint` der gepinnten
-SPECMGR_VERSION (tools/versions.env): ein Schema-Verstoß, ein fehlerhafter
+SPECMGR_VERSION (tools/versions.env): ein Schema-Verstoss, ein fehlerhafter
 `## Updates`-Eintrag oder ein nicht parsebarer Body lässt das Dokument, das ihn trägt, fehlschlagen.
 Nicht getrackte und git-ignorierte Dateien werden nicht geprüft, und Markdown-Dateien, die
 keine specmgr-Dokumente sind, zählen als übersprungen. Ein Lauf, der kein Dokument findet,
@@ -41,7 +41,7 @@ Keine. Das Rezept nimmt keine Argumente an, und das Skript lehnt jedes ab.
 ## Findings and fix
 
 Ein Befund ist der Lint-Fehler eines Dokuments: das Dokument beheben (den gemeldeten
-Schema-Verstoß, einen fehlerhaften Updates-Eintrag, einen nicht parsebaren Abschnitt) und
+Schema-Verstoss, einen fehlerhaften Updates-Eintrag, einen nicht parsebaren Abschnitt) und
 `just validate` erneut ausführen. Der Regelsatz ist die gepinnte specmgr-Version; ein
 Dokument, das erst nach einem Versions-Bump fehlschlägt, ist eine Versionsangleichung für
 den Eigentümer, keine Dokumentbearbeitung.

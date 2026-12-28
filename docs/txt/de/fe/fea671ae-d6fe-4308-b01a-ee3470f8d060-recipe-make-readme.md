@@ -4,7 +4,7 @@ created: '2026-12-27T20:41:22.332+01:00'
 id: fea671ae-d6fe-4308-b01a-ee3470f8d060
 status: draft
 type: txt
-updated: '2026-12-27T20:41:22.332+01:00'
+updated: '2026-12-28T06:45:57.236+01:00'
 version: 1.0.0
 ---
 
@@ -39,9 +39,9 @@ Das Rezept startet das Bauskript `tools/gates/make_readme.py` mit `uv run --froz
 
 ## Findings and fix
 
-Kein Gate - ein scheiternder Bau ist ein Betriebsfehler: Exit 1 heißt, das README-TXT der
+Kein Gate - ein scheiternder Bau ist ein Betriebsfehler: Exit 1 heisst, das README-TXT der
 genannten Sprache fehlt (es erstellen, mit dem Marker-Token genau einmal) oder ist doppelt
-(das Doppelte entfernen); Exit 2 heißt, der Zielordner oder die Argumente sind falsch. Nach
+(das Doppelte entfernen); Exit 2 heisst, der Zielordner oder die Argumente sind falsch. Nach
 einem erfolgreichen Bau `just check-readme` ausführen, um zu bestätigen, dass die Kopien
 byte-identisch übereinstimmen.
 
