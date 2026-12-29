@@ -145,16 +145,27 @@ def docker_command() -> list[str]:
 
 
 def run(
-    command: Sequence[str], *, cwd: Path = REPO_ROOT, env: dict[str, str] | None = None, shown: int | None = None
+    command: Sequence[str],
+    *,
+    cwd: Path = REPO_ROOT,
+    env: dict[str, str] | None = None,
+    unset: Sequence[str] = (),
+    shown: int | None = None,
 ) -> int:
     """Run a command with the output on the console; return its exit code.
 
     The command is echoed first; with shown=N only its first N words (for a long file list).
     env: variables to set for the command only, on top of os.environ (for example UTF8_ENV).
+    unset: variables of os.environ the command must NOT see (the sbom builder removes the
+    venv selectors, so a tool that installs packages cannot touch the machine's environment).
     """
     words = list(command) if shown is None else [*command[:shown], f"<{len(command) - shown} more>"]
     print(f"+ {' '.join(words)}", flush=True)
-    merged = None if env is None else {**os.environ, **env}
+    merged = dict(os.environ)
+    if env:
+        merged.update(env)
+    for key in unset:
+        merged.pop(key, None)
     try:
         return subprocess.run(list(command), cwd=cwd, env=merged).returncode
     except OSError as error:

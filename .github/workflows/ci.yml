@@ -103,6 +103,29 @@ jobs:
       - uses: ./.github/actions/setup
       - run: just secret-scan
 
+  # The supply-chain gates (feat-6, phase 120; opt-in per decision D20): both need the
+  # network (the SBOM builder asks the registries, the vuln-scan gate asks api.osv.dev
+  # and downloads the checksummed OSV-Scanner), hence the 20-minute timeout.
+  vuln-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just vuln-scan
+
+  license-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just license-check
+
   reuse-lint:
     runs-on: ubuntu-latest
     timeout-minutes: 15

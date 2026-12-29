@@ -1,0 +1,42 @@
+{
+  "results": [
+    {
+      "source": {
+        "type": "filesystem",
+        "path": "/fixture"
+      },
+      "packages": [
+        {
+          "package": {
+            "name": "leftpad",
+            "version": "1.0.0",
+            "ecosystem": "npm",
+            "purl": "pkg:npm/leftpad@1.0.0"
+          },
+          "groups": [
+            {
+              "ids": ["GHSA-aaaa-bbbb-cccc"],
+              "aliases": ["CVE-2026-00001", "GHSA-aaaa-bbbb-cccc"],
+              "max_severity": "5.0"
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "id": "GHSA-aaaa-bbbb-cccc",
+              "aliases": ["CVE-2026-00001"],
+              "database_specific": {
+                "severity": "MODERATE"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "experimental_config": {
+    "licenses": {
+      "summary": false,
+      "allowlist": null
+    }
+  }
+}

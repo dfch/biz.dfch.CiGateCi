@@ -13,6 +13,7 @@ standard (biz.dfch.CiGateCi); the core gates stay, this pack adds the JS/TS ones
 | Vitest | 5.1.0 | `VITEST_VERSION` + integrity |
 | Playwright | 1.65.0 | `PLAYWRIGHT_VERSION` + integrity |
 | Stryker (mutation) | 10.1.1 | `STRYKER_VERSION` + integrity |
+| cdxgen | 12.9.3 | `CDXGEN_VERSION` (npm package version) |
 
 Exact versions (no ranges) in `package.json`, each with its registry integrity
 in `pnpm-lock.yaml`; `check-pins` compares them.
@@ -32,6 +33,36 @@ typecheck:
 test-unit:
     @pnpm vitest run
 ```
+
+## Supply chain: SBOM generation (feat-6, phase 120)
+
+The standard `sbom` recipe (tools/gates/sbom.py) makes the SBOM of the js-ts pack: it
+detects `package.json` at the root and runs cdxgen (the npm package
+`@cyclonedx/cdxgen`, pinned as `CDXGEN_VERSION` of tools/versions.env - the pinning
+rule: a pinned npm package version; the builder installs it into `build/tools/cdxgen`
+with npm) with `--type js` and the license-compliance profile. The result is
+`build/sbom/js-ts.cdx.json`. Run it with `pnpm-lock.yaml` present: cdxgen reads the
+lock file and makes the SBOM of the locked tree (no installation happens; the builder
+passes `--no-install-deps`).
+
+```just
+# Make the SBOM files (CycloneDX) into build/sbom/ (the js-ts pack via cdxgen).
+# Not a gate: the builder of the two gates below.
+sbom:
+    @uv run --frozen python tools/gates/sbom.py
+
+# Gate: the known vulnerabilities (OSV-Scanner over the SBOM; opt-in per D20).
+vuln-scan: sbom
+    @uv run --frozen python tools/gates/vuln_scan.py
+
+# Gate: the SBOM licences against the permitted-licences list (opt-in per D20).
+license-check: sbom
+    @uv run --frozen python tools/gates/license_check.py
+```
+
+The SBOM feeds the two opt-in supply-chain gates (vuln-scan, license-check); a
+consuming repository enables them in its own justfile and CI (recipe-only adoption,
+the mandatory set stays offline and universal).
 
 ## Adoption
 

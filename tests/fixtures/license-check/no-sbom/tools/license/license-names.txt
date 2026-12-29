@@ -1,0 +1,4 @@
+# The table of names of the license-check fixture (feat-6-gate-improvement-1-2-0,
+# task 120.120): the free names the SBOM entries carry.
+
+BSD License => BSD-3-Clause

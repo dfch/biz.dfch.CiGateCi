@@ -1,0 +1,2 @@
+# The fixture baseline with a line of a wrong form (the gate stops: fail closed).
+this is not a baseline line

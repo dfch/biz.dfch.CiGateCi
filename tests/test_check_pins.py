@@ -18,6 +18,10 @@ GOOD_VERSIONS = (
     "ZIZMOR_VERSION=1.33.1\n"
     f"ACTIONLINT_IMAGE=rhysd/actionlint:1.7.12@sha256:{HEX}\n"
     f"BETTERLEAKS_IMAGE=ghcr.io/betterleaks/betterleaks:v2.0.3@sha256:{HEX}\n"
+    # The supply-chain pins (feat-6-gate-improvement-1-2-0, phase 120).
+    "CDXGEN_VERSION=12.9.3\n"
+    "OSV_SCANNER_VERSION=2.8.1\n"
+    f"OSV_SCANNER_SHA256={HEX}\n"
 )
 
 
@@ -51,4 +55,15 @@ def test_image_without_digest_fails(tmp_path):
             f"ACTIONLINT_IMAGE=rhysd/actionlint:1.7.12@sha256:{HEX}", "ACTIONLINT_IMAGE=rhysd/actionlint:1.7.12"
         ),
     )
+    assert check_pins.main(["--root", str(tmp_path)]) == EXIT_FAIL
+
+
+def test_missing_supply_chain_key_fails(tmp_path):
+    # The vuln-scan pin of feat-6 (phase 120): the checksummed download of OSV-Scanner.
+    build(tmp_path, versions=GOOD_VERSIONS.replace(f"OSV_SCANNER_SHA256={HEX}\n", ""))
+    assert check_pins.main(["--root", str(tmp_path)]) == EXIT_FAIL
+
+
+def test_sha256_key_with_wrong_form_fails(tmp_path):
+    build(tmp_path, versions=GOOD_VERSIONS.replace(f"OSV_SCANNER_SHA256={HEX}", "OSV_SCANNER_SHA256=not-a-sha256"))
     assert check_pins.main(["--root", str(tmp_path)]) == EXIT_FAIL

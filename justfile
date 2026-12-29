@@ -74,6 +74,33 @@ check-translation-drift *args:
 check-translation-coverage *args:
     @{{ just_executable() }} _gate check_translation_coverage.py 160.120 {{ args }}
 
+# Supply chain (feat-6-gate-improvement-1-2-0, phase 120; opt-in per decision D20 - the
+# mandatory set stays offline and universal; a consuming repository enables the two gates
+# in its own justfile and CI, recipe-only adoption).
+
+# Make the SBOM files (CycloneDX) of this repository into build/sbom/ (the python and the
+# js-ts packs via cdxgen, the java pack via the cyclonedx-maven-plugin; the SpecMgrDemo
+# output convention build/sbom/*.cdx.json). Not a gate: the builder of the two gates below
+# (sbom is their prerequisite; it has no CI job of its own).
+sbom:
+    @uv run --frozen python tools/gates/sbom.py
+
+# Gate: the known vulnerabilities in the dependencies - OSV-Scanner over the SBOM with the
+# SpecMgrDemo baseline level gate (a Critical or High finding stops in each case, a finding
+# that is not in the baseline stops, a baseline line without a finding is a warning). The
+# gate fails closed and exits 1 in every failure mode - the deviation of the house
+# 0/1/2 contract, pinned by REQ-002, documented in the script docstring. Opt-in per D20:
+# the gate needs the network (api.osv.dev and the checksummed download of the scanner).
+vuln-scan: sbom
+    @{{ just_executable() }} _gate vuln_scan.py 120.110
+
+# Gate: the licences of the SBOM against tools/license/permitted-licenses.txt (the table
+# of names tools/license/license-names.txt gives the identity of the free names); the
+# NOTICE and license-attribution check folds in (the SpecMgr model: the NOTICE lists the
+# direct runtime dependencies, for the AGPL-family repositories). Opt-in per D20.
+license-check: sbom
+    @{{ just_executable() }} _gate license_check.py 120.120
+
 # Diagnostic: the installed tool versions against tools/versions.env (a mismatch exits 1).
 verify-tools:
     @{{ just_executable() }} _gate verify_tools.py 120.110

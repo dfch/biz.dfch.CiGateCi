@@ -4,7 +4,7 @@ created: '2026-12-28T18:54:39.626+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
 status: active
 type: tsk
-updated: '2026-12-29T00:01:08.183+01:00'
+updated: '2026-12-29T07:23:03.110+01:00'
 version: 1.0.0
 ---
 
@@ -25,9 +25,9 @@ le 2026-12-28 par décision du propriétaire : bloquant par défaut, outils par 
 reporté - les points dead-code ci-dessous portent les décisions. -->
 
 - [x] Confirmer les décisions de périmètre ouvertes avec le propriétaire avant les points supply chain : le modèle opt-in de vuln-scan est décidé (D20) - confirmer le regroupement v1.2.0 et si les packs contracts et architecture viennent maintenant ou restent reportés (précédent D5)
-- [ ] Ajouter la génération SBOM aux packs de langue (java : cyclonedx-maven-plugin ; js-ts et python : cdxgen) - TSK 8c408671 point 6
-- [ ] Ajouter un gate vuln-scan exécutant OSV-Scanner sur le SBOM avec un gate de niveau baseline (le modèle SpecMgrDemo) - opt-in selon D20 ; l'ensemble obligatoire reste hors ligne et universel - TSK 8c408671 point 7
-- [ ] Ajouter un gate license-check optionnel comparant les licences SBOM à une liste de licences autorisées - TSK 8c408671 point 8
+- [x] Ajouter la génération SBOM aux packs de langue (java : cyclonedx-maven-plugin ; js-ts et python : cdxgen) - TSK 8c408671 point 6
+- [x] Ajouter un gate vuln-scan exécutant OSV-Scanner sur le SBOM avec un gate de niveau baseline (le modèle SpecMgrDemo) - opt-in selon D20 ; l'ensemble obligatoire reste hors ligne et universel - TSK 8c408671 point 7
+- [x] Ajouter un gate license-check optionnel comparant les licences SBOM à une liste de licences autorisées - TSK 8c408671 point 8
 - [ ] Ajouter le gate dead-code : une recette just et un job CI ; le script de gate tools/gates/dead_code.py détecte les langues du repository consommateur et exécute l'outil configuré par pack - python : vulture (le précédent SpecMgr), dotnet : roe dead-code, java : le ruleset PMD unusedcode, js-ts : knip, lua : luacheck ; SQL reporté - aucun outil viable
 - [ ] Rendre le gate dead-code bloquant par défaut (exit 1 sur un constat, pas de mode WARN) : un repository consommateur retire un constat uniquement par une configuration explicite - une whitelist/suppression par pack (packs/python/deadcode-whitelist, les points d'entrée et les globs ignore de roe.json, les ignores de knip.json, les suppressions PMD) ; les tests du gate suivent le motif test-gates (bons et mauvais exemples sous tests/)
 - [ ] Épingler les outils dead-code dans tools/versions.env (VULTURE_VERSION, ROE_VERSION, PMD_VERSION, KNIP_VERSION, LUACHECK_VERSION) et étendre check-pins ; chaque chemin d'installation suit les règles d'épinglage du standard (une version uvx épinglée, un manifeste dotnet tool épinglé, une version de paquet npm épinglée, une image conteneur épinglée par digest ou un téléchargement avec somme de contrôle)
@@ -39,7 +39,7 @@ reporté - les points dead-code ci-dessous portent les décisions. -->
 - [ ] Ajouter les recettes de property tests optionnelles par pack (le modèle SpecMgrDemo : jqwik pour java, fast-check pour js-ts)
 - [ ] Ajouter le gate breaking-changes optionnel (oasdiff contre le contrat OpenAPI ; seulement pour un repository consommateur qui porte un contrat - le modèle SpecMgrDemo)
 - [ ] Ajouter les recettes de mutation tests optionnelles par pack (le modèle SpecMgrDemo : PIT pour java, Stryker pour js-ts ; cadence nocturne ou manuelle, pas un gate par pull request)
-- [ ] Intégrer la vérification NOTICE et d'attribution des licences dans la direction license-check (le modèle SpecMgr : la NOTICE liste les dépendances d'exécution directes ; pour les repositories de la famille AGPL)
+- [x] Intégrer la vérification NOTICE et d'attribution des licences dans la direction license-check (le modèle SpecMgr : la NOTICE liste les dépendances d'exécution directes ; pour les repositories de la famille AGPL)
 - [ ] Étendre commit-check avec les règles optionnelles de SpecVwr (l'identifiant de feature comme scope du commit ; pas de trailer Co-authored-by pour les assistants IA)
 - [ ] Garder la portée des annotations REUSE sur les fichiers qui ne peuvent pas porter un header : l'annotation packs/** se restreint aux README des packs quand un pack porte un script de gate (le script reçoit son propre header SPDX) ; la documentation de la recette reuse-lint consigne la règle - reuse lint reste la vérification de licence par fichier, la liste SPDX (reuse spdx) reste un artefact de release
 - [ ] Documenter les nouveaux gates : les TXT de recette (en/de/fr), les entrées du catalogue SET et les variantes TXT du README pour les gates diagrams et check-branch-flow, les gates de build/format/test par pack et les gates optionnels adoptés ; chaque nouveau script de gate suit le motif test-gates

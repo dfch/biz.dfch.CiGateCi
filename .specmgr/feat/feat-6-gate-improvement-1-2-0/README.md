@@ -4,7 +4,7 @@ created: '2026-12-28T22:45:54.111+01:00'
 id: feat-6-gate-improvement-1-2-0
 status: planning
 type: feat
-updated: '2026-12-29T00:01:05.415+01:00'
+updated: '2026-12-29T07:20:43.091+01:00'
 version: 1.0.0
 ---
 
@@ -126,9 +126,9 @@ Order of work: the scope confirmation (phase 110) precedes the supply chain (120
 
 #### Phase 120: Supply chain
 
-- [ ] Task 120.100: SBOM generation per language pack (java: cyclonedx-maven-plugin; js-ts and python: cdxgen).
-- [ ] Task 120.110: The vuln-scan gate: OSV-Scanner over the SBOM with a baseline level gate (the SpecMgrDemo model); opt-in per D20; the mandatory set stays offline and universal; recipe, CI job and the test-gates pattern tests.
-- [ ] Task 120.120: The optional license-check gate: the SBOM licences against a permitted-licences list; the NOTICE and license-attribution check folds in (the SpecMgr model).
+- [x] Task 120.100: SBOM generation per language pack (java: cyclonedx-maven-plugin; js-ts and python: cdxgen).
+- [x] Task 120.110: The vuln-scan gate: OSV-Scanner over the SBOM with a baseline level gate (the SpecMgrDemo model); opt-in per D20; the mandatory set stays offline and universal; recipe, CI job and the test-gates pattern tests.
+- [x] Task 120.120: The optional license-check gate: the SBOM licences against a permitted-licences list; the NOTICE and license-attribution check folds in (the SpecMgr model).
 
 #### Phase 130: Dead-code gate
 
@@ -181,7 +181,7 @@ Order of work: the scope confirmation (phase 110) precedes the supply chain (120
 
 ### Current Status
 
-**As of 2026-12-29**: Phase 110 (scope confirmation) is complete - the owner answers of 2026-12-28 are recorded as decision D22: the supply-chain trio (per-pack SBOM generation, the opt-in vuln-scan gate with the SpecMgrDemo baseline level gate, the optional license-check gate with the NOTICE fold-in) is confirmed to ship in v1.2.0, and the contracts and architecture packs stay deferred (the D5 precedent); the phase-120 supply-chain work is unblocked. The tracking issue #6 tracks the feature and the feature carries the id feat-6-gate-improvement-1-2-0 (renamed from the feat-0 default via set_feat_id, per the house convention D3 applies). TSK 56e9b389-be88-4dac-ae4e-a0cf642df626 is active (en/de/fr) with its first checkbox (the scope confirmation) ticked; v1.1.0 is released (tag v1.1.0) and the mandatory gate set is unchanged. Next is phase 120 (supply chain).
+**As of 2026-12-29**: Phase 120 (supply chain) is complete - the standard ships the SBOM builder (the `sbom` recipe, tools/gates/sbom.py: the python and js-ts packs via the pinned cdxgen, the java pack via the pinned cyclonedx-maven-plugin, output build/sbom/*.cdx.json, the SpecMgrDemo convention), the opt-in vuln-scan gate (tools/gates/vuln_scan.py: OSV-Scanner over the SBOM with the SpecMgrDemo baseline level gate, fail closed, the empty baseline tools/security/osv-baseline.txt) and the optional license-check gate (tools/gates/license_check.py: the SBOM licences against tools/license/permitted-licenses.txt with the table of names, the NOTICE and license-attribution check folded in); the two gates have CI jobs, the test-gates pattern tests and the pins in tools/versions.env (CDXGEN_VERSION, CYCLONEDX_MAVEN_PLUGIN_VERSION, OSV_SCANNER_VERSION, OSV_SCANNER_SHA256, check-pins extended). The manifest is regenerated mid-feature (21 files, standard_version 0.0.0, the pin in tools/standard.env; check-standard green). TSK 56e9b389-be88-4dac-ae4e-a0cf642df626 has its three phase-120 checkboxes ticked in en/de/fr. The mandatory nine-gate set is unchanged and stays offline and universal. Next is phase 130 (dead-code gate).
 
 ### Blockers
 
@@ -192,6 +192,10 @@ Order of work: the scope confirmation (phase 110) precedes the supply chain (120
 ### Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+#### 2026-12-29T06:20:26.655Z - Phase 120: Supply chain
+
+Phase 120 delivered. The sbom recipe (tools/gates/sbom.py) makes the CycloneDX SBOMs into build/sbom/*.cdx.json (the SpecMgrDemo output convention): the python and js-ts packs via cdxgen (the npm package @cyclonedx/cdxgen, CDXGEN_VERSION pinned, installed by the builder into build/tools/cdxgen with npm; the license-compliance profile; --no-install-deps and the venv selectors taken away, so the SBOM reflects the manifests and the lock file, not the machine), the java pack via the Maven Wrapper with the pinned cyclonedx-maven-plugin (CYCLONEDX_MAVEN_PLUGIN_VERSION); a repository without a manifest gets an empty SBOM (the SpecMgrDemo convention). The vuln-scan gate (tools/gates/vuln_scan.py; the recipe vuln-scan has sbom as prerequisite; CI job) runs the checksummed-download OSV-Scanner (OSV_SCANNER_VERSION/OSV_SCANNER_SHA256, Linux x86_64, the SpecMgrDemo model) over the SBOM against api.osv.dev and applies the SpecMgrDemo baseline level gate (Critical or High stops in each case, a finding that is not in the baseline stops, a stale baseline line warns); the baseline tools/security/osv-baseline.txt starts empty. The gate fails closed and exits 1 in every failure mode - the deviation of the house 0/1/2 contract, pinned by REQ-002, documented in the script docstring. The license-check gate (tools/gates/license_check.py; recipe and CI job) compares the SBOM licences with tools/license/permitted-licenses.txt (seed: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, Unlicense, CC0-1.0, Python-2.0 - per-repo configuration) and the table of names tools/license/license-names.txt (the library license-expression parses the SPDX expressions, the SpecMgrDemo model), and folds in the NOTICE check (the SpecMgr model: the NOTICE must list the direct runtime dependencies; the check is skipped where no NOTICE file exists). The exit contract of license-check is the house 0/1/2. check-pins is extended (CDXGEN_VERSION, OSV_SCANNER_VERSION and OSV_SCANNER_SHA256 are required keys; a *_SHA256 key must be a sha256 value); license-expression joins the dev group (locked by uv.lock). Tests: tests/test_vuln_scan.py (the level gate and the fail-closed contract on the fixture reports and baselines, the tool run with a stub through the OSV_SCANNER_BIN seam), tests/test_license_check.py (the good and bad fixture trees, the NOTICE cases), tests/test_sbom.py (the pack detection, the empty SBOM, the cdxgen run behind an npm skip marker), plus the check-pins and wrapper extensions; the offline suite stays intact (119 tests). The manifest is regenerated (21 files; the mid-feature standard_version 0.0.0 per the plan, STANDARD_VERSION stays 1.1.0; the pin in tools/standard.env; check-standard green). The language packs carry the SBOM wiring (packs/java: the cyclonedx-maven-plugin recipe; packs/js-ts and packs/python: the cdxgen recipe). The three phase-120 TSK items are ticked in en/de/fr. The gate run against this repository: sbom PASS (11 components from uv.lock), vuln-scan PASS (0 findings, empty baseline), license-check PASS (all licences permitted, no NOTICE file in this repository).
 
 #### 2026-12-28T23:00:54.610Z - Phase 110: Scope confirmed (D22)
 
@@ -212,6 +216,10 @@ The plan drafted from TSK 56e9b389-be88-4dac-ae4e-a0cf642df626 (the v1.2.0 work 
 ### Decisions Made
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+#### 2026-12-29T06:20:26.655Z - D23: Phase 120 supply-chain wiring decisions
+
+Phase 120 settled four implementation decisions (the plan pinned the contract; these are the wiring): (a) cdxgen is installed as the pinned npm package (@cyclonedx/cdxgen, CDXGEN_VERSION of tools/versions.env; the standard's pinning rule "a pinned npm package version") - cdxgen is not a Python package (the PyPI lookup 404s, verified 2026-12-29), so a uvx route does not exist; the builder installs it into build/tools/cdxgen with npm, and it takes the venv selectors (VIRTUAL_ENV, UV_PROJECT_ENVIRONMENT) away from the run and passes --no-install-deps, because cdxgen otherwise installs the scanned project into the active environment and instruments it into the SBOM (observed with cdxgen 12.9.3). (b) The license-check gate follows the SpecMgrDemo model with two per-repo configuration files: the permitted-licences list (tools/license/permitted-licenses.txt, the permission) and the table of names (tools/license/license-names.txt, the identity of the free names - the seed maps "BSD License" to BSD-3-Clause for colourama 0.4.6, verified against its LICENSE.txt); the exit contract is the house 0/1/2 (the SpecMgrDemo model dictates no deviation here: its license_check.py has the same contract). (c) The vuln-scan gate fails closed: every stop - a tool failure, a missing input, a download with another checksum, a wrong or twice baseline line, a vulnerability that no group names - exits 1, never 2 (REQ-002 pins the SpecMgrDemo semantics; the deviation of the house GateError-exit-2 convention is documented in the script docstring and in the recipe comment). (d) CYCLONEDX_MAVEN_PLUGIN_VERSION pins the java-pack SBOM plugin but is not in check-pins REQUIRED_KEYS (the python-only repositories do not need it; the builder stops with GateError when a pom.xml exists and the key is missing).
 
 #### 2026-12-28T23:00:54.610Z - D22: v1.2.0 scope confirmed - supply-chain trio bundles; contracts/architecture packs stay deferred
 

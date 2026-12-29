@@ -9,7 +9,8 @@ this gate compares the files that cannot read it. It reports a finding for each 
 
 tools/versions.env
   * a required key is missing; a *_VERSION is not an exact version (1.2 or 1.2.3); an
-    *_IMAGE is not `<name>:<tag>@sha256:<64 hex>`.
+    *_IMAGE is not `<name>:<tag>@sha256:<64 hex>`; a *_SHA256 is not a sha256 value
+    (64 lower case hexadecimal characters).
 
 Files that repeat a version (each must exist)
   * .python-version: the version is not PYTHON_VERSION;
@@ -70,10 +71,17 @@ REQUIRED_KEYS = (
     "ZIZMOR_VERSION",
     "ACTIONLINT_IMAGE",
     "BETTERLEAKS_IMAGE",
+    # The supply-chain gates (feat-6-gate-improvement-1-2-0, phase 120; opt-in per D20):
+    # the SBOM generator cdxgen and the vulnerability scanner OSV-Scanner (the
+    # checksummed download; the SpecMgrDemo model).
+    "CDXGEN_VERSION",
+    "OSV_SCANNER_VERSION",
+    "OSV_SCANNER_SHA256",
 )
 EXACT_VERSION = re.compile(r"[0-9]+(?:\.[0-9]+){1,3}")
 DIGEST = r"@sha256:[0-9a-f]{64}"
 PINNED_IMAGE = re.compile(r"[a-z0-9][a-z0-9._/-]*:[A-Za-z0-9_][A-Za-z0-9._-]*" + DIGEST)
+SHA256_VALUE = re.compile(r"[0-9a-f]{64}")
 
 # The setup actions: input -> ("version", <key of tools/versions.env>) or ("file", <path>).
 # Each action needs one of its inputs (an action without a version installs the latest).
@@ -131,6 +139,10 @@ def check_versions(versions: dict[str, str]) -> list[str]:
             problems.append(f"{VERSIONS_FILE}: {key}={value} is not an exact version")
         if key.endswith("_IMAGE") and not PINNED_IMAGE.fullmatch(value):
             problems.append(f"{VERSIONS_FILE}: {key}={value} is not `<name>:<tag>@sha256:<64 hex>`")
+        if key.endswith("_SHA256") and not SHA256_VALUE.fullmatch(value):
+            problems.append(
+                f"{VERSIONS_FILE}: {key}={value} is not a sha256 value (64 lower case hexadecimal characters)"
+            )
     return problems
 
 
