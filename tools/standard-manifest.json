@@ -8,7 +8,7 @@
     "tools/gates/build_java.py": "sha256:e8a974e4d461c45ddc06028d727599a9a5cd2fe5b6a15f41f03ff96a93d2142f",
     "tools/gates/build_js_ts.py": "sha256:6524d00b97161ea3b12733e5beb4e8e308d681e084ca2e431c42d5cc8cea59fc",
     "tools/gates/check_branch_flow.py": "sha256:c6fb70b2bcfe45df554f5148eb117073909983186fddb417209ea210fb4e147e",
-    "tools/gates/check_pins.py": "sha256:4a5e0b893ff29210fa1da7cf6e65113c7bf71d02bce52a49df93b86b5040189c",
+    "tools/gates/check_pins.py": "sha256:9c45ba95ea3a6b7a80433130a44f16b9649cddcdb8f6cc56a8040c2f2db24226",
     "tools/gates/check_readme.py": "sha256:4c06a147e860abff7fcf1b3703a3933729b410e4df44701072a6753ce5b454c6",
     "tools/gates/check_standard.py": "sha256:65d03e11e8305bd9c091316c4c6b551ea8ebac0be62d5e3dfbb6ccfcbf6055f9",
     "tools/gates/check_sudo.py": "sha256:e8397fd5b90229610e65f26bde0c01d58a815fb6965a4ce4e58869fa6e67576a",
@@ -19,7 +19,7 @@
     "tools/gates/coverage_dotnet.py": "sha256:fabdf3990d5d00849c4690e22234c25923b785a00553219827cd5b90cf28ff9c",
     "tools/gates/coverage_java.py": "sha256:ab0ed8044da57ec07d76babe5e24b8d72ac1f7c7c22f2f38baef8e0566e31bec",
     "tools/gates/coverage_js_ts.py": "sha256:1191ca6695358c055f7c90eed88f9602687212a33628f7b9b90c5b6c58f65f6e",
-    "tools/gates/coverage_python.py": "sha256:e1b7364ad5add5335b86c7f14b6b3819cc85d44ca7c165199b10a8262bc2842d",
+    "tools/gates/coverage_python.py": "sha256:f82af53ac76647e9ac086a5e04d0d880a7eaedddf00c0694181ac8002ac77afb",
     "tools/gates/dead_code.py": "sha256:03b5eed18ea93097378bbbe1cec3f2413e04878b5e0c1e4e47498efaff867bc9",
     "tools/gates/diagrams.py": "sha256:1abf6bce599c24ac46a01f2a79a825e074ad91e77cb92ea7ddaa66d378acf6be",
     "tools/gates/format_dotnet.py": "sha256:696c0f7224b42779dc5f5fabdaffa9a327a052119ab32271ae1ef93a99b4f26c",
@@ -43,6 +43,6 @@
     "tools/gates/workflow_scan.py": "sha256:c3cc52a64544e13b3e8be09e12f8b8e5da266df480c66817cd99bc97be72fcdc",
     "tools/release/make-manifest.py": "sha256:2613a3bc7f7be8392733423dfebe43531d5b2a02bee7cd40dbb831c8ce0c12df"
   },
-  "generated": "2026-12-29T11:27:08Z",
+  "generated": "2026-12-29T20:59:10Z",
   "standard_version": "0.0.0"
 }

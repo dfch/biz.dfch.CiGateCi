@@ -4,7 +4,7 @@ created: '2026-12-29T09:32:40.103+01:00'
 id: cc050d7f-b146-49a6-b657-c60741944bdc
 status: draft
 type: txt
-updated: '2026-12-29T12:27:43.779+01:00'
+updated: '2026-12-29T22:01:45.919+01:00'
 version: 1.0.0
 ---
 
@@ -23,7 +23,7 @@ le fichier de verrou pnpm-lock.yaml est committé - le "locked restore" du modè
 exécute ensuite la vérification de format du projet : `pnpm run format:check`. Le gate
 vérifie d'abord que package.json porte le script `format:check` (n'importe quel formatter -
 prettier ou un autre - câblé par le repository consommateur ; le précédent roe-manifest : un
-épinglage d'outils manquant est une erreur opérationnelle avec guidance, jamais une réussite
+épinglage d'outils manquant est une erreur opérationnelle avec une indication, jamais une réussite
 silencieuse). Le gate ne change jamais un fichier : il échoue (code de sortie 1) quand la
 vérification changerait quelque chose.
 
@@ -47,7 +47,7 @@ phase 140).
 Le contrat maison 0/1/2.
 
 - 0 : le code suit la vérification de format (ou le repository n'a pas de projet js-ts - le
-  gate réussit sans objet avec une ligne informative).
+  gate réussit sans rien vérifier avec une ligne informative).
 - 1 : un constat - la vérification changerait quelque chose.
 - 2 : une erreur opérationnelle - pnpm manque, pas de fichier de verrou, le script non câblé,
   l'installation échouée.
@@ -55,14 +55,14 @@ Le contrat maison 0/1/2.
 ## Findings and fix
 
 Exécuter le formatter que le repository câble (par exemple `pnpm run format`), réviser et
-committer les changements. Un repository sans projet js-ts réussit sans objet - le gate
+committer les changements. Un repository sans projet js-ts réussit sans rien vérifier - le gate
 est pour un repository consommateur qui en porte un.
 
 ## CI job mapping
 
 Le job CI `format-js-ts` exécute `just format-js-ts` avec un timeout de 15 minutes ;
-l'identifiant du job est le nom de la recette. Le job appartient à ci.yml ; il réussit sans objet
-dans un repository sans projet js-ts.
+l'identifiant du job est le nom de la recette. Le job appartient à ci.yml ; il réussit
+sans rien vérifier dans un repository sans projet js-ts.
 
 ## Related documents
 

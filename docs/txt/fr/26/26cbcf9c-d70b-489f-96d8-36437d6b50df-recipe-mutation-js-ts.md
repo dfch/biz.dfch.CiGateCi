@@ -4,7 +4,7 @@ created: '2026-12-29T09:33:02.003+01:00'
 id: 26cbcf9c-d70b-489f-96d8-36437d6b50df
 status: draft
 type: txt
-updated: '2026-12-29T12:27:50.874+01:00'
+updated: '2026-12-29T22:01:39.137+01:00'
 version: 1.0.0
 ---
 
@@ -14,7 +14,7 @@ Objet : les tests de mutation du projet js-ts avec Stryker (feat-6-gate-improvem
 task 150.130 ; REQ-008 ; le modèle SpecMgrDemo, packs/js-ts/README.md). Une recette OPT-IN
 avec une cadence NOCTURNE OU MANUELLE - PAS un gate par pull request (le plan fixe la cadence,
 REQ-008 ; le standard livre la recette et un repository consommateur câble la cadence dans sa
-propre CI - ce repository est python-only, la recette réussit ici sans objet). La recette
+propre CI - ce repository est python-only, la recette réussit ici sans rien vérifier). La recette
 détecte le projet js-ts à la racine du repository (le marqueur de détection dead-code) :
 package.json. Un repository sans le marqueur n'a pas de projet js-ts ; la recette réussit avec
 une ligne informative (le motif dead-code "no language").
@@ -26,7 +26,7 @@ La toolchain du pack js-ts est pnpm (le pack la documente) : l'installation verr
 pack js-ts épingle ses paquets npm dans package.json et pnpm-lock.yaml) et que le repository
 câble le run de mutation dans stryker.config.json (la configuration porte le scope muté, le
 runner de tests et les fichiers de rapport - le modèle SpecMgrDemo ; un épinglage d'outils
-manquant est une erreur opérationnelle avec guidance, jamais une réussite silencieuse). Elle
+manquant est une erreur opérationnelle avec une indication, jamais une réussite silencieuse). Elle
 exécute les tests de mutation : `pnpm exec stryker run` (la configuration produit le rapport
 - le modèle SpecMgrDemo l'écrit dans mutation-report/ ; le repository consommateur garde le
 dossier hors de git). Le score de mutation est une mesure de la suite de tests, pas un gate de
@@ -51,8 +51,8 @@ phase 140).
 
 Le contrat maison 0/1/2.
 
-- 0 : le run Stryker est vert (ou le repository n'a pas de projet js-ts - la recette réussit sans objet
-  avec une ligne informative).
+- 0 : le run Stryker est vert (ou le repository n'a pas de projet js-ts - la recette réussit
+  sans rien vérifier avec une ligne informative).
 - 1 : un constat - le run Stryker est rouge.
 - 2 : une erreur opérationnelle - pnpm manque, pas de fichier de verrou, le câblage manque,
   une installation échouée.

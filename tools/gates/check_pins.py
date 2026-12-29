@@ -97,9 +97,11 @@ REQUIRED_KEYS = (
     "PLANTUML_IMAGE",
     # The optional Tier 2 gates (feat-6-gate-improvement-1-2-0, phase 150; decision
     # D26): oasdiff (the checksummed download of the breaking-changes gate, the
-    # OSV-Scanner pattern), coverage.py (the pinned uvx version of the python
-    # coverage gate, the vulture pattern) and the two Maven plugins of the java
-    # coverage/mutation gates (the CYCLONEDX_MAVEN_PLUGIN_VERSION pattern).
+    # OSV-Scanner pattern), coverage.py (the pinned coverage.py version of the python
+    # coverage gate, run by `uv run --frozen --with coverage==<pin>` in the project
+    # environment - NOT uvx; the vulture pattern pins a uvx invocation) and the two
+    # Maven plugins of the java coverage/mutation gates (the
+    # CYCLONEDX_MAVEN_PLUGIN_VERSION pattern).
     "OASDIFF_VERSION",
     "OASDIFF_SHA256",
     "COVERAGE_VERSION",

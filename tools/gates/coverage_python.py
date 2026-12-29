@@ -146,7 +146,7 @@ def main(argv: list[str]) -> int:
     if not EXACT_VERSION.fullmatch(coverage_version):
         raise GateError(f"COVERAGE_VERSION is not an exact version: '{coverage_version}'")
 
-    print(f"coverage-python: the pytest suite under coverage.py {coverage_version} (uv run --with)")
+    print(f"coverage-python: the pytest suite under coverage.py {coverage_version} (uv run --frozen --with)")
     measured = measure(root, coverage_version)
     if measured is None:
         return EXIT_FAIL

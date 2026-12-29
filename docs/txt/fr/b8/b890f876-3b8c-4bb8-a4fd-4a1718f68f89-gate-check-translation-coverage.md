@@ -4,7 +4,7 @@ created: '2026-12-28T06:34:08.453+01:00'
 id: b890f876-3b8c-4bb8-a4fd-4a1718f68f89
 status: draft
 type: txt
-updated: '2026-12-28T06:34:08.453+01:00'
+updated: '2026-12-29T22:01:59.892+01:00'
 version: 1.0.0
 ---
 
@@ -27,7 +27,8 @@ just check-translation-coverage
 just check-translation-coverage --strict
 ```
 
-La recette lance le script de gate `tools/gates/check_translation_coverage.py` avec `uv run --frozen python`.
+La recette lance le script de gate `tools/gates/check_translation_coverage.py` avec
+`uv run --frozen python`.
 
 ## Parameters
 

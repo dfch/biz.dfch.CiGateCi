@@ -15,7 +15,7 @@ agnostic and stay, this pack adds the Python-specific ones.
 | license-expression | >=30.4.4,<31 | the repo `pyproject.toml` dev group, locked by `uv.lock` (the license-check gate) |
 | cdxgen | 12.9.3 | `CDXGEN_VERSION` (npm package version) |
 | vulture | 2.16 | `VULTURE_VERSION` (pinned uvx version; the dead-code gate) |
-| coverage.py | 7.18.1 | `COVERAGE_VERSION` (a standard pin of tools/versions.env; the coverage gate runs `uv run --with coverage==<pin>` in the project environment) |
+| coverage.py | 7.18.1 | `COVERAGE_VERSION` (a standard pin of tools/versions.env; the coverage gate runs `uv run --frozen --with coverage==<pin>` in the project environment) |
 
 The tools run through `uv run --frozen`, so the lock file pins them; the
 versions above are the reference set (decision D4).
@@ -106,9 +106,10 @@ coverage-python:
 ```
 
 `coverage-python` is a per-PR gate (one CI job, job id `coverage-python`): it runs the
-repository's pytest suite under coverage.py (`uv run --with coverage==<COVERAGE_VERSION>`
-in the project environment - the pinned version, the vulture pattern; the repository's
-locked pytest runs under it) and makes the report: `build/coverage/coverage.json` (the
+repository's pytest suite under coverage.py (`uv run --frozen --with
+coverage==<COVERAGE_VERSION>` in the project environment - a pinned tool version run by
+uv, NOT uvx: the vulture pattern pins a uvx invocation; the repository's locked pytest
+runs under it) and makes the report: `build/coverage/coverage.json` (the
 numbers), `build/coverage/html/` (the HTML report) and the terminal numbers. The suite
 must be green (a red suite stops the gate). REPORT-FIRST: no threshold at adoption; a
 consuming repository sets the threshold from its measured baseline: one line

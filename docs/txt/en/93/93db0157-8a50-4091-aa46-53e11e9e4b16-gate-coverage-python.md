@@ -4,7 +4,7 @@ created: '2026-12-29T09:30:42.539+01:00'
 id: 93db0157-8a50-4091-aa46-53e11e9e4b16
 status: draft
 type: txt
-updated: '2026-12-29T09:30:42.539+01:00'
+updated: '2026-12-29T21:59:07.027+01:00'
 version: 1.0.0
 ---
 
@@ -16,8 +16,9 @@ gate detects the python project at the root of the repository (the dead-code det
 markers): pyproject.toml or uv.lock. A repository without a marker has no python project;
 the gate passes with an informational line (the dead-code "no language" pattern). It runs
 the repository's pytest suite under coverage.py (COVERAGE_VERSION of tools/versions.env,
-the pinned version - the vulture pattern: the gate runs `uv run --with coverage==<version>`
-in the project environment, so the repository's own locked pytest runs under it). The suite
+the pinned version: the gate runs `uv run --frozen --with coverage==<version>` in the
+project environment (a pinned tool version run by uv - NOT uvx: the vulture pattern pins
+a uvx invocation), so the repository's own locked pytest runs under it). The suite
 must be green: a red suite stops the gate (exit 1). It makes the report (the deliverable):
 build/coverage/coverage.json (the numbers the threshold reads), build/coverage/html/ (the
 HTML report) and the terminal numbers on the console.
@@ -71,6 +72,16 @@ the gate runs here.
 ## Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+### 2026-12-29 20:58:59.745+00:00 - The coverage.py mechanism stated precisely
+
+The purpose text said "the vulture pattern: the gate runs `uv run --with`" (feat-6
+re-review fix round, item 2 - completing the D34 sweep): the gate runs
+`uv run --frozen --with coverage==<version>` in the project environment - a pinned tool
+version run by uv, NOT uvx (the vulture pattern pins a uvx invocation). The versions.env
+comment, the coverage_python.py docstring and print, the check_pins.py comment, the CI
+Tool Versions TXT and the python pack README state the mechanism precisely (decision D34,
+completed in this round).
 
 ### 2026-12-29 08:29:54.927+00:00 - Created
 

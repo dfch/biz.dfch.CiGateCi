@@ -4,7 +4,7 @@ created: '2026-12-29T09:32:28.909+01:00'
 id: df3be9c2-d83c-4b4e-aa97-66e502808145
 status: draft
 type: txt
-updated: '2026-12-29T12:27:50.738+01:00'
+updated: '2026-12-29T22:01:46.026+01:00'
 version: 1.0.0
 ---
 
@@ -41,22 +41,22 @@ fixtures et des repos scratch construits à l'exécution).
 
 Le contrat maison 0/1/2.
 
-- 0 : le code suit .editorconfig (ou le repository n'a pas de projet dotnet - le gate réussit sans objet
-  avec une ligne informative).
+- 0 : le code suit .editorconfig (ou le repository n'a pas de projet dotnet - le gate réussit
+  sans rien vérifier avec une ligne informative).
 - 1 : un constat - le formatter changerait quelque chose.
 - 2 : une erreur opérationnelle - dotnet manque, un locked restore échoué.
 
 ## Findings and fix
 
 Exécuter `dotnet format` (sans `--verify-no-changes`) pour appliquer le formatter, réviser
-et committer les changements. Un repository sans projet dotnet réussit sans objet - le
+et committer les changements. Un repository sans projet dotnet réussit sans rien vérifier - le
 gate est pour un repository consommateur qui en porte un.
 
 ## CI job mapping
 
 Le job CI `format-dotnet` exécute `just format-dotnet` avec un timeout de 15 minutes ;
-l'identifiant du job est le nom de la recette. Le job appartient à ci.yml ; il réussit sans objet
-dans un repository sans projet dotnet.
+l'identifiant du job est le nom de la recette. Le job appartient à ci.yml ; il réussit
+sans rien vérifier dans un repository sans projet dotnet.
 
 ## Related documents
 

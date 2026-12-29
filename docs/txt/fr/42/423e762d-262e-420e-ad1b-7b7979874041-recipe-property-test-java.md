@@ -4,7 +4,7 @@ created: '2026-12-29T09:33:01.821+01:00'
 id: 423e762d-262e-420e-ad1b-7b7979874041
 status: draft
 type: txt
-updated: '2026-12-29T12:27:50.360+01:00'
+updated: '2026-12-29T22:01:39.317+01:00'
 version: 1.0.0
 ---
 
@@ -18,14 +18,14 @@ nocturne ou manuelle des recettes mutation). La recette détecte le projet java 
 repository (les marqueurs de détection dead-code) : pom.xml -> l'ancrage Maven ; build.gradle
 ou build.gradle.kts -> un marqueur Gradle. Un repository sans marqueur n'a pas de projet java ;
 la recette réussit avec une ligne informative (le motif dead-code "no language") - ce
-repository ne porte pas de projet java, la recette réussit ici sans objet.
+repository ne porte pas de projet java, la recette réussit ici sans rien vérifier.
 
 La toolchain du pack java est le Maven Wrapper (`./mvnw` épingle Maven ; le pack le
 documente) ; un marqueur Gradle sans pom.xml arrête la recette (code de sortie 2).
 
 La recette vérifie d'abord que le pom porte jqwik (l'outil de tests property du pack java ; le
 précédent roe-manifest : un épinglage d'outils manquant est une erreur opérationnelle avec
-guidance, jamais une réussite silencieuse). Elle exécute les tests property : `./mvnw
+une indication, jamais une réussite silencieuse). Elle exécute les tests property : `./mvnw
 --batch-mode --no-transfer-progress test -Dtest=*PropertyTest` (la convention SpecMgrDemo :
 les classes de tests property portent le suffixe PropertyTest, et surefire exécute le motif
 nommé ; le moteur jqwik de la JUnit Platform les exécute).
@@ -48,8 +48,8 @@ fixtures et des repos scratch construits à l'exécution).
 
 Le contrat maison 0/1/2.
 
-- 0 : les tests property passent (ou le repository n'a pas de projet java - la recette réussit sans objet
-  avec une ligne informative).
+- 0 : les tests property passent (ou le repository n'a pas de projet java - la recette réussit
+  sans rien vérifier avec une ligne informative).
 - 1 : un constat - un test property échoue ou le run ne trouve pas les tests property.
 - 2 : une erreur opérationnelle - pas de Maven Wrapper, un repository uniquement Gradle,
   jqwik non câblé, le run n'a pas pu s'exécuter (résolution de dépendances, une erreur
@@ -59,7 +59,7 @@ Le contrat maison 0/1/2.
 
 Un test property en échec : corriger le code ou la property (l'échantillon falsifié nomme
 l'entrée). Un run qui ne trouve pas de tests property : vérifier la convention de nommage
-PropertyTest des classes. Un repository sans projet java réussit sans objet - la recette
+PropertyTest des classes. Un repository sans projet java réussit sans rien vérifier - la recette
 est pour un repository consommateur qui en porte un.
 
 ## CI job mapping

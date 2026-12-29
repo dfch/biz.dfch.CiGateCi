@@ -4,7 +4,7 @@ created: '2026-12-29T09:33:01.881+01:00'
 id: b07735e9-422b-4521-a566-fd7e630e0438
 status: draft
 type: txt
-updated: '2026-12-29T12:27:58.957+01:00'
+updated: '2026-12-29T22:01:45.728+01:00'
 version: 1.0.0
 ---
 
@@ -17,7 +17,7 @@ consommateur qui les adopte les exécute sur la cadence qu'il choisit (le modèl
 nocturne ou manuelle des recettes mutation). La recette détecte le projet js-ts à la racine du
 repository (le marqueur de détection dead-code) : package.json. Un repository sans le marqueur
 n'a pas de projet js-ts ; la recette réussit avec une ligne informative (le motif dead-code "no
-language") - ce repository est python-only, la recette réussit ici sans objet.
+language") - ce repository est python-only, la recette réussit ici sans rien vérifier.
 
 La toolchain du pack js-ts est pnpm (le pack la documente) : l'installation verrouillée
 (`pnpm install --frozen-lockfile --ignore-scripts` ; le pnpm-lock.yaml est committé - le
@@ -25,7 +25,7 @@ La toolchain du pack js-ts est pnpm (le pack la documente) : l'installation verr
 (l'outil de tests property du pack js-ts) et que le repository câble ses tests property dans
 le script `test:property` (le précédent trio : le repository câble son propre câblage - comme
 les scripts format:check et build ; un épinglage d'outils manquant est une erreur
-opérationnelle avec guidance, jamais une réussite silencieuse). Elle exécute les tests
+opérationnelle avec une indication, jamais une réussite silencieuse). Elle exécute les tests
 property : `pnpm run test:property` (le run Vitest des fichiers de tests property, avec
 fast-check comme bibliothèque de properties - le modèle SpecMgrDemo exécute les tests property
 via Vitest).
@@ -49,8 +49,8 @@ phase 140).
 
 Le contrat maison 0/1/2.
 
-- 0 : les tests property passent (ou le repository n'a pas de projet js-ts - la recette réussit sans objet
-  avec une ligne informative).
+- 0 : les tests property passent (ou le repository n'a pas de projet js-ts - la recette réussit
+  sans rien vérifier avec une ligne informative).
 - 1 : un constat - un test property échoue.
 - 2 : une erreur opérationnelle - pnpm manque, pas de fichier de verrou, le câblage manque,
   une installation échouée.
@@ -58,7 +58,7 @@ Le contrat maison 0/1/2.
 ## Findings and fix
 
 Un test property en échec : corriger le code ou la property (l'échantillon falsifié nomme
-l'entrée). Un repository sans projet js-ts réussit sans objet - la recette est pour un
+l'entrée). Un repository sans projet js-ts réussit sans rien vérifier - la recette est pour un
 repository consommateur qui en porte un.
 
 ## CI job mapping

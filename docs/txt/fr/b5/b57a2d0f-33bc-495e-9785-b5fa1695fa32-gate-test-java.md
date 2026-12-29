@@ -4,7 +4,7 @@ created: '2026-12-29T09:32:40.052+01:00'
 id: b57a2d0f-33bc-495e-9785-b5fa1695fa32
 status: draft
 type: txt
-updated: '2026-12-29T12:27:49.997+01:00'
+updated: '2026-12-29T22:01:45.861+01:00'
 version: 1.0.0
 ---
 
@@ -45,21 +45,21 @@ fixtures et des repos scratch construits à l'exécution).
 Le contrat maison 0/1/2.
 
 - 0 : les tests unitaires passent (ou le repository n'a pas de projet java - le gate réussit
-  sans objet avec une ligne informative).
+  sans rien vérifier avec une ligne informative).
 - 1 : un constat - un test échoue.
 - 2 : une erreur opérationnelle - un repository uniquement Gradle, pas de Maven Wrapper, le
   run n'a pas pu tourner.
 
 ## Findings and fix
 
-Corriger le test en échec (ou le code qu'il teste). Un repository sans projet java réussit sans objet -
-le gate est pour un repository consommateur qui en porte un.
+Corriger le test en échec (ou le code qu'il teste). Un repository sans projet java
+réussit sans rien vérifier - le gate est pour un repository consommateur qui en porte un.
 
 ## CI job mapping
 
 Le job CI `test-java` exécute `just test-java` avec un timeout de 15 minutes ;
-l'identifiant du job est le nom de la recette. Le job appartient à ci.yml ; il réussit sans objet
-dans un repository sans projet java.
+l'identifiant du job est le nom de la recette. Le job appartient à ci.yml ; il réussit
+sans rien vérifier dans un repository sans projet java.
 
 ## Related documents
 

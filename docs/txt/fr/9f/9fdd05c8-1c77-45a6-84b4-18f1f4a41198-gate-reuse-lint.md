@@ -4,7 +4,7 @@ created: '2026-12-27T20:44:13.272+01:00'
 id: 9fdd05c8-1c77-45a6-84b4-18f1f4a41198
 status: draft
 type: txt
-updated: '2026-12-29T21:28:31.992+01:00'
+updated: '2026-12-29T22:01:01.590+01:00'
 version: 1.0.0
 ---
 
@@ -26,9 +26,8 @@ packs/** se restreint aux README des packs quand un pack porte un fichier qui po
 propre en-tête SPDX : le fichier garde son propre en-tête SPDX (la condition plus large de
 la décision D28, consignée explicitement dans D34 - le "script de gate" littéral de
 REQ-009 est lu comme cette condition). La condition tient depuis que packs/python porte la
-whitelist
-dead-code packs/python/deadcode-whitelist/whitelist.py, qui porte son propre en-tête ;
-l'annotation couvre packs/*/README.md.
+whitelist dead-code packs/python/deadcode-whitelist/whitelist.py, qui porte son propre
+en-tête ; l'annotation couvre packs/*/README.md.
 
 ## Command
 

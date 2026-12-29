@@ -4,7 +4,7 @@ created: '2026-12-28T06:34:00.061+01:00'
 id: 10c22903-2e00-4a76-858f-6311a6dd61f1
 status: draft
 type: txt
-updated: '2026-12-28T06:34:00.061+01:00'
+updated: '2026-12-29T22:01:59.814+01:00'
 version: 1.0.0
 ---
 
@@ -31,7 +31,8 @@ just check-translation-drift
 just check-translation-drift --strict
 ```
 
-La recette lance le script de gate `tools/gates/check_translation_drift.py` avec `uv run --frozen python`.
+La recette lance le script de gate `tools/gates/check_translation_drift.py` avec
+`uv run --frozen python`.
 
 ## Parameters
 

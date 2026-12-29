@@ -18,11 +18,12 @@ Gates for a Java repository (Maven). Part of the CI gate standard
 | cyclonedx-maven-plugin | 2.9.3 | `CYCLONEDX_MAVEN_PLUGIN_VERSION` (a standard pin of tools/versions.env) |
 | PMD | 7.31.0 | `PMD_VERSION` + `PMD_SHA256` (standard pins of tools/versions.env; checksummed download; the dead-code gate) |
 
-The Maven Wrapper (`./mvnw`) pins Maven; the JDK and the test tools are consumer-side
-pins (the pom, the wrapper, the setup action of the consuming repository). `check-pins`
-never reads the pom: it checks the keys of the standard's `tools/versions.env` - the tool
-set of the standard (the java-pack keys it carries: PIT_VERSION, JACOCO_VERSION,
-CYCLONEDX_MAVEN_PLUGIN_VERSION, PMD_VERSION, PMD_SHA256; the full list is the file).
+The Maven Wrapper (`./mvnw`) pins Maven; the JDK is a consumer-side pin (the setup action
+of the consuming repository, e.g. `actions/setup-java`); the test tools are consumer-side
+pins (the pom). `check-pins` never reads the pom: it checks the keys of the standard's
+`tools/versions.env` - the tool set of the standard (the java-pack keys it carries:
+PIT_VERSION, JACOCO_VERSION, CYCLONEDX_MAVEN_PLUGIN_VERSION, PMD_VERSION, PMD_SHA256;
+the full list is the file).
 
 ## Gates
 
@@ -177,8 +178,12 @@ mutation-java:
   wire jqwik (a missing wiring is an operational error, the roe-manifest precedent).
 * `mutation-java` starts `org.pitest:pitest-maven:<PIT_VERSION>:mutationCoverage` after
   the phase test-compile (the SpecMgrDemo mutation-backend model); the report is
-  `target/pit-reports/`. The pom wires the PIT plugin and its JUnit 5 support
-  (org.pitest:pitest-junit5-plugin) and names the target classes and tests.
+  `target/pit-reports/`. The pom wires the JUnit 5 support of PIT
+  (org.pitest:pitest-junit5-plugin, as the tools table above says); the goal's version
+  comes from `PIT_VERSION` on the command line - the pom does not wire the PIT plugin for
+  the goal itself (the CYCLONEDX_MAVEN_PLUGIN_VERSION pattern, decision D26(c)), and
+  naming the target classes and tests is not required (PIT defaults them to the test
+  build directory).
 * Cadence: coverage runs per pull request; the property and mutation recipes run on a
   nightly or manual cadence - NOT a per-PR gate (the plan pins the cadence; the
   standard ships no CI job for them, the adoption and the cadence are per consuming

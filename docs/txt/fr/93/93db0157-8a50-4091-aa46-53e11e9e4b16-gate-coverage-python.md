@@ -4,7 +4,7 @@ created: '2026-12-29T09:32:52.429+01:00'
 id: 93db0157-8a50-4091-aa46-53e11e9e4b16
 status: draft
 type: txt
-updated: '2026-12-29T09:32:52.429+01:00'
+updated: '2026-12-29T22:01:01.640+01:00'
 version: 1.0.0
 ---
 
@@ -16,8 +16,9 @@ détecte le projet python à la racine du repository (les marqueurs de détectio
 pyproject.toml ou uv.lock. Un repository sans marqueur n'a pas de projet python ; le gate
 réussit avec une ligne informative (le motif dead-code "no language"). Il exécute la suite
 pytest du repository sous coverage.py (COVERAGE_VERSION de tools/versions.env, la version
-épinglée - le motif vulture : le gate exécute `uv run --with coverage==<version>` dans
-l'environnement du projet, pour que le pytest verrouillé propre au repository tourne dessous).
+épinglée : le gate exécute `uv run --frozen --with coverage==<version>` dans l'environnement
+du projet - une version d'outil épinglée exécutée par uv, PAS uvx (le motif vulture épingle
+un appel uvx) - pour que le pytest verrouillé propre au repository tourne dessous).
 La suite doit être verte : une suite rouge arrête le gate (code de sortie 1). Il produit le
 rapport (le livrable) : build/coverage/coverage.json (les nombres que le seuil lit),
 build/coverage/html/ (le rapport HTML) et les nombres du terminal sur la console.
@@ -72,6 +73,16 @@ porte pyproject.toml, le gate tourne ici.
 ## Mises à jour
 
 <!-- Entrée la plus récente d'abord -- insérer les nouvelles entrées directement sous ce commentaire. -->
+
+### 2026-12-29 20:58:59.745+00:00 - Le mécanisme coverage.py énoncé précisément
+
+Le texte d'objet parlait du "motif vulture : le gate exécute `uv run --with`" (tour de
+correction de la re-revue feat-6, point 2 - achèvement du balayage D34) : le gate exécute
+`uv run --frozen --with coverage==<version>` dans l'environnement du projet - une version
+d'outil épinglée exécutée par uv, PAS uvx (le motif vulture épingle un appel uvx). Le
+commentaire de versions.env, le docstring et le print de coverage_python.py, le
+commentaire de check_pins.py, la TXT des versions d'outils CI et le README du pack python
+énoncent le mécanisme précisément (décision D34, achevée dans ce tour).
 
 ### 2026-12-29 08:29:54.927+00:00 - Créé
 

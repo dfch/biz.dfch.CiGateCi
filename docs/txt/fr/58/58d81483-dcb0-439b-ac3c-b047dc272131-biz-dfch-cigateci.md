@@ -4,7 +4,7 @@ created: '2026-12-27T20:42:36.137+01:00'
 id: 58d81483-dcb0-439b-ac3c-b047dc272131
 status: draft
 type: txt
-updated: '2026-12-29T12:27:59.194+01:00'
+updated: '2026-12-29T22:00:53.921+01:00'
 version: 1.0.0
 ---
 
@@ -103,7 +103,7 @@ runs locaux réussissent), les neuf recettes trio par pack (`format-`/`build-`/`
 `-java`, `-js-ts`), les quatre recettes de couverture (`coverage-python`,
 `coverage-java`, `coverage-js-ts`, `coverage-dotnet` - report-first, pas de seuil à
 l'adoption) et `breaking-changes` (le contrat OpenAPI ; seulement là où un contrat
-existe). Un gate par pack réussit sans objet avec une ligne informative quand le
+existe). Un gate par pack réussit sans rien vérifier avec une ligne informative quand le
 repository ne porte aucun projet de son pack (ce repository est python-only). Les recettes
 supply-chain `sbom` (le builder), `vuln-scan` et `license-check` sont opt-in selon la
 décision D20 et ont besoin du réseau ; `vuln-scan` et `license-check` sont des gates

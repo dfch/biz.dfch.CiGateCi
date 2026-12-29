@@ -4,7 +4,7 @@ created: '2026-12-29T09:31:53.475+01:00'
 id: 93db0157-8a50-4091-aa46-53e11e9e4b16
 status: draft
 type: txt
-updated: '2026-12-29T09:31:53.475+01:00'
+updated: '2026-12-29T22:01:01.691+01:00'
 version: 1.0.0
 ---
 
@@ -16,9 +16,11 @@ Gate erkennt das python-Projekt an der Wurzel des Repositorys (die dead-code-
 Erkennungsmarker): pyproject.toml oder uv.lock. Ein Repository ohne Marker hat kein
 python-Projekt; das Gate besteht mit einer informationalen Zeile (das dead-code-"no
 language"-Muster). Es führt die pytest-Suite des Repositorys unter coverage.py aus
-(COVERAGE_VERSION von tools/versions.env, die gepinnte Version - das vulture-Muster: das
-Gate führt `uv run --with coverage==<version>` in der Projektumgebung aus, damit die
-eigene gepinnte pytest des Repositorys darunter läuft). Die Suite muss grün sein: eine rote
+(COVERAGE_VERSION von tools/versions.env, die gepinnte Version: das Gate führt
+`uv run --frozen --with coverage==<version>` in der Projektumgebung aus - eine gepinnte
+Tool-Version, die uv ausführt, KEIN uvx (das vulture-Muster pinnt einen uvx-Aufruf) -
+damit die eigene gepinnte pytest des Repositorys darunter läuft). Die Suite muss grün sein:
+eine rote
 Suite stoppt das Gate (Exit-Code 1). Es erstellt den Bericht (das Lieferergebnis):
 build/coverage/coverage.json (die Zahlen, die der Schwellenwert liest), build/coverage/html/
 (der HTML-Bericht) und die Terminal-Zahlen auf der Konsole.
@@ -75,6 +77,16 @@ pyproject.toml, das Gate läuft hier.
 ## Aktualisierungen
 
 <!-- Neuester Eintrag zuerst -- neue Einträge direkt unter diesem Kommentar einfügen. -->
+
+### 2026-12-29 20:58:59.745+00:00 - Der coverage.py-Mechanismus präzise benannt
+
+Der Zweck-Text sprach vom "vulture-Muster: das Gate führt `uv run --with` aus" (feat-6-
+Re-Review-Fix-Runde, Punkt 2 - Vervollständigung der D34-Sweep): das Gate führt
+`uv run --frozen --with coverage==<version>` in der Projektumgebung aus - eine gepinnte
+Tool-Version, die uv ausführt, KEIN uvx (das vulture-Muster pinnt einen uvx-Aufruf). Der
+versions.env-Kommentar, das coverage_python.py-Docstring und der Print, der
+check_pins.py-Kommentar, das CI-Tool-Versionen-TXT und das python-Pack-README benennen
+den Mechanismus präzise (Entscheidung D34, in dieser Runde vervollständigt).
 
 ### 2026-12-29 08:29:54.927+00:00 - Erstellt
 
