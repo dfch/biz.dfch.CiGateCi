@@ -66,9 +66,11 @@ SPDX-FileCopyrightText = "2026 Ronald Rink, d-fens GmbH, https://d-fens.ch"
 SPDX-License-Identifier = "MIT"
 
 # The language packs: their READMEs. The packs/** annotation narrows to the pack READMEs
-# when a pack carries a gate script (the feat-6, REQ-009 rule, decision D28): the script
-# gets an own SPDX header - packs/python carries the dead-code whitelist
-# packs/python/deadcode-whitelist/whitelist.py, which carries its own header.
+# when a pack carries a file that carries its own SPDX header (the feat-6, REQ-009 rule;
+# decisions D28, D34 - D28 records the broader condition explicitly: a pack-carried file
+# with its own SPDX header, the literal "gate script" of REQ-009 read as this condition):
+# packs/python carries the dead-code whitelist packs/python/deadcode-whitelist/whitelist.py,
+# which carries its own header.
 [[annotations]]
 path = "packs/*/README.md"
 SPDX-FileCopyrightText = "2026 Ronald Rink, d-fens GmbH, https://d-fens.ch"

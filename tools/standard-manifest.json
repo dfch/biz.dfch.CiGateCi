@@ -19,7 +19,7 @@
     "tools/gates/coverage_dotnet.py": "sha256:fabdf3990d5d00849c4690e22234c25923b785a00553219827cd5b90cf28ff9c",
     "tools/gates/coverage_java.py": "sha256:ab0ed8044da57ec07d76babe5e24b8d72ac1f7c7c22f2f38baef8e0566e31bec",
     "tools/gates/coverage_js_ts.py": "sha256:1191ca6695358c055f7c90eed88f9602687212a33628f7b9b90c5b6c58f65f6e",
-    "tools/gates/coverage_python.py": "sha256:441a6bad62d82f6ea2e2f8c396238bf20517d9de18f3d89e02ac3ac18f63a2a2",
+    "tools/gates/coverage_python.py": "sha256:e1b7364ad5add5335b86c7f14b6b3819cc85d44ca7c165199b10a8262bc2842d",
     "tools/gates/dead_code.py": "sha256:03b5eed18ea93097378bbbe1cec3f2413e04878b5e0c1e4e47498efaff867bc9",
     "tools/gates/diagrams.py": "sha256:1abf6bce599c24ac46a01f2a79a825e074ad91e77cb92ea7ddaa66d378acf6be",
     "tools/gates/format_dotnet.py": "sha256:696c0f7224b42779dc5f5fabdaffa9a327a052119ab32271ae1ef93a99b4f26c",
@@ -43,6 +43,6 @@
     "tools/gates/workflow_scan.py": "sha256:c3cc52a64544e13b3e8be09e12f8b8e5da266df480c66817cd99bc97be72fcdc",
     "tools/release/make-manifest.py": "sha256:2613a3bc7f7be8392733423dfebe43531d5b2a02bee7cd40dbb831c8ce0c12df"
   },
-  "generated": "2026-12-29T09:44:11Z",
+  "generated": "2026-12-29T11:27:08Z",
   "standard_version": "0.0.0"
 }

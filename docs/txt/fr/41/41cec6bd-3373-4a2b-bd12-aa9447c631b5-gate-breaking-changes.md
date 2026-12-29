@@ -4,26 +4,26 @@ created: '2026-12-29T09:32:52.693+01:00'
 id: 41cec6bd-3373-4a2b-bd12-aa9447c631b5
 status: draft
 type: txt
-updated: '2026-12-29T09:32:52.693+01:00'
+updated: '2026-12-29T12:27:59.806+01:00'
 version: 1.0.0
 ---
 
 # Gate breaking-changes
 
 Objet : les changements cassants du contrat OpenAPI, avec oasdiff (feat-6-gate-improvement-1-2-0,
-task 150.120 ; REQ-008 ; le modèle SpecMgrDemo ; décision D26). Le gate ne tourne QU'IL y a un
+task 150.120 ; REQ-008 ; le modèle SpecMgrDemo ; décision D26). Le gate ne tourne que s'il y a un
 contrat dans un repository consommateur (par défaut contracts/openapi.yaml) : un repository
-sans en réussit de façon vacue avec une ligne informative (ce repository n'en porte aucun - le
-gate réussit ici de façon vacue, le motif dead-code "no language"). Il compare le contrat avec
+sans en réussit sans objet avec une ligne informative (ce repository n'en porte aucun - le
+gate réussit ici sans objet, le motif dead-code "no language"). Il compare le contrat avec
 la base de fusion de la branche cible (--base, sinon $GITHUB_BASE_REF d'une pull request comme
 `origin/<ref>`, sinon origin/dev : une pull request vers dev compare avec dev, une pull
 request de release vers main avec main - le modèle justfile SpecMgrDemo) : ni la base ni HEAD
-n'ont le contrat -> la réussite vacue ; la base n'en a pas et HEAD en a un -> la pull request
+n'ont le contrat -> la réussite sans objet ; la base n'en a pas et HEAD en a un -> la pull request
 ajoute le contrat, le gate réussit ; la base en a un et HEAD pas -> un contrat supprimé est un
 changement cassant de toute l'interface, le gate arrête (code de sortie 1) ; les deux l'ont ->
 la comparaison tourne.
 
-La comparaison porte la politique SpecMgrDemo EN FULL (décision D26) : oasdiff est un
+La comparaison porte la politique SpecMgrDemo en intégralité (décision D26) : oasdiff est un
 téléchargement à somme de contrôle (OASDIFF_VERSION/OASDIFF_SHA256 de tools/versions.env ;
 Linux x86_64 seulement ; OASDIFF_BIN nomme un autre binaire et saute l'installation - la
 couture de test). Le fichier de niveaux de sévérité (tools/breaking/oasdiff-severity-levels.txt)
@@ -60,7 +60,7 @@ fichier d'ignores), `--severity-levels PATH` (le fichier de niveaux de sévérit
 
 Le contrat maison 0/1/2.
 
-- 0 : réussi - pas de contrat (la réussite vacue), la pull request ajoute le contrat, aucun
+- 0 : réussi - pas de contrat (la réussite sans objet), la pull request ajoute le contrat, aucun
   changement cassant, ou chaque changement cassant est ignoré avec une montée de version (les
   entrées périmées avertissent).
 - 1 : un arrêt - un changement cassant que aucune entrée n'ignore, une entrée utilisée avec une

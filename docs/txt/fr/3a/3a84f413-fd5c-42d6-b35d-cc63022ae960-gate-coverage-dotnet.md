@@ -4,7 +4,7 @@ created: '2026-12-29T09:32:52.618+01:00'
 id: 3a84f413-fd5c-42d6-b35d-cc63022ae960
 status: draft
 type: txt
-updated: '2026-12-29T09:32:52.618+01:00'
+updated: '2026-12-29T12:27:59.358+01:00'
 version: 1.0.0
 ---
 
@@ -65,8 +65,8 @@ propriétaire, fixée depuis la base mesurée). Sans ligne de seuil, le gate rap
 ## CI job mapping
 
 Le job CI `coverage-dotnet` exécute `just coverage-dotnet` avec un timeout de 15 minutes ;
-l'identifiant du job est le nom de la recette. Le job appartient à ci.yml ; il réussit de
-façon vacue dans un repository sans projet dotnet.
+l'identifiant du job est le nom de la recette. Le job appartient à ci.yml ; il réussit sans objet
+dans un repository sans projet dotnet.
 
 ## Related documents
 

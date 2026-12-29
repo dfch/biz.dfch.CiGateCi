@@ -4,7 +4,7 @@ created: '2026-12-29T09:32:28.960+01:00'
 id: 154c2ae0-52a7-41c4-b55f-169f148564bb
 status: draft
 type: txt
-updated: '2026-12-29T09:32:28.960+01:00'
+updated: '2026-12-29T12:27:43.492+01:00'
 version: 1.0.0
 ---
 
@@ -44,7 +44,7 @@ fixtures et des repos scratch construits à l'exécution).
 Le contrat maison 0/1/2.
 
 - 0 : les projets compilent en Release avec 0 avertissements (ou le repository n'a pas de
-  projet dotnet - le gate réussit de façon vacue avec une ligne informative).
+  projet dotnet - le gate réussit sans objet avec une ligne informative).
 - 1 : un constat - la compilation échoue ou un avertissement est devenu une erreur.
 - 2 : une erreur opérationnelle - dotnet manque, un locked restore échoué.
 
@@ -52,14 +52,14 @@ Le contrat maison 0/1/2.
 
 Corriger l'erreur de compilation ou l'avertissement que la compilation rapporte ;
 l'interrupteur avertissements-comme-erreurs fait de chaque avertissement du compilateur un
-arrêt. Un repository sans projet dotnet réussit de façon vacue - le gate est pour un
+arrêt. Un repository sans projet dotnet réussit sans objet - le gate est pour un
 repository consommateur qui en porte un.
 
 ## CI job mapping
 
 Le job CI `build-dotnet` exécute `just build-dotnet` avec un timeout de 15 minutes ;
-l'identifiant du job est le nom de la recette. Le job appartient à ci.yml ; il réussit de
-façon vacue dans un repository sans projet dotnet.
+l'identifiant du job est le nom de la recette. Le job appartient à ci.yml ; il réussit sans objet
+dans un repository sans projet dotnet.
 
 ## Related documents
 

@@ -4,7 +4,7 @@ created: '2026-12-29T09:32:39.929+01:00'
 id: 16d73839-a769-4e24-aa9e-7d6da0dd5e41
 status: draft
 type: txt
-updated: '2026-12-29T09:32:39.929+01:00'
+updated: '2026-12-29T12:27:59.312+01:00'
 version: 1.0.0
 ---
 
@@ -47,8 +47,8 @@ fixtures et des repos scratch construits à l'exécution).
 
 Le contrat maison 0/1/2.
 
-- 0 : le code suit le formatter (ou le repository n'a pas de projet java - le gate réussit de
-  façon vacue avec une ligne informative).
+- 0 : le code suit le formatter (ou le repository n'a pas de projet java - le gate réussit sans objet
+  avec une ligne informative).
 - 1 : un constat - le formatter changerait quelque chose.
 - 2 : une erreur opérationnelle - un repository uniquement Gradle, pas de Maven Wrapper, le
   formatter non câblé, la vérification n'a pas pu tourner.
@@ -56,14 +56,14 @@ Le contrat maison 0/1/2.
 ## Findings and fix
 
 Exécuter `./mvnw spotless:apply` pour appliquer le formatter, réviser et committer les
-changements. Un repository sans projet java réussit de façon vacue - le gate est pour un
+changements. Un repository sans projet java réussit sans objet - le gate est pour un
 repository consommateur qui en porte un.
 
 ## CI job mapping
 
 Le job CI `format-java` exécute `just format-java` avec un timeout de 15 minutes ;
-l'identifiant du job est le nom de la recette. Le job appartient à ci.yml ; il réussit de
-façon vacue dans un repository sans projet java.
+l'identifiant du job est le nom de la recette. Le job appartient à ci.yml ; il réussit sans objet
+dans un repository sans projet java.
 
 ## Related documents
 

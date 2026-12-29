@@ -4,7 +4,7 @@ created: '2026-12-29T09:32:52.505+01:00'
 id: a77f9ca5-4608-4ba9-bbfe-2982196b0ab0
 status: draft
 type: txt
-updated: '2026-12-29T10:46:06.632+01:00'
+updated: '2026-12-29T12:27:43.579+01:00'
 version: 1.0.0
 ---
 
@@ -69,8 +69,8 @@ propriétaire, fixée depuis la base mesurée). Sans ligne de seuil, le gate rap
 ## CI job mapping
 
 Le job CI `coverage-java` exécute `just coverage-java` avec un timeout de 15 minutes ;
-l'identifiant du job est le nom de la recette. Le job appartient à ci.yml ; il réussit de
-façon vacue dans un repository sans projet java.
+l'identifiant du job est le nom de la recette. Le job appartient à ci.yml ; il réussit sans objet
+dans un repository sans projet java.
 
 ## Related documents
 

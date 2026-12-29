@@ -7,19 +7,22 @@ Gates for a Java repository (Maven). Part of the CI gate standard
 
 | Tool | Pin | Source |
 |---|---|---|
-| JDK (Temurin) | 21.0.13+9 | `JDK_VERSION` + checksum |
-| Maven | 3.10.0 (the wrapper pins it) | `MAVEN_VERSION` + checksum |
-| JUnit | 5.14.4 | `JUNIT_VERSION`, the pom |
-| Testcontainers | 1.21.4 | `TESTCONTAINERS_VERSION`, the pom |
-| jqwik | 1.10.2 | `JQWIK_VERSION`, the pom (the property-test recipe verifies the wiring) |
-| PIT (mutation) | 1.30.2 | `PIT_VERSION` (the mutation recipe runs the goal with the pin; the pom wires the JUnit 5 support of PIT) |
-| ArchUnit | 1.5.1 | `ARCHUNIT_VERSION`, the pom |
-| JaCoCo | 0.8.16 | `JACOCO_VERSION` (the coverage gate runs the goals with the pin) |
-| cyclonedx-maven-plugin | 2.9.3 | `CYCLONEDX_MAVEN_PLUGIN_VERSION` |
-| PMD | 7.31.0 | `PMD_VERSION` + `PMD_SHA256` (checksummed download; the dead-code gate) |
+| JDK (Temurin) | 21.0.13+9 | consumer-side pin (the setup action of the consuming repository, e.g. `actions/setup-java` with temurin; the pack documents the version) |
+| Maven | 3.10.0 (the wrapper pins it) | the Maven Wrapper (`.mvn/wrapper/maven-wrapper.properties`; `./mvnw` pins it) |
+| JUnit | 5.14.4 | the pom (consumer-side pin) |
+| Testcontainers | 1.21.4 | the pom (consumer-side pin) |
+| jqwik | 1.10.2 | the pom (consumer-side pin; the property-test recipe verifies the wiring) |
+| PIT (mutation) | 1.30.2 | `PIT_VERSION` (a standard pin of tools/versions.env; the mutation recipe runs the goal with the pin; the pom wires the JUnit 5 support of PIT) |
+| ArchUnit | 1.5.1 | the pom (consumer-side pin) |
+| JaCoCo | 0.8.16 | `JACOCO_VERSION` (a standard pin of tools/versions.env; the coverage gate runs the goals with the pin) |
+| cyclonedx-maven-plugin | 2.9.3 | `CYCLONEDX_MAVEN_PLUGIN_VERSION` (a standard pin of tools/versions.env) |
+| PMD | 7.31.0 | `PMD_VERSION` + `PMD_SHA256` (standard pins of tools/versions.env; checksummed download; the dead-code gate) |
 
-The Maven Wrapper (`./mvnw`) pins Maven; the JDK and the test tools are pinned
-in the pom and compared by `check-pins`.
+The Maven Wrapper (`./mvnw`) pins Maven; the JDK and the test tools are consumer-side
+pins (the pom, the wrapper, the setup action of the consuming repository). `check-pins`
+never reads the pom: it checks the keys of the standard's `tools/versions.env` - the tool
+set of the standard (the java-pack keys it carries: PIT_VERSION, JACOCO_VERSION,
+CYCLONEDX_MAVEN_PLUGIN_VERSION, PMD_VERSION, PMD_SHA256; the full list is the file).
 
 ## Gates
 
@@ -182,15 +185,23 @@ mutation-java:
   repository).
 
 The exit codes are the house contract: 0 pass, 1 a finding (the run is red or the
-coverage is below the threshold), 2 an operational error (no Maven Wrapper, the
-Gradle-only stop, jqwik not wired in, the report not made).
+coverage is below the threshold), 2 an operational error - per gate: no Maven Wrapper,
+the Gradle-only stop, jqwik not wired in (property-test-java), a failed run that carries
+no violation of the check (the classification of decision D31); `coverage-java` stops
+with 2 when the report is not made (the JaCoCo run was green but `target/site/jacoco/`
+lacks jacoco.xml or index.html); `mutation-java` passes with an informational line when a
+green run made no report (a project without test source roots is skipped by PIT - the
+implemented contract, decisions D31(g)/E3); `property-test-java` has no report concept.
 
 ## Adoption
 
 1. Add the Maven Wrapper (`./mvnw`) and the pom with the pinned test tools.
 2. Copy the recipes into the justfile; add a CI job per recipe; the setup action
    installs the JDK (`actions/setup-java`, temurin).
-3. `check-pins` compares the pom versions with `tools/versions.env`.
+3. `check-pins` checks the standard's keys of `tools/versions.env` (the pins the
+   standard's own tool set carries - PIT_VERSION, JACOCO_VERSION,
+   CYCLONEDX_MAVEN_PLUGIN_VERSION, PMD_VERSION/PMD_SHA256 and the pins of the other
+   gates); it never reads the pom: the pom versions are consumer-side pins (step 1).
 
 ## Reference
 

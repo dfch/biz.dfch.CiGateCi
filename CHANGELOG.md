@@ -28,6 +28,7 @@ Semantic Versioning. Every release tag `vX.Y.Z` publishes the marker manifest
 - `make-readme` is an atomic build (decision D27): it validates all three README TXT sources before copying any; an invalid or an ambiguous source exits without partial copies.
 - The readme-source marker is the colon-terminated token `readme-source:` (decision D27); the ambiguity reports name the offending file paths.
 - The `REUSE.toml` `packs/**` annotation narrows to `packs/*/README.md` (decision D28): a pack gate script carries its own SPDX header.
+- The pack READMEs state their pin sources truthfully (the consumer-side pins - the pom, package.json + pnpm-lock.yaml, global.json, the wrapper - vs the standard's `tools/versions.env` keys; `check-pins` never reads the pom/package.json/lock file) and their per-gate exit-code contracts; the French recipe corpus is corrected (the translation pass: "sans objet" for the vacuous pass, the batch leftovers, the split code tokens) and the reuse-lint/coverage-pin documentation is aligned with the decisions (decision D34).
 
 ### Fixed
 

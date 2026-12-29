@@ -7,19 +7,21 @@ standard (biz.dfch.CiGateCi); the core gates stay, this pack adds the JS/TS ones
 
 | Tool | Pin | Source |
 |---|---|---|
-| Node | 26.13.0 | `NODE_VERSION` + checksum |
-| pnpm | 12.16.1 | `PNPM_VERSION` + checksum |
-| TypeScript | 5.9.3 | `TYPESCRIPT_VERSION` + integrity |
+| Node | 26.13.0 | consumer-side pin (the consuming repository; the setup action installs it, the pack documents the version) |
+| pnpm | 12.16.1 | consumer-side pin (the consuming repository; the packageManager field / the setup action, the pack documents the version) |
+| TypeScript | 5.9.3 | consumer-side pin (package.json + pnpm-lock.yaml) |
 | Vitest | the version the repository pins | consumer-side pin via package.json + pnpm-lock.yaml (decision D26(c); the test and the coverage gates run it) |
 | @vitest/coverage-v8 | the line of Vitest | the coverage gate verifies the wiring (Vitest v8 provider) |
-| Playwright | 1.65.0 | `PLAYWRIGHT_VERSION` + integrity |
-| Stryker (mutation) | 10.1.1 | `STRYKER_VERSION` + integrity (the mutation recipe runs it; the repository wires stryker.config.json) |
+| Playwright | 1.65.0 | consumer-side pin (package.json + pnpm-lock.yaml; the repository wires its e2e tests) |
+| Stryker (mutation) | 10.1.1 | consumer-side pin via package.json + pnpm-lock.yaml (the mutation recipe verifies the wiring; the repository wires stryker.config.json) |
 | fast-check (property) | the version the repository pins | the property-test recipe verifies the wiring (package.json + pnpm-lock.yaml) |
-| cdxgen | 12.9.3 | `CDXGEN_VERSION` (npm package version) |
-| knip | 6.59.0 | `KNIP_VERSION` (npm package version; the dead-code gate) |
+| cdxgen | 12.9.3 | `CDXGEN_VERSION` (a standard pin of tools/versions.env; npm package version) |
+| knip | 6.59.0 | `KNIP_VERSION` (a standard pin of tools/versions.env; npm package version; the dead-code gate) |
 
-Exact versions (no ranges) in `package.json`, each with its registry integrity
-in `pnpm-lock.yaml`; `check-pins` compares them.
+Exact versions (no ranges) in `package.json`, each with its registry integrity in
+`pnpm-lock.yaml` - the consumer-side pins of the repository. `check-pins` does NOT read
+them: it checks the keys of the standard's `tools/versions.env` (the js-ts keys it
+carries: CDXGEN_VERSION, KNIP_VERSION; the full list is the file).
 
 ## Gates
 
@@ -174,15 +176,20 @@ mutation-js-ts:
 
 The exit codes are the house contract: 0 pass, 1 a finding (the run is red or the
 coverage is below the threshold), 2 an operational error (pnpm missing, no lock file,
-the wiring missing, a failed install, the report not made).
+the wiring missing, a failed install) - per gate: `coverage-js-ts` stops with 2 when the
+report is not made (the Vitest run was green but `coverage/` lacks index.html or
+coverage-summary.json); `mutation-js-ts` does NOT verify a report after a green run (the
+report is made as the stryker.config.json configures it); `property-test-js-ts` has no
+report concept.
 
 ## Adoption
 
 1. Add `package.json` (exact versions) and `pnpm-lock.yaml`; the setup action
    installs Node and pnpm.
 2. Copy the recipes into the justfile; add a CI job per recipe.
-3. `check-pins` compares `package.json` and the lock file with
-   `tools/versions.env`.
+3. `check-pins` checks the standard's keys of `tools/versions.env` (CDXGEN_VERSION,
+   KNIP_VERSION - the pins the standard's own tools run); `package.json` and the lock
+   file are consumer-side pins (step 1) - `check-pins` does not read them.
 
 ## Reference
 

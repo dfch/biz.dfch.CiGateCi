@@ -12,10 +12,11 @@ What the gate does:
      no python project; the gate passes with an informational line (the dead-code "no
      language" pattern) - this repository carries pyproject.toml, the gate runs here.
   2. It runs the repository's pytest suite under coverage.py (COVERAGE_VERSION of
-     tools/versions.env, the pinned version - the vulture pattern: the gate runs
-     `uv run --with coverage==<version>` in the project environment, so the repository's
-     own locked pytest runs under it). The suite must be green: a red suite stops the
-     gate (exit 1).
+     tools/versions.env, the pinned version: the gate runs
+     `uv run --frozen --with coverage==<version>` in the project environment - NOT uvx
+     (the vulture pattern pins a uvx invocation; this pin runs through the project
+     environment), so the repository's own locked pytest runs under it). The suite must
+     be green: a red suite stops the gate (exit 1).
   3. It makes the report (the deliverable): build/coverage/coverage.json (the numbers
      the threshold reads), build/coverage/html/ (the HTML report) and the terminal
      numbers on the console. The folder is in .gitignore through build/.

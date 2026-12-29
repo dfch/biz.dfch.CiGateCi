@@ -4,7 +4,7 @@ created: '2026-12-29T09:32:28.853+01:00'
 id: d0bdc6a5-8da7-4de8-82ca-4193f1d2c237
 status: draft
 type: txt
-updated: '2026-12-29T09:32:28.853+01:00'
+updated: '2026-12-29T21:27:53.818+01:00'
 version: 1.0.0
 ---
 
@@ -41,7 +41,7 @@ python`.
 
 `*args`, transmis au script : `--base REF --head REF` simule une pull request en local,
 sans l'API et sans token (les deux sont requis ; ils priment sur l'événement) ; `--base-repo
-OWNER/NAME` et `--head-repo OWNER/NAME` comparent les repositorys comme pour un événement
+OWNER/NAME` et `--head-repo OWNER/NAME` comparent les repositories comme pour un événement
 (sans eux, le head simulé est dans le repository de base).
 
 ## Exit codes

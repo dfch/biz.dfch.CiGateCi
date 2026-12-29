@@ -15,7 +15,7 @@ agnostic and stay, this pack adds the Python-specific ones.
 | license-expression | >=30.4.4,<31 | the repo `pyproject.toml` dev group, locked by `uv.lock` (the license-check gate) |
 | cdxgen | 12.9.3 | `CDXGEN_VERSION` (npm package version) |
 | vulture | 2.16 | `VULTURE_VERSION` (pinned uvx version; the dead-code gate) |
-| coverage.py | 7.18.1 | `COVERAGE_VERSION` (pinned uv version; the coverage gate) |
+| coverage.py | 7.18.1 | `COVERAGE_VERSION` (a standard pin of tools/versions.env; the coverage gate runs `uv run --with coverage==<pin>` in the project environment) |
 
 The tools run through `uv run --frozen`, so the lock file pins them; the
 versions above are the reference set (decision D4).

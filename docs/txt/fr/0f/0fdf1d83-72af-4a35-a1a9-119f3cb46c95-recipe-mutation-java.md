@@ -4,7 +4,7 @@ created: '2026-12-29T09:33:01.944+01:00'
 id: 0fdf1d83-72af-4a35-a1a9-119f3cb46c95
 status: draft
 type: txt
-updated: '2026-12-29T10:45:56.758+01:00'
+updated: '2026-12-29T12:27:59.967+01:00'
 version: 1.0.0
 ---
 
@@ -14,7 +14,7 @@ Objet : les tests de mutation du projet java avec PIT (feat-6-gate-improvement-1
 150.130 ; REQ-008 ; le modèle SpecMgrDemo, packs/java/README.md). Une recette OPT-IN avec une
 cadence NOCTURNE OU MANUELLE - PAS un gate par pull request (le plan fixe la cadence, REQ-008 ;
 le standard livre la recette et un repository consommateur câble la cadence dans sa propre CI
-- ce repository ne porte pas de projet java, la recette réussit ici de façon vacue). La
+- ce repository ne porte pas de projet java, la recette réussit ici sans objet). La
 recette détecte le projet java à la racine du repository (les marqueurs de détection
 dead-code) : pom.xml -> l'ancrage Maven ; build.gradle ou build.gradle.kts -> un marqueur
 Gradle. Un repository sans marqueur n'a pas de projet java ; la recette réussit avec une ligne
@@ -25,9 +25,10 @@ documente) ; un marqueur Gradle sans pom.xml arrête la recette (code de sortie 
 
 Un run de `./mvnw` démarre le goal PIT (PIT_VERSION de tools/versions.env, la règle
 d'épinglage des plugins Maven du pack java - le motif CYCLONEDX_MAVEN_PLUGIN_VERSION ; le
-modèle backend de mutation SpecMgrDemo) : la phase test-compile, puis `org.pitest:pitest-
-maven:<version>:mutationCoverage`. PIT mute les classes compilées du module et exécute les
-tests cibles du pom sur chaque mutant. Le run doit être vert : un run rouge arrête la recette
+modèle backend de mutation SpecMgrDemo) : la phase test-compile, puis
+`org.pitest:pitest-maven:<version>:mutationCoverage`. PIT mute les classes compilées du
+module et exécute les tests cibles du pom sur chaque mutant. Le run doit être vert : un run
+rouge arrête la recette
 (code de sortie 1). Il produit le rapport (le livrable) : target/pit-reports/ (index.html et
 mutations.xml - les défauts de PIT ; le repository consommateur garde le dossier hors de git,
 via target/) et affiche les nombres de mutations du rapport XML. Un projet sans racines de
@@ -53,8 +54,8 @@ fixtures et des repos scratch construits à l'exécution).
 
 Le contrat maison 0/1/2.
 
-- 0 : le run PIT est vert (ou le repository n'a pas de projet java - la recette réussit de
-  façon vacue avec une ligne informative). Un run vert sans rapport est une réussite, pas
+- 0 : le run PIT est vert (ou le repository n'a pas de projet java - la recette réussit sans objet
+  avec une ligne informative). Un run vert sans rapport est une réussite, pas
   une erreur : un projet sans racines de sources de tests est ignoré par PIT, et la recette
   affiche une ligne informative (décision D31, correction de la revue E3 - la cadence du
   rapport nécessite les tests du module ; packs/java/README.md documente le câblage du pom).

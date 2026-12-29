@@ -7,8 +7,8 @@ Gates for a C# / .NET repository. Part of the CI gate standard
 
 | Tool | Pin | Source |
 |---|---|---|
-| .NET SDK | 10.0.116 (feature band 10.0.1xx) | `global.json`, `DOTNET_SDK_VERSION` |
-| roe | 1.5.2 | `ROE_VERSION` (pinned dotnet tool manifest; the dead-code gate) |
+| .NET SDK | 10.0.116 (feature band 10.0.1xx) | `global.json` (the consumer-side pin; the standard's tools/versions.env carries no SDK key - the setup action of the consuming repository installs the SDK from `global.json`) |
+| roe | 1.5.2 | `ROE_VERSION` (a standard pin of tools/versions.env; pinned dotnet tool manifest; the dead-code gate) |
 
 `global.json` rolls forward to the latest patch of the band only. The setup
 action installs the SDK from `global.json` (`actions/setup-dotnet` with
@@ -125,7 +125,8 @@ coverage report is an operational error with guidance). The report is the delive
 (`TestResults/`: coverage.cobertura.xml, keep it out of git). REPORT-FIRST: no
 threshold at adoption; a consuming repository sets the threshold from its measured
 baseline: one line `dotnet <percent>` in `tools/coverage/thresholds.txt` (the gate
-compares the aggregate over all coverage reports).
+compares the aggregate over the coverage reports of the run - TestResults/, cleared
+before the run; decision D31).
 
 The exit codes are the house contract: 0 pass, 1 a finding (the suite is red or the
 coverage is below the threshold), 2 an operational error (the SDK missing, a failed
@@ -133,7 +134,9 @@ locked restore, no coverage report made).
 
 ## Adoption
 
-1. Add `global.json` (sdk.version = DOTNET_SDK_VERSION, rollForward latestPatch).
+1. Add `global.json` (sdk.version = the SDK version of the repository, rollForward
+   latestPatch - the consumer-side pin; the standard's tools/versions.env carries no SDK
+   key).
 2. Copy the recipes into the justfile; add a CI job per recipe; the setup action
    installs the SDK from `global.json`.
 3. Set `.editorconfig` and `Directory.Build.props` (TreatWarningsAsErrors).
