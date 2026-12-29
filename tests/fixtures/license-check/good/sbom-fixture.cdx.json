@@ -1,0 +1,92 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "fixture-good"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "mit-pkg",
+      "version": "1.0.0",
+      "purl": "pkg:pypi/mit-pkg@1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "dual-pkg",
+      "version": "2.0.0",
+      "purl": "pkg:pypi/dual-pkg@2.0.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "bsd-pkg",
+      "version": "3.0.0",
+      "purl": "pkg:pypi/bsd-pkg@3.0.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD License"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "parent-pkg",
+      "version": "4.0.0",
+      "purl": "pkg:pypi/parent-pkg@4.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": "library",
+          "name": "child-pkg",
+          "version": "4.1.0",
+          "purl": "pkg:pypi/child-pkg@4.1.0",
+          "licenses": [
+            {
+              "license": {
+                "id": "0BSD"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "optional-tool",
+      "version": "5.0.0",
+      "purl": "pkg:pypi/optional-tool@5.0.0",
+      "scope": "optional",
+      "licenses": [
+        {
+          "license": {
+            "id": "Unlicense"
+          }
+        }
+      ]
+    }
+  ]
+}

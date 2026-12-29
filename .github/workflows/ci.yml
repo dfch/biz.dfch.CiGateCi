@@ -10,10 +10,12 @@
 #   The tool versions are in tools/versions.env.
 # - The workflow can only read the repository, and the checkout keeps no credentials.
 #
-# A tool that a gate needs on the runner is installed by ./.github/actions/setup, not by an
-# extra step here. The jobs that run a pinned container (check-workflows, secret-scan) use
-# the Docker of the runner. Every job has a timeout, so a hanging tool cannot hold a runner
-# for the default six hours.
+# The shared action ./.github/actions/setup installs only uv and just (the gate runner);
+# the pack toolchains (dotnet, java, js-ts) are consumer-side additions - the per-pack
+# gates detect the projects of the repository and the jobs pass vacuously where a pack has
+# no project (this repository is python-only). The jobs that run a pinned container
+# (check-workflows, secret-scan, diagrams) use the Docker of the runner. Every job has a
+# timeout, so a hanging tool cannot hold a runner for the default six hours.
 name: CI
 
 on:
@@ -102,6 +104,216 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: just secret-scan
+
+  # The supply-chain gates (feat-6, phase 120; opt-in per decision D20): both need the
+  # network (the SBOM builder asks the registries, the vuln-scan gate asks api.osv.dev
+  # and downloads the checksummed OSV-Scanner), hence the 20-minute timeout.
+  vuln-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just vuln-scan
+
+  license-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just license-check
+
+  # The dead-code gate (feat-6, phase 130): the per-pack tool of the detected languages
+  # (this repository carries python only: vulture via the pinned uvx); blocking by
+  # default, no WARN mode.
+  dead-code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just dead-code
+
+  # The diagrams gate (feat-6, phase 140; decision D25): it renders diagrams/**/*.puml
+  # offline in the digest-pinned PlantUML container, so it uses the Docker of the runner
+  # (like check-workflows and secret-scan). This repository carries no diagrams: the gate
+  # passes vacuously; a consuming repository with diagrams/ gets the stale/orphan check.
+  diagrams:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just diagrams
+
+  # The per-pack build, format and test gates (feat-6, phase 140; task 140.120; REQ-007):
+  # the dotnet, java and js-ts packs (the GraphMgr dotnet trio as the model). This
+  # repository carries python only, so the nine gates pass vacuously here; a consuming
+  # repository runs them with the toolchain its pack documents (the setup action of that
+  # repository installs it). The check-branch-flow gate is not here: it runs in
+  # branch-flow.yml (pull_request_target).
+  format-dotnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just format-dotnet
+
+  build-dotnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just build-dotnet
+
+  test-dotnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just test-dotnet
+
+  format-java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just format-java
+
+  build-java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just build-java
+
+  test-java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just test-java
+
+  format-js-ts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just format-js-ts
+
+  build-js-ts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just build-js-ts
+
+  test-js-ts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just test-js-ts
+
+  # The optional Tier 2 gates (feat-6, phase 150; decision D26): the per-pack coverage
+  # gates are REPORT-FIRST (no threshold at adoption; the threshold is set from the
+  # measured baseline in tools/coverage/thresholds.txt). This repository is python-only:
+  # coverage-python makes the report of the pytest suite, the other three pass vacuously
+  # (the trio pattern). The property-test and mutation recipes have NO job here: the
+  # plan pins their cadence (nightly or manual, not a per-PR gate); the adoption and
+  # the cadence are per consuming repository.
+  coverage-python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just coverage-python
+
+  coverage-java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just coverage-java
+
+  coverage-js-ts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just coverage-js-ts
+
+  coverage-dotnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just coverage-dotnet
+
+  # The breaking-changes gate (feat-6, phase 150; the oasdiff model of the
+  # SpecMgrDemo): it compares the OpenAPI contract with the merge base of the target
+  # branch, so the checkout keeps the history (fetch-depth: 0, like commit-check); the
+  # first run downloads the checksummed oasdiff (20 minutes, like the supply-chain
+  # gates). This repository carries no contract: the job passes vacuously here; a
+  # consuming repository with contracts/openapi.yaml gets the comparison.
+  breaking-changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just breaking-changes
 
   reuse-lint:
     runs-on: ubuntu-latest

@@ -4,7 +4,7 @@ created: '2026-12-27T20:30:37.551+01:00'
 id: 45ec586c-36ab-4c44-b2cb-dc7d79ba5bd7
 status: draft
 type: set
-updated: '2026-12-28T06:34:13.109+01:00'
+updated: '2026-12-29T09:33:22.501+01:00'
 version: 1.1.0
 ---
 
@@ -75,6 +75,31 @@ tags and creates the GitHub release with the manifest asset.
 - TXT a94845e1-355c-4968-afb1-070a6a4e263a: Gate check-standard
 - TXT 10c22903-2e00-4a76-858f-6311a6dd61f1: Gate check-translation-drift
 - TXT b890f876-3b8c-4bb8-a4fd-4a1718f68f89: Gate check-translation-coverage
+- TXT d72a64e6-dc8c-4c12-b559-4f92f2df70b4: Recipe sbom
+- TXT 47ebe658-ed52-44cd-bdbd-3a73143611ef: Gate vuln-scan
+- TXT 44f867f4-6eec-4a8f-9052-1d0c203ad150: Gate license-check
+- TXT 5209ce1a-952a-4640-b9df-a01b37617811: Gate dead-code
+- TXT 76b6a0df-808b-4047-846a-1be37672d320: Gate diagrams
+- TXT 59eb49d8-49ba-4661-935f-487da67b55e2: Recipe render-diagrams
+- TXT d0bdc6a5-8da7-4de8-82ca-4193f1d2c237: Gate check-branch-flow
+- TXT df3be9c2-d83c-4b4e-aa97-66e502808145: Gate format-dotnet
+- TXT 154c2ae0-52a7-41c4-b55f-169f148564bb: Gate build-dotnet
+- TXT 051261a2-1009-4762-b262-fd0c96a3327c: Gate test-dotnet
+- TXT 16d73839-a769-4e24-aa9e-7d6da0dd5e41: Gate format-java
+- TXT 11309b7b-46f7-4609-8f23-b52a6f2344d4: Gate build-java
+- TXT b57a2d0f-33bc-495e-9785-b5fa1695fa32: Gate test-java
+- TXT cc050d7f-b146-49a6-b657-c60741944bdc: Gate format-js-ts
+- TXT 42918211-d9de-4358-a825-59086cf5f97d: Gate build-js-ts
+- TXT 44c18164-a5bd-4008-9ca8-92a2182d9c6b: Gate test-js-ts
+- TXT 93db0157-8a50-4091-aa46-53e11e9e4b16: Gate coverage-python
+- TXT a77f9ca5-4608-4ba9-bbfe-2982196b0ab0: Gate coverage-java
+- TXT 3418f8c0-3f55-4063-9455-884a5848129a: Gate coverage-js-ts
+- TXT 3a84f413-fd5c-42d6-b35d-cc63022ae960: Gate coverage-dotnet
+- TXT 41cec6bd-3373-4a2b-bd12-aa9447c631b5: Gate breaking-changes
+- TXT 423e762d-262e-420e-ad1b-7b7979874041: Recipe property-test-java
+- TXT b07735e9-422b-4521-a566-fd7e630e0438: Recipe property-test-js-ts
+- TXT 0fdf1d83-72af-4a35-a1a9-119f3cb46c95: Recipe mutation-java
+- TXT 26cbcf9c-d70b-489f-96d8-36437d6b50df: Recipe mutation-js-ts
 - TXT 1dd12723-58d7-48e3-85f7-769f0467b883: Recipe verify-tools
 - TXT 2bc46cec-a7b8-424e-acb2-5b143bbff76c: Gate check-readme
 - TXT fa584463-c850-4c8f-98cb-20941c5730db: Recipe lint-python

@@ -1,0 +1,42 @@
+{
+  "results": [
+    {
+      "source": {
+        "type": "filesystem",
+        "path": "/fixture"
+      },
+      "packages": [
+        {
+          "package": {
+            "name": "openssl",
+            "version": "1.0.0",
+            "ecosystem": "npm",
+            "purl": "pkg:npm/openssl@1.0.0"
+          },
+          "groups": [
+            {
+              "ids": ["GHSA-cccc-dddd-eeee"],
+              "aliases": ["CVE-2026-00002", "GHSA-cccc-dddd-eeee"],
+              "max_severity": "9.8"
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "id": "GHSA-cccc-dddd-eeee",
+              "aliases": ["CVE-2026-00002"],
+              "database_specific": {
+                "severity": "CRITICAL"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "experimental_config": {
+    "licenses": {
+      "summary": false,
+      "allowlist": null
+    }
+  }
+}

@@ -1,0 +1,1 @@
+-- The luacheckrc marker of the fixture.

@@ -37,6 +37,14 @@ path = "**/*.json"
 SPDX-FileCopyrightText = "2026 Ronald Rink, d-fens GmbH, https://d-fens.ch"
 SPDX-License-Identifier = "MIT"
 
+# The severity levels file of the breaking-changes gate (feat-6, phase 150): oasdiff
+# reads every line strictly (a comment line stops it with exit code 106), so the file
+# cannot carry an SPDX header - the annotation is the mechanism (the uv.lock precedent).
+[[annotations]]
+path = "tools/breaking/oasdiff-severity-levels.txt"
+SPDX-FileCopyrightText = "2026 Ronald Rink, d-fens GmbH, https://d-fens.ch"
+SPDX-License-Identifier = "MIT"
+
 # .python-version: uv ignores comment lines, but other readers of the file (the
 # setup actions, the check-pins gate) expect the version only.
 [[annotations]]
@@ -57,8 +65,13 @@ path = "tests/fixtures/**"
 SPDX-FileCopyrightText = "2026 Ronald Rink, d-fens GmbH, https://d-fens.ch"
 SPDX-License-Identifier = "MIT"
 
-# The language packs (their READMEs and any gate scripts they carry).
+# The language packs: their READMEs. The packs/** annotation narrows to the pack READMEs
+# when a pack carries a file that carries its own SPDX header (the feat-6, REQ-009 rule;
+# decisions D28, D34 - D28 records the broader condition explicitly: a pack-carried file
+# with its own SPDX header, the literal "gate script" of REQ-009 read as this condition):
+# packs/python carries the dead-code whitelist packs/python/deadcode-whitelist/whitelist.py,
+# which carries its own header.
 [[annotations]]
-path = "packs/**"
+path = "packs/*/README.md"
 SPDX-FileCopyrightText = "2026 Ronald Rink, d-fens GmbH, https://d-fens.ch"
 SPDX-License-Identifier = "MIT"

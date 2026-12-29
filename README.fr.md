@@ -4,7 +4,7 @@ created: '2026-12-27T20:42:36.137+01:00'
 id: 58d81483-dcb0-439b-ac3c-b047dc272131
 status: draft
 type: txt
-updated: '2026-12-28T06:34:28.680+01:00'
+updated: '2026-12-29T22:00:53.921+01:00'
 version: 1.0.0
 ---
 
@@ -44,7 +44,7 @@ elle-même.
 | `packs/` | Packs de langue : python, dotnet, java, js-ts, sql ; lua (référence) ; cpp (reporté) |
 | `.github/workflows/` | La CI : un job par gate |
 | `.github/actions/setup/` | L'action de setup composite (uv + just, épinglés) |
-| `docs/` | Uniquement des documents SpecMgr : les deux SOP, la TXT de la table de versions, la TSK, les 19 TXT de recettes, le SET catalogue et la TXT README |
+| `docs/` | Uniquement des documents SpecMgr : les deux SOP, la TXT de la table de versions, la TSK, les 44 TXT de recettes, le SET catalogue et la TXT README |
 | `.specmgr/feat/` | Les plans de fonctionnalité |
 | `README.md`, `README.de.md`, `README.fr.md` | Générés à partir des variantes TXT README : copies complètes byte-identiques (décision D18) |
 
@@ -95,10 +95,28 @@ paire - `just make-readme` construit les README générés à partir des variant
 versions d'outils installées contre `tools/versions.env`) ; il ne fait pas partie du run
 local - son job CI le prouve.
 
+Les ajouts de v1.2.0 tournent de la même façon - une recette par gate, l'identifiant du job
+est le nom du gate : `dead-code` (les outils dead-code par pack, blocking by default),
+`diagrams` (les rendus SVG committés ; un repository sans diagrammes réussit),
+`check-branch-flow` (une pull request vers main vient d'une branche `release/*` ; les
+runs locaux réussissent), les neuf recettes trio par pack (`format-`/`build-`/`test-dotnet`,
+`-java`, `-js-ts`), les quatre recettes de couverture (`coverage-python`,
+`coverage-java`, `coverage-js-ts`, `coverage-dotnet` - report-first, pas de seuil à
+l'adoption) et `breaking-changes` (le contrat OpenAPI ; seulement là où un contrat
+existe). Un gate par pack réussit sans rien vérifier avec une ligne informative quand le
+repository ne porte aucun projet de son pack (ce repository est python-only). Les recettes
+supply-chain `sbom` (le builder), `vuln-scan` et `license-check` sont opt-in selon la
+décision D20 et ont besoin du réseau ; `vuln-scan` et `license-check` sont des gates
+adoptés avec un job CI propre, `sbom` est leur builder et n'en a pas, et `render-diagrams`
+est le builder du gate diagrams. `property-test-java`, `property-test-js-ts`,
+`mutation-java` et `mutation-js-ts` sont des recettes opt-in sur une cadence nocturne ou
+manuelle - aucune des quatre n'a de job CI propre (le plan ancre leur cadence ; l'adoption
+et la cadence sont par repository consommateur).
+
 ## Catalog
 
 La référence par recette - objet, commande, paramètres, codes de sortie, interprétation et
-correction des constats et correspondance de job CI des 19 recettes publiques - est le SET
+correction des constats et correspondance de job CI des 44 recettes publiques - est le SET
 catalogue :
 
 SET 45ec586c-36ab-4c44-b2cb-dc7d79ba5bd7: CI Gate Catalog
@@ -128,6 +146,22 @@ MIT. Voir `LICENSE`, `LICENSES/MIT.txt` et `REUSE.toml`.
 ## Mises à jour
 
 <!-- Entrée la plus récente d'abord -- insérer les nouvelles entrées directement sous ce commentaire. -->
+
+### 2026-12-29 09:44:31.185+00:00 - La phrase de job CI du quickstart
+
+La phrase du quickstart « aucun des builders et des recettes opt-in n'a de job CI propre »
+contraissait la phrase précédente (tour de correction de la revue feat-6, constat E5) :
+`vuln-scan` et `license-check` sont opt-in ET ont des jobs CI. La phrase distingue
+désormais les gates supply-chain adoptés (jobs CI) des builders (`sbom`,
+`render-diagrams`, pas de jobs) et des recettes property/mutation (cadence nocturne ou
+manuelle, pas de jobs).
+
+### 2026-12-29 08:34:00.000+00:00 - Le jeu de recettes de v1.2.0
+
+Le quickstart "running the gates" porte les gates de v1.2.0 (le trio supply-chain, dead-code,
+diagrams, check-branch-flow, les recettes trio par pack, les recettes de couverture,
+breaking-changes et les recettes property/mutation opt-in) ; la section catalogue et les
+lignes de layout comptent les 44 recettes publiques (feat-6, task 170.120).
 
 ### 2026-12-27 19:31:00.000+00:00 - Créé
 

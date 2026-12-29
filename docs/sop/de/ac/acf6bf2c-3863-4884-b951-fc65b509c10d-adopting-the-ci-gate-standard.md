@@ -4,7 +4,7 @@ created: '2026-12-27T20:39:25.452+01:00'
 id: acf6bf2c-3863-4884-b951-fc65b509c10d
 status: draft
 type: sop
-updated: '2026-12-27T20:39:34.050+01:00'
+updated: '2026-12-29T10:45:11.239+01:00'
 version: 1.1.0
 ---
 
@@ -76,7 +76,9 @@ Interpreter- und Toolchain-Versionen in `tools/versions.env` setzen.
 
 ### Step 3: die Versionen angleichen
 
-`tools/versions.env` auf den empfohlenen Satz aus der Versionstabelle des TXT setzen und
+`tools/versions.env` auf den empfohlenen Satz aus der Versionstabelle des TXT setzen -
+der vollständige v1.2.0-Satz: die 26 Schlüssel, die `check-pins` verlangt (die neun des
+v1.1.0-Satzes plus die 17 v1.2.0-Pins von feat-6, Entscheidungen D23-D26) - und
 `just check-pins` ausführen, bis er besteht.
 
 ### Step 4: bestehendes Repository - migrieren
@@ -118,6 +120,14 @@ Tool-Versionen stehen in der Versionstabelle des TXT, das die CI-Gate-Standard-S
 begleitet.
 
 ## Aktualisierungen
+
+### 2026-12-29 09:44:31.185+00:00 - Der Versionssatz von v1.2.0
+
+Step 3 benennt den vollständigen v1.2.0-Satz: die Versionstabelle des TXT und
+`tools/versions.env` führen die 26 Schlüssel, die `check-pins` verlangt (die neun des
+v1.1.0-Satzes plus die 17 v1.2.0-Pins von feat-6, Entscheidungen D23-D26); die feat-6-
+Review-Fix-Runde (Befund E1) hat den TXT an die Datei angeglichen, ein Adoptierer, der
+dieser SOP folgt, besteht `check-pins`.
 
 ### 2026-12-27 15:45:50.752+00:00 - Erstellt
 

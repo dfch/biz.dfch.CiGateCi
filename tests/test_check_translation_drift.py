@@ -9,6 +9,14 @@ documents warn (the first one wins), an empty tree is an operational failure, an
 --root seam points the enumeration and the drift tool (SPECMGR_DOCS_DIR) at the fixture
 tree.
 
+The heading-table probe is narrowed to ValueError (feat-6-gate-improvement-1-2-0, task
+160.140; the exception the pinned specmgr 0.40.0 raises for a language it has no heading
+table for, verified 2026-12-29): a ValueError from the resolver stays an informational
+skip, but a non-ValueError resolver failure (an internal resolver or packaging error)
+propagates - the snippet crashes, the uvx process exits non-zero and the gate exits 2.
+The snippet itself runs offline against a stub biz.dfch.specmgr package on PYTHONPATH
+(no uvx, no network).
+
 The uvx failure paths (a non-zero exit, a non-JSON stdout, a per-pair error entry) are
 driven offline: run_drift_check is fed a fake subprocess.run, and drift_findings is fed
 the result entries directly - no real uvx needed. The tree tests that run the pinned
@@ -16,8 +24,10 @@ specmgr via uvx (the archive is cached locally and downloadable in CI) carry a u
 marker, so the offline suite stays intact."""
 
 import json
+import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -178,5 +188,138 @@ def test_structural_and_stale_entries_are_warn_lines():
     assert len(warnings) == 2
     assert any("missing: missing section" in line for line in warnings)
     assert any("stale:" in line for line in warnings)
+    assert infos == []
+    assert skipped == 0
+
+
+# The snippet tests of the narrowed probe (feat-6-gate-improvement-1-2-0, task 160.140):
+# DRIFT_SNIPPET runs against a stub biz.dfch.specmgr package on PYTHONPATH - the two
+# functions it imports (the heading-table resolver and the drift tool) are the test's
+# stubs, so the probe branches run offline (no uvx, no network).
+STUB_PACKAGES = (
+    "biz",
+    "biz/dfch",
+    "biz/dfch/specmgr",
+    "biz/dfch/specmgr/general",
+    "biz/dfch/specmgr/general/models",
+    "biz/dfch/specmgr/general/tools",
+)
+
+
+def make_stub_specmgr(tmp_path: Path, resolver_body: str, tool_body: str) -> Path:
+    """Build the fake biz.dfch.specmgr package tree for PYTHONPATH; the two function
+    bodies are the stub (the resolver body decides the branch under test)."""
+    root = tmp_path / "site"
+    for package in STUB_PACKAGES:
+        (root / package).mkdir(parents=True, exist_ok=True)
+        (root / package / "__init__.py").write_text("", encoding="utf-8")
+    (root / "biz/dfch/specmgr/general/models/heading_table.py").write_text(
+        "def resolve_heading_table(language):\n" + resolver_body, encoding="utf-8"
+    )
+    (root / "biz/dfch/specmgr/general/tools/check_translation_drift.py").write_text(
+        "def check_translation_drift(type, id, language):\n" + tool_body, encoding="utf-8"
+    )
+    return root
+
+
+def run_snippet(stub_root: Path, pairs: list[dict[str, str]]) -> subprocess.CompletedProcess[str]:
+    """Run DRIFT_SNIPPET with the stub package: the pair list goes in on stdin, one JSON
+    object per pair comes back on stdout (the snippet's own contract)."""
+    environment = {**os.environ, "PYTHONPATH": str(stub_root)}
+    return subprocess.run(
+        [sys.executable, "-c", check_translation_drift.DRIFT_SNIPPET],
+        input=json.dumps(pairs),
+        capture_output=True,
+        text=True,
+        env=environment,
+    )
+
+
+def test_snippet_skips_a_language_without_a_heading_table(tmp_path):
+    """The probe catches ValueError - the verified no-table exception of the pinned
+    specmgr - and the pair stays an informational skip (the 'it'-language behaviour)."""
+    stub = make_stub_specmgr(
+        tmp_path,
+        resolver_body="    raise ValueError('no heading-mapping table for language')\n",
+        tool_body="    raise AssertionError('the stub tool must not run for an unsupported language')\n",
+    )
+    completed = run_snippet(stub, [{"type": "txt", "id": "doc-id", "language": "it"}])
+    assert completed.returncode == 0, completed.stderr
+    entries = json.loads(completed.stdout)
+    assert entries == [
+        {
+            "type": "txt",
+            "id": "doc-id",
+            "language": "it",
+            "skipped": "ValueError: no heading-mapping table for language",
+        }
+    ]
+    warnings, infos, skipped = check_translation_drift.drift_findings(entries)
+    assert warnings == []
+    assert skipped == 1
+    assert len(infos) == 1 and infos[0].startswith("INFO")
+
+
+@pytest.mark.parametrize(
+    "raised",
+    ["RuntimeError('a resolver broke')", "ImportError('the packaging is broken')"],
+)
+def test_snippet_fails_loudly_on_an_unexpected_resolver_error(tmp_path, raised):
+    """A non-ValueError resolver failure is NOT an informational skip: the snippet
+    crashes, the process exits non-zero (run_drift_check turns that into a GateError -
+    exit 2, the house contract; the chain is tested below)."""
+    stub = make_stub_specmgr(
+        tmp_path,
+        resolver_body=f"    raise {raised}\n",
+        tool_body="    raise AssertionError('the stub tool must not run')\n",
+    )
+    completed = run_snippet(stub, [{"type": "txt", "id": "doc-id", "language": "it"}])
+    assert completed.returncode != 0
+    assert raised.split("(")[0] in completed.stderr  # the error type names the crash
+    assert "skipped" not in completed.stdout
+
+
+def test_run_drift_check_fails_loudly_when_the_probe_breaks(tmp_path, monkeypatch):
+    """Task 160.140 end to end: a resolver that breaks with a non-ValueError crashes the
+    snippet, the process exits non-zero, and run_drift_check raises GateError - the gate
+    fails loudly, it does not skip. The uvx command is redirected to the stub run."""
+    stub = make_stub_specmgr(
+        tmp_path,
+        resolver_body="    raise RuntimeError('a resolver broke')\n",
+        tool_body="    raise AssertionError('the stub tool must not run')\n",
+    )
+    real_run = subprocess.run
+
+    def redirect(command, **kwargs):
+        environment = {**kwargs["env"], "PYTHONPATH": str(stub)}
+        return real_run(
+            [sys.executable, "-c", command[-1]],
+            input=kwargs["input"],
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+
+    monkeypatch.setattr(subprocess, "run", redirect)
+    with pytest.raises(GateError, match="the uvx drift check failed"):
+        check_translation_drift.run_drift_check(Path("."), "0.40.0", [("txt", "doc-id", "it")])
+
+
+def test_snippet_keeps_a_drift_tool_error_a_per_pair_warn_entry(tmp_path):
+    """The boundary of the narrowing: only the heading-table probe is narrowed - a
+    per-pair error of the drift TOOL stays a WARN finding (the feat-4 design: the catch
+    around the tool call is broad by design), never an informational skip, never a crash."""
+    stub = make_stub_specmgr(
+        tmp_path,
+        resolver_body="    return {}\n",
+        tool_body="    raise RuntimeError('the drift tool broke internally')\n",
+    )
+    completed = run_snippet(stub, [{"type": "txt", "id": "doc-id", "language": "de"}])
+    assert completed.returncode == 0, completed.stderr
+    entries = json.loads(completed.stdout)
+    assert "error" in entries[0]
+    assert "skipped" not in entries[0]
+    warnings, infos, skipped = check_translation_drift.drift_findings(entries)
+    assert len(warnings) == 1 and warnings[0].startswith("WARN")
     assert infos == []
     assert skipped == 0

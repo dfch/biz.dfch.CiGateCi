@@ -9,7 +9,7 @@ version: 1.0.0
 
 # README de test (français)
 
-<!-- readme-source : ce fichier est la source de README.md, README.de.md et README.fr.md.
+<!-- readme-source: ce fichier est la source de README.md, README.de.md et README.fr.md.
 Ne modifiez pas les copies générées ; modifiez cette TXT et exécutez `just make-readme`
 (décision D18). -->
 

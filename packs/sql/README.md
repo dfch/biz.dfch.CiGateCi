@@ -32,6 +32,13 @@ lint-migrations:
 A parse or transpile gate (sqlglot, or pglast for the real Postgres dialect) is
 a small script the adopting repo adds when it needs one.
 
+## Dead code: deferred (feat-6, phase 130)
+
+The standard dead-code gate (tools/gates/dead_code.py, the recipe `dead-code`)
+detects a `*.sql` file at the root and reports "SQL: deferred - no viable tooling"
+as an informational line; it NEVER fails on SQL. No viable dead-code tooling exists
+for SQL (the plan, REQ-003); when one emerges, it joins this pack.
+
 ## Adoption
 
 1. Pin the four tools (the feat-62 requirements) in the repo's uv/requirements.

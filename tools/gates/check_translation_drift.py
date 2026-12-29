@@ -14,7 +14,12 @@ document without a variant, a variant without an EN source) is skipped silently:
 existence is the coverage gate's job (check-translation-coverage, REQ-009). A language
 the pinned specmgr has no heading table for is an informational skip: the snippet probes
 the heading table (resolve_heading_table, per language, cached) before the tool call and
-the gate prints an INFO line; the skip never counts toward --strict.
+the gate prints an INFO line; the skip never counts toward --strict. The probe catches
+ValueError only - the exception the pinned specmgr (0.40.0, verified 2026-12-29) raises
+for a language it has no heading table for; any other exception (an internal resolver or
+packaging failure) propagates, the uvx process fails and the gate exits 2: an operational
+failure is never an informational skip (feat-6, task 160.140). A per-pair error of the
+drift TOOL stays a WARN finding (the catch around the tool call is broad by design).
 
 Root resolution: the drift tool resolves the documents under the environment variable
 SPECMGR_DOCS_DIR of the specmgr configuration (default: `docs` below the current working
@@ -56,11 +61,12 @@ from _lib import (
 
 # The snippet the uvx process runs: it reads the pair list from stdin, probes the heading
 # table of every language once (a language the pinned specmgr has no heading table for is
-# an informational skip - a "skipped" entry, never a tool call), calls the drift tool for
-# every supported pair and prints one JSON object per pair on stdout (the result, the skip
-# reason, or the error the tool raised). One uvx invocation checks all pairs in a single
-# process (REQ-006). The pair list is data on stdin, so no quoting can corrupt it; the
-# snippet itself is fixed text.
+# an informational skip - a "skipped" entry, never a tool call; the probe catches ValueError
+# only, the verified no-table exception - any other exception propagates and fails the
+# check), calls the drift tool for every supported pair and prints one JSON object per pair
+# on stdout (the result, the skip reason, or the error the tool raised). One uvx invocation
+# checks all pairs in a single process (REQ-006). The pair list is data on stdin, so no
+# quoting can corrupt it; the snippet itself is fixed text.
 DRIFT_SNIPPET = """
 import json
 import sys
@@ -77,7 +83,11 @@ for pair in pairs:
     if language not in supported:
         try:
             resolve_heading_table(language)
-        except Exception as error:
+        except ValueError as error:
+            # The only skip: the pinned specmgr has no heading table for the language.
+            # Any other exception propagates (the uvx process fails, the gate exits 2) -
+            # an internal resolver or packaging failure is an operational failure, never
+            # an informational skip (feat-6, task 160.140).
             supported[language] = f"{type(error).__name__}: {error}"
         else:
             supported[language] = ""

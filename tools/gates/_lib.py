@@ -93,10 +93,16 @@ class UniqueKeyLoader(yaml.SafeLoader):
 
 
 def load_yaml(path: Path) -> Any:
-    """Read one YAML document with UniqueKeyLoader."""
+    """Read one YAML document with UniqueKeyLoader.
+
+    Invalid UTF-8 is an unreadable file like a missing one (the phase-160 hardening of
+    tools/translation-languages.txt, extended to every YAML config of the standard -
+    the review fix round of feat-6, decision D31): bytes that are not UTF-8 stop the
+    gate (GateError, exit 2), they never escape as a traceback.
+    """
     try:
         return yaml.load(path.read_text(encoding="utf-8"), Loader=UniqueKeyLoader)
-    except (OSError, yaml.YAMLError) as error:
+    except (OSError, UnicodeDecodeError, yaml.YAMLError) as error:
         raise GateError(f"{path}: cannot read the YAML: {error}") from error
 
 
@@ -145,16 +151,27 @@ def docker_command() -> list[str]:
 
 
 def run(
-    command: Sequence[str], *, cwd: Path = REPO_ROOT, env: dict[str, str] | None = None, shown: int | None = None
+    command: Sequence[str],
+    *,
+    cwd: Path = REPO_ROOT,
+    env: dict[str, str] | None = None,
+    unset: Sequence[str] = (),
+    shown: int | None = None,
 ) -> int:
     """Run a command with the output on the console; return its exit code.
 
     The command is echoed first; with shown=N only its first N words (for a long file list).
     env: variables to set for the command only, on top of os.environ (for example UTF8_ENV).
+    unset: variables of os.environ the command must NOT see (the sbom builder removes the
+    venv selectors, so a tool that installs packages cannot touch the machine's environment).
     """
     words = list(command) if shown is None else [*command[:shown], f"<{len(command) - shown} more>"]
     print(f"+ {' '.join(words)}", flush=True)
-    merged = None if env is None else {**os.environ, **env}
+    merged = dict(os.environ)
+    if env:
+        merged.update(env)
+    for key in unset:
+        merged.pop(key, None)
     try:
         return subprocess.run(list(command), cwd=cwd, env=merged).returncode
     except OSError as error:
@@ -169,6 +186,86 @@ def main_wrapper(main: Any) -> None:
         print(f"ERROR: {error}", file=sys.stderr)
         code = EXIT_ERROR
     sys.exit(code)
+
+
+# feat-6-gate-improvement-1-2-0 (post-implementation review, decision D31): the Maven
+# failure classification of the java-pack gates (the trio build/format/test and the
+# coverage/mutation/property recipes that run ./mvnw). A non-zero Maven result is either
+# a genuine check/test violation (a finding, exit 1) or an operational failure to run
+# (dependency resolution, a plugin or glue execution error, a wrapper failure - GateError,
+# exit 2, the house operational code). The classification captures the wrapper output and
+# looks for markers (the contract is documented in the docstrings of the six gates):
+#
+#   * an operational marker wins: the run did not complete cleanly, so a violation reading
+#     cannot be trusted (fail closed toward "the gate cannot decide");
+#   * a violation marker (the caller passes the markers of its check) is a finding;
+#   * a result with neither marker is operational: the gate cannot decide (an unknown
+#     Maven wording never degrades to a misleading finding hint).
+#
+# The markers were verified 2026-12-29 against the real Maven Wrapper of this repository
+# (Maven 3.9.12, wrapper 3.4.0, surefire 3.2.5, maven-compiler-plugin 3.13.0, spotless
+# 2.44.5 with gjf 2.0.0 - decision D30) and against the PIT documentation for the PIT
+# markers (the coverage minion cannot run on the JDKs of this machine; the markers come
+# from the pitest.org quickstart, the "Mutation testing requires a green suite" contract).
+MAVEN_OPERATIONAL_MARKERS: tuple[str, ...] = (
+    # Dependency and plugin resolution (the run cannot build).
+    "Could not resolve dependencies",
+    "Could not find artifact",
+    "Could not transfer artifact",
+    "or one of its dependencies could not be resolved",
+    "Non-resolvable parent POM",
+    "repository system is offline",
+    # Plugin and glue execution errors (the D30 NoSuchMethodError class).
+    "NoSuchMethodError",
+    "ClassNotFoundException",
+    "NoClassDefFoundError",
+    "AbstractMethodError",
+    # Wrapper and JVM failures (the run cannot start Maven).
+    "Could not find or load main class",
+    "Failed to validate Maven wrapper SHA",
+    "JAVA_HOME is not defined correctly",
+    # Network failures of the dependency resolution.
+    "UnknownHostException",
+    "Connection refused",
+    # PIT: the coverage minion crashed (the tool could not run, the tests are not red).
+    "exited abnormally",
+    "Pitest could not run any tests",
+)
+
+
+def run_mvnw(command: Sequence[str], *, cwd: Path, gate: str, violations: Sequence[str]) -> int:
+    """Run the Maven Wrapper with the output captured; classify a non-zero result (decision D31).
+
+    The classification contract of the java-pack gates: 0 the run is green (EXIT_PASS);
+    1 a genuine check/test violation (EXIT_FAIL - a marker of `violations`, a regex each,
+    is in the output); a GateError (exit 2) when the run failed to run: an operational
+    marker of MAVEN_OPERATIONAL_MARKERS wins, and a result with no marker at all is
+    operational too (the gate cannot decide; an unknown wording never becomes a finding).
+    The captured output is echoed (the log is the evidence of the classification).
+    """
+    words = " ".join(command)
+    print(f"+ {words}", flush=True)
+    try:
+        result = subprocess.run(list(command), cwd=cwd, capture_output=True, text=True)
+    except OSError as error:
+        raise GateError(f"cannot start {command[0]}: {error}") from error
+    if result.returncode == EXIT_PASS:
+        return EXIT_PASS
+    output = f"{result.stdout or ''}{result.stderr or ''}"
+    print(output, end="" if not output or output.endswith("\n") else "\n", flush=True)
+    if any(marker in output for marker in MAVEN_OPERATIONAL_MARKERS):
+        raise GateError(
+            f"{gate}: `{' '.join(command)}` failed to run (exit code {result.returncode}): the output carries an "
+            "operational marker (dependency resolution, a plugin or glue execution error, the wrapper); the gate "
+            "cannot decide (the classification of decision D31)."
+        )
+    if any(re.search(pattern, output) for pattern in violations):
+        return EXIT_FAIL
+    raise GateError(
+        f"{gate}: `{' '.join(command)}` failed to run (exit code {result.returncode}); the output carries no "
+        "violation marker, so the failure is operational and the gate cannot decide (the classification of "
+        "decision D31)."
+    )
 
 
 # feat-4-v1-1-0-betterleaks-gate-documentation (task 160.100, decision D21): the shared
@@ -251,7 +348,12 @@ def scan(root: Path, lang: str, warnings: list[str]) -> list[tuple[str, str, str
 # language carries the stable token README_MARKER in its do-not-edit HTML comment, and
 # make_readme.py and check_readme.py locate the source of each language with it (the
 # orchestrator's marker convention of phase 120; phase 130 writes the TXTs).
-README_MARKER = "readme-source"
+# feat-6-gate-improvement-1-2-0 (task 160.120, decision D27): the marker is the
+# COLON-TERMINATED token `readme-source:` - the form the three README TXT sources already
+# carry - and not the bare word: prose that mentions the convention ("the readme-source
+# marker") no longer matches, the ambiguity the third feat-4 review reported. The callers
+# report the OFFENDING FILE PATHS on ambiguity (readme_source_report below).
+README_MARKER = "readme-source:"
 
 # The README languages and their generated files: byte-identical full copies of the TXT
 # variants (frontmatter, body and Updates included; no transform, so check-readme compares
@@ -261,12 +363,13 @@ README_LANGUAGES = {"en": "README.md", "de": "README.de.md", "fr": "README.fr.md
 
 def readme_sources(root: Path) -> dict[str, list[Path]]:
     """Return the README TXT candidates per language: the files below docs/txt/<lang>/ whose
-    text contains the README_MARKER token.
+    text contains the README_MARKER token (the colon-terminated form, decision D27).
 
     The scan is a filesystem walk, not git: make-readme is a build step and builds what is
     on disk, tracked or not; the --root fixture trees of the tests need no git folder. A
     language with no candidate or with more than one is an error the callers report
-    (make-readme: exit 1; check-readme: exit 2).
+    (make-readme: exit 1; check-readme: exit 2), naming the offending paths
+    (readme_source_report).
     """
     result: dict[str, list[Path]] = {}
     for lang in README_LANGUAGES:
@@ -281,3 +384,66 @@ def readme_sources(root: Path) -> dict[str, list[Path]]:
                 found.append(path)
         result[lang] = found
     return result
+
+
+def readme_source_report(root: Path, lang: str, candidates: list[Path]) -> str:
+    """Report the README TXT candidates of one language: the offending file paths when more
+    than one matches (the ambiguity), the missing marker when none does (feat-6, task
+    160.120). make-readme and check-readme share it, so the two cannot drift apart (the
+    shared-code precedent of this module)."""
+    directory = f"docs/txt/{lang}/"
+    expected = f"(expected exactly one file with the `{README_MARKER}` marker)"
+    if not candidates:
+        return f"no README TXT candidate under {directory} {expected}"
+    paths = ", ".join(str(path.relative_to(root)) for path in candidates)
+    return f"{len(candidates)} README TXT candidates under {directory} {expected}: {paths}"
+
+
+# feat-6-gate-improvement-1-2-0 (task 150.100, decision D26): the optional threshold of
+# the per-pack coverage gates. The coverage gates are REPORT-FIRST (the plan, REQ-008: no
+# threshold at adoption; the threshold is set from the measured baseline): a consuming
+# repository that sets a threshold for a pack from its measured baseline writes the line
+# `<pack> <percent>` into tools/coverage/thresholds.txt; a gate without a line for its
+# pack makes the report and passes. The four coverage gates share this reader so the
+# format cannot drift apart (the feat-4 shared-code precedent above).
+
+COVERAGE_THRESHOLDS_FILE = Path("tools") / "coverage" / "thresholds.txt"
+
+# The packs that carry a coverage gate (the packs of the standard).
+COVERAGE_PACKS = ("python", "java", "js-ts", "dotnet")
+
+THRESHOLD_LINE = re.compile(r"^(python|java|js-ts|dotnet) ([0-9]+(?:\.[0-9]+)?)$")
+
+
+def coverage_threshold(root: Path, pack: str) -> float | None:
+    """Return the line-coverage threshold (percent) of one pack, or None when no line sets it.
+
+    The config file is optional (report-first: no threshold at adoption). A line that is
+    not of the form `<pack> <percent>`, a percent outside 0..100 and a pack that is twice
+    are config errors and stop the gate (fail closed, the house contract).
+    """
+    path = root / COVERAGE_THRESHOLDS_FILE
+    if not path.is_file():
+        return None
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError) as error:
+        raise GateError(f"cannot read {path}: {error}") from error
+    found: dict[str, float] = {}
+    for number, raw in enumerate(lines, start=1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        match = THRESHOLD_LINE.fullmatch(line)
+        if not match:
+            raise GateError(
+                f"{path}, line {number}: the line is not of the form `<pack> <percent>` "
+                f"({'|'.join(COVERAGE_PACKS)} and a number between 0 and 100): {line}"
+            )
+        value = float(match.group(2))
+        if not 0.0 <= value <= 100.0:
+            raise GateError(f"{path}, line {number}: the percent {value} is not between 0 and 100")
+        if match.group(1) in found:
+            raise GateError(f"{path}, line {number}: {match.group(1)} is twice in the file")
+        found[match.group(1)] = value
+    return found.get(pack)

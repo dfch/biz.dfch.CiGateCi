@@ -1,0 +1,78 @@
+{
+  "results": [
+    {
+      "source": {
+        "type": "filesystem",
+        "path": "/fixture"
+      },
+      "packages": [
+        {
+          "package": {
+            "name": "qs",
+            "version": "6.15.1",
+            "ecosystem": "npm",
+            "purl": "pkg:npm/qs@6.15.1"
+          },
+          "groups": [
+            {
+              "ids": ["GHSA-4mjr-xmp4-gh2g"],
+              "aliases": ["CVE-2026-82417", "GHSA-4mjr-xmp4-gh2g"],
+              "max_severity": "6.3"
+            },
+            {
+              "ids": ["GHSA-6pq8-jhm2-2vcw"],
+              "aliases": ["CVE-2026-110816", "GHSA-6pq8-jhm2-2vcw"],
+              "max_severity": "6.3"
+            },
+            {
+              "ids": ["GHSA-q8mj-m7cp-5q26"],
+              "aliases": ["CVE-2026-8723", "GHSA-q8mj-m7cp-5q26"],
+              "max_severity": "6.3"
+            },
+            {
+              "ids": ["GHSA-x5fp-wj9c-mxmx"],
+              "aliases": ["CVE-2026-82562", "GHSA-x5fp-wj9c-mxmx"],
+              "max_severity": "6.3"
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "id": "GHSA-4mjr-xmp4-gh2g",
+              "aliases": ["CVE-2026-82417"],
+              "database_specific": {
+                "severity": "MODERATE"
+              }
+            },
+            {
+              "id": "GHSA-6pq8-jhm2-2vcw",
+              "aliases": ["CVE-2026-110816"],
+              "database_specific": {
+                "severity": "MODERATE"
+              }
+            },
+            {
+              "id": "GHSA-q8mj-m7cp-5q26",
+              "aliases": ["CVE-2026-8723"],
+              "database_specific": {
+                "severity": "MODERATE"
+              }
+            },
+            {
+              "id": "GHSA-x5fp-wj9c-mxmx",
+              "aliases": ["CVE-2026-82562"],
+              "database_specific": {
+                "severity": "MODERATE"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "experimental_config": {
+    "licenses": {
+      "summary": false,
+      "allowlist": null
+    }
+  }
+}

@@ -4,7 +4,7 @@ created: '2026-12-27T16:45:50.912+01:00'
 id: acf6bf2c-3863-4884-b951-fc65b509c10d
 status: draft
 type: sop
-updated: '2026-12-27T16:45:50.912+01:00'
+updated: '2026-12-29T10:45:10.850+01:00'
 version: 1.1.0
 ---
 
@@ -70,7 +70,9 @@ Add the packs the repository needs (`packs/python`, `packs/dotnet`, `packs/java`
 
 ### Step 3: align the versions
 
-Set `tools/versions.env` to the recommended set in the version-table TXT, and run `just check-pins` until it passes.
+Set `tools/versions.env` to the recommended set in the version-table TXT - the full
+v1.2.0 set: the 26 keys that `check-pins` requires (the nine of the v1.1.0 set plus the
+17 v1.2.0 pins of feat-6, decisions D23-D26) - and run `just check-pins` until it passes.
 
 ### Step 4: existing repository - migrate
 
@@ -103,6 +105,13 @@ Run every gate locally until green, then open a pull request; the CI run is the 
 The skeleton, the gate scripts and the packs live in biz.dfch.CiGateCi. The recommended tool versions are in the version-table TXT that accompanies the CI Gate Standard SOP.
 
 ## Updates
+
+### 2026-12-29 09:44:31.185+00:00 - The v1.2.0 version set
+
+Step 3 names the full v1.2.0 set: the version-table TXT and `tools/versions.env` carry
+the 26 keys that `check-pins` requires (the nine of the v1.1.0 set plus the 17 v1.2.0
+pins of feat-6, decisions D23-D26); the feat-6 review fix round (finding E1) aligned the
+TXT with the file, so an adopter who follows this SOP passes `check-pins`.
 
 ### 2026-12-27 15:45:50.752+00:00 - Created
 

@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Ronald Rink, d-fens GmbH, https://d-fens.ch
+
+# The table of names of the license-check gate (feat-6-gate-improvement-1-2-0,
+# task 120.120; the SpecMgrDemo model, tools/license/license-names.txt). Some SBOM
+# entries give a licence as a free name (license.name) and not as an SPDX identifier,
+# for example `BSD License` in the PyPI metadata of a package. The gate does not guess:
+# a name that is not in this table is "not known", and the gate stops (fail closed).
+#
+# Format: `name => SPDX expression`, one on each line. The name must be the exact text
+# (the gate ignores differences in white space only). The SPDX expression must be valid.
+# The table gives the identity of a licence only: it does not make a licence permitted,
+# the list permitted-licenses.txt does that. A consuming repository adds the names its
+# own SBOM carries.
+
+# colourama 0.4.6 of the dev group: PyPI carries the free name `BSD License` (the
+# classifier `License :: OSI Approved :: BSD License`); the LICENSE.txt of colourama is
+# the 3-clause BSD licence. Verified 2026-12-29.
+BSD License => BSD-3-Clause

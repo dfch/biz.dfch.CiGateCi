@@ -2,12 +2,16 @@
 # SPDX-FileCopyrightText: 2026 Ronald Rink, d-fens GmbH, https://d-fens.ch
 
 """verify-tools logic on fixed probe outputs (feat-4-v1-1-0-betterleaks-gate-documentation,
-REQ-007, task 120.150): the version parse of the probe formats verified against the pinned
-tools, the match/mismatch/skip classification of a tool probe, the image comparison without
-Docker, and the operational failure of an unreadable versions.env. The real machine is
-environment-dependent, so the recipe proves itself in its CI job, not in this suite; the
-main() tests stub the probes and use a fixture versions.env."""
+REQ-007, task 120.150; feat-6-gate-improvement-1-2-0, task 160.110): the version parse of
+the probe formats verified against the pinned tools, the match/mismatch/skip
+classification of a tool probe, the image comparison - without Docker, with a malformed
+pin, and on every digest branch (a matching digest, no RepoDigests, a differing digest,
+pulled by digest only, not pulled) - and the operational failure of an unreadable
+versions.env. The real machine is environment-dependent, so the recipe proves itself in
+its CI job, not in this suite; the main() tests stub the probes and use a fixture
+versions.env."""
 
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -86,6 +90,78 @@ def test_check_image_malformed_pin_skips():
     status, detail = verify_tools.check_image("X_IMAGE", "example/image:1.0", ["docker"])
     assert status == verify_tools.SKIPPED
     assert "sha256" in detail
+
+
+# The digest branches of check_image (feat-6-gate-improvement-1-2-0, task 160.110; the
+# review gap: the no-Docker and malformed-pin skips are covered above, the digest branches
+# were not). A stub docker CLI stands in: the tag reference resolves when tag_exists, the
+# RepoDigests probe prints repo_digests, and the full pin resolves when pin_exists.
+REFERENCE = "example/image:1.0"  # the <name>:<tag> reference of PIN
+
+
+class FakeDocker:
+    """A stub `docker image inspect`: see the branch-test comment above."""
+
+    def __init__(self, tag_exists: bool, repo_digests: str, pin_exists: bool):
+        self.tag_exists = tag_exists
+        self.repo_digests = repo_digests
+        self.pin_exists = pin_exists
+
+    def __call__(self, command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        if "--format" in command:
+            return subprocess.CompletedProcess(command, 0, stdout=self.repo_digests, stderr="")
+        resolved = self.tag_exists if command[-1] == REFERENCE else self.pin_exists
+        return subprocess.CompletedProcess(command, 0 if resolved else 1, stdout="", stderr="")
+
+
+def stub_docker(monkeypatch, fake: FakeDocker) -> None:
+    monkeypatch.setattr(subprocess, "run", fake)
+
+
+def test_check_image_tag_with_matching_digest_matches(monkeypatch):
+    # Branch (a): the tag reference resolves and its RepoDigests carry the pinned digest.
+    stub_docker(
+        monkeypatch, FakeDocker(tag_exists=True, repo_digests=f"{REFERENCE}@sha256:{'0' * 64}\n", pin_exists=False)
+    )
+    status, detail = verify_tools.check_image("X_IMAGE", PIN, ["docker"])
+    assert status == verify_tools.MATCH
+    assert "has the pinned digest" in detail
+
+
+def test_check_image_without_repo_digests_mismatches(monkeypatch):
+    # Branch (b): the tag resolves but the local image has no RepoDigests at all.
+    stub_docker(monkeypatch, FakeDocker(tag_exists=True, repo_digests="[]\n", pin_exists=False))
+    status, detail = verify_tools.check_image("X_IMAGE", PIN, ["docker"])
+    assert status == verify_tools.MISMATCH
+    assert "has no digest" in detail
+
+
+def test_check_image_with_differing_digest_mismatches(monkeypatch):
+    # Branch (c): the tag resolves, but the local digest differs from the pinned one.
+    stub_docker(
+        monkeypatch, FakeDocker(tag_exists=True, repo_digests=f"{REFERENCE}@sha256:{'1' * 64}\n", pin_exists=False)
+    )
+    status, detail = verify_tools.check_image("X_IMAGE", PIN, ["docker"])
+    assert status == verify_tools.MISMATCH
+    # The report names the local digest (the sha256:... token of the RepoDigests line).
+    assert "is sha256:" + "1" * 64 in detail
+    assert "but the pin is" in detail
+
+
+def test_check_image_pulled_by_digest_only_matches(monkeypatch):
+    # The pin itself (the full <name>:<tag>@sha256:... reference) resolves: pulled by digest.
+    stub_docker(monkeypatch, FakeDocker(tag_exists=False, repo_digests="[]", pin_exists=True))
+    status, detail = verify_tools.check_image("X_IMAGE", PIN, ["docker"])
+    assert status == verify_tools.MATCH
+    assert "pulled by digest" in detail
+
+
+def test_check_image_not_pulled_skips(monkeypatch):
+    # Neither the tag reference nor the full pin resolves: the image is not pulled.
+    stub_docker(monkeypatch, FakeDocker(tag_exists=False, repo_digests="[]", pin_exists=False))
+    status, detail = verify_tools.check_image("X_IMAGE", PIN, ["docker"])
+    assert status == verify_tools.SKIPPED
+    assert "not pulled locally" in detail
 
 
 def test_main_without_versions_env_is_an_error(tmp_path):

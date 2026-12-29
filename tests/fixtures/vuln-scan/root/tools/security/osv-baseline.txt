@@ -1,0 +1,3 @@
+# The baseline of the vuln-scan gate (feat-6-gate-improvement-1-2-0, task 120.110).
+# The fixture of the empty baseline: the file exists and has no line - an empty
+# baseline means every finding stops the gate.

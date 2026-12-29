@@ -4,7 +4,7 @@ created: '2026-12-27T20:41:06.710+01:00'
 id: 9fdd05c8-1c77-45a6-84b4-18f1f4a41198
 status: draft
 type: txt
-updated: '2026-12-27T20:41:06.710+01:00'
+updated: '2026-12-29T21:28:31.933+01:00'
 version: 1.0.0
 ---
 
@@ -18,6 +18,16 @@ keine libmagic benötigt. reuse überspringt die Dateien, die .gitignore ignorie
 die Dateien nicht getrackter Ordner, daher prüft ein lokaler Lauf auch neue Dateien vor
 ihrem Commit (und kann Build-Ausgabe innerhalb eines neuen, nicht getrackten Ordners melden;
 sie ist weg, sobald der Ordner getrackt ist).
+
+Der Annotationsbereich bleibt bei den Dateien, die keinen Kopf tragen können (feat-6,
+REQ-009): reuse lint bleibt die Per-Datei-Lizenzprüfung, und die SPDX-Liste (`reuse spdx`)
+bleibt ein Release-Artefakt - kein Gate-Eingang. Die packs/**-Annotation schrumpft auf die
+Paket-READMEs, wenn ein Paket eine Datei trägt, die ihren eigenen SPDX-Header trägt: die
+Datei behält ihren eigenen SPDX-Header (die breitere Bedingung der Entscheidung D28, in
+D34 ausdrücklich festgehalten - das wörtliche "Gateskript" aus REQ-009 wird als diese
+Bedingung gelesen). Die Bedingung gilt, seit packs/python die dead-code-Whitelist
+packs/python/deadcode-whitelist/whitelist.py trägt, die ihren eigenen Header trägt; die
+Annotation deckt packs/*/README.md ab.
 
 ## Command
 
@@ -58,6 +68,22 @@ gehört zur verpflichtenden Gate-Menge.
 ## Aktualisierungen
 
 <!-- Neuester Eintrag zuerst -- neue Einträge direkt unter diesem Kommentar einfügen. -->
+
+### 2026-12-29 11:27:12.469+00:00 - Die Verkürzungsbedingung, wie sie ist
+
+Die Dokumentation nannte die Verkürzungsbedingung von packs/** "wenn ein Paket ein
+Gateskript trägt" und begründete sie mit whitelist.py - das kein Gateskript ist (feat-6-
+Dokumentations-Fix-Runde, Befund E1). Die Formulierung stimmt mit der breiteren Bedingung
+überein, die der Plan aufzeichnet (die Entscheidungen D28, D34: eine pack-eigene Datei mit
+ihrem eigenen SPDX-Header; das wörtliche "Gateskript" aus REQ-009 wird als diese
+Bedingung gelesen). REUSE.toml trägt dieselbe Formulierung.
+
+### 2026-12-29 08:34:00.000+00:00 - Die REUSE-Annotationsbereichsregel
+
+Die Schrumpfungsregel packs/** von REQ-009 aufgezeichnet: die Annotation schrumpft auf die
+Paket-READMEs, wenn ein Paket ein Gateskript trägt und das Skript einen eigenen SPDX-Header
+bekommt; reuse lint bleibt die Per-Datei-Lizenzprüfung und die SPDX-Liste (reuse spdx) bleibt
+ein Release-Artefakt (feat-6, task 170.120).
 
 ### 2026-12-27 19:31:00.000+00:00 - Erstellt
 

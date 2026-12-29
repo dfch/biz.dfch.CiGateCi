@@ -2,9 +2,9 @@
 classification: null
 created: '2026-12-28T18:54:25.770+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
-status: draft
+status: active
 type: tsk
-updated: '2026-12-28T22:17:48.067+01:00'
+updated: '2026-12-29T09:36:53.494+01:00'
 version: 1.0.0
 ---
 
@@ -23,31 +23,31 @@ decisions before the supply-chain items. The dead-code gate joined the scope by 
 decision on 2026-12-28: blocking by default, per-pack tooling, SQL deferred - the dead-code
 items below carry the decisions. -->
 
-- [ ] Confirm the open scope decisions with the owner before the supply-chain items: the vuln-scan opt-in model is decided (D20) - confirm the v1.2.0 bundling and whether the contracts and architecture packs join now or stay deferred (D5 precedent)
-- [ ] Add SBOM generation to the language packs (java: cyclonedx-maven-plugin; js-ts and python: cdxgen) - TSK 8c408671 item 6
-- [ ] Add the vuln-scan gate running OSV-Scanner over the SBOM with a baseline level-gate (the SpecMgrDemo model) - opt-in per D20; the mandatory set stays offline and universal - TSK 8c408671 item 7
-- [ ] Add the optional license-check gate comparing SBOM licences against a permitted-licences list - TSK 8c408671 item 8
-- [ ] Add the dead-code gate: one just recipe and one CI job; the gate script tools/gates/dead_code.py detects the languages of the consuming repository and runs the configured per-pack tool - python: vulture (the SpecMgr precedent), dotnet: roe dead-code, java: the PMD unusedcode ruleset, js-ts: knip, lua: luacheck; SQL deferred - no viable tooling
-- [ ] Make the dead-code gate blocking by default (exit 1 on a finding, no WARN mode): a consuming repository removes a finding only through explicit configuration - a per-pack whitelist/suppression (packs/python/deadcode-whitelist, the roe.json entry points and ignore globs, the knip.json ignores, the PMD suppressions); the gate tests follow the test-gates pattern (good and bad examples under tests/)
-- [ ] Pin the dead-code tools in tools/versions.env (VULTURE_VERSION, ROE_VERSION, PMD_VERSION, KNIP_VERSION, LUACHECK_VERSION) and extend check-pins; every install path follows the standard's pinning rules (a pinned uvx version, a pinned dotnet tool manifest, a pinned npm package version, a digest-pinned container or a checksummed download)
-- [ ] Document the dead-code gate: the recipe TXT (en/de/fr), the catalog SET entry and the README TXT variants; the per-pack suppression model and the SQL deferral go into the recipe documentation
-- [ ] Add the diagrams gate: one just recipe and one CI job; the gate script renders diagrams/**/*.puml offline in the pinned PlantUML container (PLANTUML_IMAGE digest in tools/versions.env), compares the result with the committed SVGs and fails on a stale or an orphaned SVG; a repository without diagrams exits 0; render-diagrams is the builder, not a gate (the GraphMgr and SpecVwr precedent)
-- [ ] Add the check-branch-flow gate: one just recipe and one pull_request_target CI job; a pull request into main must come from a release/* branch of this repository; it fails closed (exit 2) without the event context or GITHUB_TOKEN and passes for other events and for a local run (the GraphMgr precedent)
-- [ ] Add the per-pack build, format and test gates for the dotnet, java and js-ts packs - the GraphMgr dotnet trio as the model (format-dotnet: dotnet format --verify-no-changes after a locked restore; build: locked restore, Release, warnings as errors; test-unit), with the toolchain each pack documents; python stays on lint-python and test-gates
-- [ ] Add the optional coverage gate per pack (the SpecMgrDemo report-first model: no threshold at adoption, the threshold set from the measured baseline; JaCoCo for java, Vitest v8 for js-ts, coverage.py for python, coverlet for dotnet)
-- [ ] Add the optional property-test recipes per pack (the SpecMgrDemo model: jqwik for java, fast-check for js-ts)
-- [ ] Add the optional breaking-changes gate (oasdiff against the OpenAPI contract; only for a consuming repository that carries a contract - the SpecMgrDemo model)
-- [ ] Add the optional mutation-test recipes per pack (the SpecMgrDemo model: PIT for java, Stryker for js-ts; nightly or manual cadence, not a per-PR gate)
-- [ ] Fold the NOTICE and license-attribution check into the license-check direction (the SpecMgr model: the NOTICE lists the direct runtime dependencies; for the AGPL-family repositories)
-- [ ] Extend commit-check with the optional SpecVwr rules (the feature id as the commit scope; no Co-authored-by trailer for AI assistants)
-- [ ] Keep the REUSE annotation scope on the files that cannot carry a header: the packs/** annotation narrows to the pack READMEs when a pack carries a gate script (the script gets an own SPDX header); the reuse-lint recipe documentation records the rule - reuse lint stays the per-file licence check, the SPDX listing (reuse spdx) stays a release artifact
-- [ ] Document the new gates: the recipe TXTs (en/de/fr), the catalog SET entries and the README TXT variants for the diagrams and check-branch-flow gates, the per-pack build/format/test gates and the adopted optional gates; every new gate script follows the test-gates pattern
-- [ ] Harden make-readme: validate all three sources before copying any (the atomic build; review improvement I2 of the third feat-4 review)
-- [ ] Add the verify-tools digest-branch tests (tag resolves with a matching digest, no RepoDigests, a differing digest; the no-Docker and malformed-pin skips are covered - review gap)
-- [ ] Make the readme-source marker specific (a colon-terminated token or structured source metadata) and report the offending file paths on ambiguity (review code smell)
-- [ ] Treat invalid UTF-8 in tools/translation-languages.txt as an unreadable config (GateError, exit 2 - the parser catches OSError but not UnicodeDecodeError; review gap)
-- [ ] Narrow the drift gate's heading-table probe to ValueError instead of every Exception (an internal resolver or packaging failure should not degrade to an informational skip - review code smell)
-- [ ] Reject the source language 'en' in tools/translation-languages.txt (a mandated EN variant is nonsensical - review improvement)
+- [x] Confirm the open scope decisions with the owner before the supply-chain items: the vuln-scan opt-in model is decided (D20) - confirm the v1.2.0 bundling and whether the contracts and architecture packs join now or stay deferred (D5 precedent)
+- [x] Add SBOM generation to the language packs (java: cyclonedx-maven-plugin; js-ts and python: cdxgen) - TSK 8c408671 item 6
+- [x] Add the vuln-scan gate running OSV-Scanner over the SBOM with a baseline level-gate (the SpecMgrDemo model) - opt-in per D20; the mandatory set stays offline and universal - TSK 8c408671 item 7
+- [x] Add the optional license-check gate comparing SBOM licences against a permitted-licences list - TSK 8c408671 item 8
+- [x] Add the dead-code gate: one just recipe and one CI job; the gate script tools/gates/dead_code.py detects the languages of the consuming repository and runs the configured per-pack tool - python: vulture (the SpecMgr precedent), dotnet: roe dead-code, java: the PMD unusedcode ruleset, js-ts: knip, lua: luacheck; SQL deferred - no viable tooling
+- [x] Make the dead-code gate blocking by default (exit 1 on a finding, no WARN mode): a consuming repository removes a finding only through explicit configuration - a per-pack whitelist/suppression (packs/python/deadcode-whitelist, the roe.json entry points and ignore globs, the knip.json ignores, the PMD suppressions); the gate tests follow the test-gates pattern (good and bad examples under tests/)
+- [x] Pin the dead-code tools in tools/versions.env (VULTURE_VERSION, ROE_VERSION, PMD_VERSION, KNIP_VERSION, LUACHECK_VERSION) and extend check-pins; every install path follows the standard's pinning rules (a pinned uvx version, a pinned dotnet tool manifest, a pinned npm package version, a digest-pinned container or a checksummed download)
+- [x] Document the dead-code gate: the recipe TXT (en/de/fr), the catalog SET entry and the README TXT variants; the per-pack suppression model and the SQL deferral go into the recipe documentation
+- [x] Add the diagrams gate: one just recipe and one CI job; the gate script renders diagrams/**/*.puml offline in the pinned PlantUML container (PLANTUML_IMAGE digest in tools/versions.env), compares the result with the committed SVGs and fails on a stale or an orphaned SVG; a repository without diagrams exits 0; render-diagrams is the builder, not a gate (the GraphMgr and SpecVwr precedent)
+- [x] Add the check-branch-flow gate: one just recipe and one pull_request_target CI job; a pull request into main must come from a release/* branch of this repository; it fails closed (exit 2) without the event context or GITHUB_TOKEN and passes for other events and for a local run (the GraphMgr precedent)
+- [x] Add the per-pack build, format and test gates for the dotnet, java and js-ts packs - the GraphMgr dotnet trio as the model (format-dotnet: dotnet format --verify-no-changes after a locked restore; build: locked restore, Release, warnings as errors; test-unit), with the toolchain each pack documents; python stays on lint-python and test-gates
+- [x] Add the optional coverage gate per pack (the SpecMgrDemo report-first model: no threshold at adoption, the threshold set from the measured baseline; JaCoCo for java, Vitest v8 for js-ts, coverage.py for python, coverlet for dotnet)
+- [x] Add the optional property-test recipes per pack (the SpecMgrDemo model: jqwik for java, fast-check for js-ts)
+- [x] Add the optional breaking-changes gate (oasdiff against the OpenAPI contract; only for a consuming repository that carries a contract - the SpecMgrDemo model)
+- [x] Add the optional mutation-test recipes per pack (the SpecMgrDemo model: PIT for java, Stryker for js-ts; nightly or manual cadence, not a per-PR gate)
+- [x] Fold the NOTICE and license-attribution check into the license-check direction (the SpecMgr model: the NOTICE lists the direct runtime dependencies; for the AGPL-family repositories)
+- [x] Extend commit-check with the optional SpecVwr rules (the feature id as the commit scope; no Co-authored-by trailer for AI assistants)
+- [x] Keep the REUSE annotation scope on the files that cannot carry a header: the packs/** annotation narrows to the pack READMEs when a pack carries a gate script (the script gets an own SPDX header); the reuse-lint recipe documentation records the rule - reuse lint stays the per-file licence check, the SPDX listing (reuse spdx) stays a release artifact
+- [x] Document the new gates: the recipe TXTs (en/de/fr), the catalog SET entries and the README TXT variants for the diagrams and check-branch-flow gates, the per-pack build/format/test gates and the adopted optional gates; every new gate script follows the test-gates pattern
+- [x] Harden make-readme: validate all three sources before copying any (the atomic build; review improvement I2 of the third feat-4 review)
+- [x] Add the verify-tools digest-branch tests (tag resolves with a matching digest, no RepoDigests, a differing digest; the no-Docker and malformed-pin skips are covered - review gap)
+- [x] Make the readme-source marker specific (a colon-terminated token or structured source metadata) and report the offending file paths on ambiguity (review code smell)
+- [x] Treat invalid UTF-8 in tools/translation-languages.txt as an unreadable config (GateError, exit 2 - the parser catches OSError but not UnicodeDecodeError; review gap)
+- [x] Narrow the drift gate's heading-table probe to ValueError instead of every Exception (an internal resolver or packaging failure should not degrade to an informational skip - review code smell)
+- [x] Reject the source language 'en' in tools/translation-languages.txt (a mandated EN variant is nonsensical - review improvement)
 - [ ] Optional: align the make-readme Design Note wording of the feat-4 plan with the implementation contract (the ambiguous source also exits 1) - the feat-4 plan is historical; fold the correction in only if the plan is edited again
 - [ ] After specmgr ships the ss spelling in the de heading table (dfch/biz.dfch.SpecMgr issue #349) and a specmgr version bump lands: switch the two retained sharp-s SOP headings ("Sicherheit und Vorsichtsmaßnahmen") in the German translations to ss and re-sync the de variant
 - [ ] Release v1.2.0 (just release 1.2.0)

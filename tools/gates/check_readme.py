@@ -10,15 +10,16 @@ compares the bytes of every copy with its source: a generated README that differ
 TXT (or is missing) breaks the rule "the README equals the document minus nothing" that the
 byte-identical build rests on.
 
-The README TXT of a language is located by the stable token `readme-source` in its
-do-not-edit HTML comment (the marker convention of phase 120; _lib.readme_sources): exactly
-one file per language may carry it.
+The README TXT of a language is located by the stable token `readme-source:` in its
+do-not-edit HTML comment (the marker convention of phase 120, made specific in feat-6
+phase 160 - decision D27; _lib.readme_sources): exactly one file per language may carry
+it.
 
 Contract: exit 0 when all three READMEs byte-match their variants; exit 1 on a mismatch or
 a missing copy; exit 2 when a source TXT cannot be read (no marker file or more than one --
-an ambiguous source cannot be compared -- or an unreadable file). Exactly one
-readme-source-marked file per language is expected under docs/txt/; a missing or ambiguous
-source is reported and the gate exits 2.
+an ambiguous source cannot be compared -- or an unreadable file; the report names the
+offending file paths). Exactly one readme-source:-marked file per language is expected
+under docs/txt/; a missing or ambiguous source is reported and the gate exits 2.
 
 Usage: uv run --frozen python tools/gates/check_readme.py [--root DIR]
   --root: the repository to check (default: this repository; the tests use fixture trees).
@@ -35,6 +36,7 @@ from _lib import (
     README_MARKER,
     GateError,
     main_wrapper,
+    readme_source_report,
     readme_sources,
 )
 
@@ -55,10 +57,7 @@ def main(argv: list[str]) -> int:
     for lang, target in README_LANGUAGES.items():
         candidates = sources[lang]
         if len(candidates) != 1:
-            print(
-                f"FAIL  {lang}: the source TXT cannot be read: {len(candidates)} README TXT candidates "
-                f"under docs/txt/{lang}/ (expected exactly one file with the `{README_MARKER}` marker)"
-            )
+            print(f"FAIL  {lang}: the source TXT cannot be read: {readme_source_report(root, lang, candidates)}")
             unreadable = True
             continue
         source = candidates[0]
@@ -79,7 +78,7 @@ def main(argv: list[str]) -> int:
     if unreadable:
         print(
             "check-readme: a source TXT is missing or ambiguous "
-            "(expected exactly one readme-source-marked file per language under docs/txt/)"
+            f"(expected exactly one file with the `{README_MARKER}` marker per language under docs/txt/)"
         )
         return EXIT_ERROR
     if mismatches:

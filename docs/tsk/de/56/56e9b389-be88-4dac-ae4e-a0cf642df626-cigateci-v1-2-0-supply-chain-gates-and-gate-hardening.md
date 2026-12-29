@@ -2,9 +2,9 @@
 classification: null
 created: '2026-12-28T18:54:39.495+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
-status: draft
+status: active
 type: tsk
-updated: '2026-12-28T22:18:16.681+01:00'
+updated: '2026-12-29T09:36:54.486+01:00'
 version: 1.0.0
 ---
 
@@ -25,31 +25,31 @@ Eigentümerentscheid vom 2026-12-28 in den Umfang gekommen: standardmäßig bloc
 Werkzeug pro Sprachpaket, SQL verschoben - die dead-code-Punkte unten tragen die
 Entscheidungen. -->
 
-- [ ] Die offenen Bereichsentscheidungen mit dem Eigentümer vor den Supply-Chain-Punkten bestätigen: Das Opt-in-Modell für vuln-scan ist entschieden (D20) - die v1.2.0-Bündelung bestätigen und ob die contracts- und architecture-Pakete jetzt kommen oder verschoben bleiben (D5-Präzedenzfall)
-- [ ] SBOM-Erzeugung zu den Sprachpaketen hinzufügen (java: cyclonedx-maven-plugin; js-ts und python: cdxgen) - TSK 8c408671 Punkt 6
-- [ ] Ein vuln-scan-Gate hinzufügen, das OSV-Scanner über die SBOM mit einem Baseline-Level-Gate laufen lässt (das SpecMgrDemo-Modell) - Opt-in gemäß D20; die verpflichtende Menge bleibt offline und universell - TSK 8c408671 Punkt 7
-- [ ] Ein optionales license-check-Gate hinzufügen, das SBOM-Lizenzen gegen eine Liste erlaubter Lizenzen vergleicht - TSK 8c408671 Punkt 8
-- [ ] Ein dead-code-Gate hinzufügen: ein just-Rezept und ein CI-Job; das Gateskript tools/gates/dead_code.py erkennt die Sprachen des konsumierenden Repositorys und führt das konfigurierte Werkzeug pro Paket aus - python: vulture (die SpecMgr-Präzedenz), dotnet: roe dead-code, java: das PMD-unusedcode-Ruleset, js-ts: knip, lua: luacheck; SQL verschoben - kein praktikables Werkzeug
-- [ ] Das dead-code-Gate standardmäßig blockierend machen (Exit 1 bei einem Befund, kein WARN-Modus): Ein konsumierendes Repository entfernt einen Befund nur durch explizite Konfiguration - eine Whitelist/Unterdrückung pro Paket (packs/python/deadcode-whitelist, die Einstiegspunkte und Ignore-Globs von roe.json, die Ignores von knip.json, die PMD-Suppressions); die Gate-Tests folgen dem test-gates-Muster (gute und schlechte Beispiele unter tests/)
-- [ ] Die dead-code-Werkzeuge in tools/versions.env pinen (VULTURE_VERSION, ROE_VERSION, PMD_VERSION, KNIP_VERSION, LUACHECK_VERSION) und check-pins erweitern; jeder Installationspfad folgt den Pin-Regeln des Standards (eine gepinnte uvx-Version, ein gepinntes dotnet-tool-Manifest, eine gepinnte npm-Paketversion, ein digest-gepinntes Container-Image oder ein Download mit Prüfsumme)
-- [ ] Das dead-code-Gate dokumentieren: das Rezept-TXT (en/de/fr), den Katalog-SET-Eintrag und die README-TXT-Varianten; das Unterdrückungsmodell pro Paket und die SQL-Verschiebung gehören in die Rezept-Dokumentation
-- [ ] Das diagrams-Gate hinzufügen: ein just-Rezept und ein CI-Job; das Gateskript rendert diagrams/**/*.puml offline im gepinnten PlantUML-Container (PLANTUML_IMAGE-Digest in tools/versions.env), vergleicht das Ergebnis mit den eingecheckten SVGs und schlägt bei einem veralteten oder verwaisten SVG fehl; ein Repository ohne Diagramme endet mit 0; render-diagrams ist der Builder, kein Gate (die Präzedenz von GraphMgr und SpecVwr)
-- [ ] Das check-branch-flow-Gate hinzufügen: ein just-Rezept und ein CI-Job mit pull_request_target; ein Pull Request nach main muss von einem release/*-Zweig dieses Repositorys kommen; es verhält sich fail-closed (Exit 2) ohne Event-Kontext oder GITHUB_TOKEN und besteht für andere Events und einen lokalen Lauf (die GraphMgr-Präzedenz)
-- [ ] Die Build-, Format- und Test-Gates pro Paket für die dotnet-, java- und js-ts-Pakete hinzufügen - das dotnet-Trio von GraphMgr als Modell (format-dotnet: dotnet format --verify-no-changes nach einem Lock-Restore; build: Lock-Restore, Release, Warnungen als Fehler; test-unit), mit der Werkzeugkette, die jedes Paket dokumentiert; python bleibt bei lint-python und test-gates
-- [ ] Das optionale coverage-Gate pro Paket hinzufügen (das SpecMgrDemo-Report-first-Modell: kein Schwellenwert bei der Übernahme, der Schwellenwert wird aus der gemessenen Baseline gesetzt; JaCoCo für java, Vitest v8 für js-ts, coverage.py für python, coverlet für dotnet)
-- [ ] Die optionalen Property-Test-Rezepte pro Paket hinzufügen (das SpecMgrDemo-Modell: jqwik für java, fast-check für js-ts)
-- [ ] Das optionale breaking-changes-Gate hinzufügen (oasdiff gegen den OpenAPI-Vertrag; nur für ein konsumierendes Repository, das einen Vertrag trägt - das SpecMgrDemo-Modell)
-- [ ] Die optionalen Mutation-Test-Rezepte pro Paket hinzufügen (das SpecMgrDemo-Modell: PIT für java, Stryker für js-ts; nächtlicher oder manueller Rhythmus, kein per-PR-Gate)
-- [ ] Die NOTICE- und Lizenz-Attributionsprüfung in die license-check-Richtung einarbeiten (das SpecMgr-Modell: die NOTICE listet die direkten Laufzeit-Abhängigkeiten; für die AGPL-Familien-Repositorys)
-- [ ] commit-check um die optionalen SpecVwr-Regeln erweitern (die Feature-id als Commit-Scope; kein Co-authored-by-Trailer für KI-Assistenten)
-- [ ] Den REUSE-Annotations-Bereich bei den Dateien halten, die keinen Header tragen können: Die packs/**-Annotation schrumpft auf die Paket-READMEs, wenn ein Paket ein Gateskript trägt (das Skript bekommt einen eigenen SPDX-Header); die reuse-lint-Rezept-Dokumentation hält die Regel fest - reuse lint bleibt die Per-Datei-Lizenzprüfung, die SPDX-Liste (reuse spdx) bleibt ein Release-Artefakt
-- [ ] Die neuen Gates dokumentieren: die Rezept-TXTs (en/de/fr), die Katalog-SET-Einträge und die README-TXT-Varianten für die diagrams- und check-branch-flow-Gates, die Build-/Format-/Test-Gates pro Paket und die übernommenen optionalen Gates; jedes neue Gateskript folgt dem test-gates-Muster
-- [ ] make-readme härten: alle drei Quellen validieren, bevor irgendeine kopiert wird (der atomare Build; Review-Verbesserung I2 des dritten feat-4-Reviews)
-- [ ] Die verify-tools-Digest-Zweigtests hinzufügen (Tag löst mit passendem Digest auf, keine RepoDigests, abweichender Digest; die no-Docker- und malformed-pin-Skips sind abgedeckt - Review-Lücke)
-- [ ] Das readme-source-Marker spezifisch machen (ein Token mit Doppeltpunkt oder strukturierte Quell-Metadaten) und bei Mehrdeutigkeit die betreffenden Dateipfade melden (Review-Code-Geruch)
-- [ ] Ungültiges UTF-8 in tools/translation-languages.txt als unlesbare Konfiguration behandeln (GateError, Exit 2 - der Parser fängt OSError, aber nicht UnicodeDecodeError; Review-Lücke)
-- [ ] Den Heading-Table-Probe des drift-Gates auf ValueError eingrenzen statt auf jede Exception (ein interner Resolver- oder Packaging-Fehler soll nicht zu einem informationellen Skip werden - Review-Code-Geruch)
-- [ ] Die Quellsprache 'en' in tools/translation-languages.txt ablehnen (eine verpflichtete EN-Variante ist unsinnig - Review-Verbesserung)
+- [x] Die offenen Bereichsentscheidungen mit dem Eigentümer vor den Supply-Chain-Punkten bestätigen: Das Opt-in-Modell für vuln-scan ist entschieden (D20) - die v1.2.0-Bündelung bestätigen und ob die contracts- und architecture-Pakete jetzt kommen oder verschoben bleiben (D5-Präzedenzfall)
+- [x] SBOM-Erzeugung zu den Sprachpaketen hinzufügen (java: cyclonedx-maven-plugin; js-ts und python: cdxgen) - TSK 8c408671 Punkt 6
+- [x] Ein vuln-scan-Gate hinzufügen, das OSV-Scanner über die SBOM mit einem Baseline-Level-Gate laufen lässt (das SpecMgrDemo-Modell) - Opt-in gemäß D20; die verpflichtende Menge bleibt offline und universell - TSK 8c408671 Punkt 7
+- [x] Ein optionales license-check-Gate hinzufügen, das SBOM-Lizenzen gegen eine Liste erlaubter Lizenzen vergleicht - TSK 8c408671 Punkt 8
+- [x] Ein dead-code-Gate hinzufügen: ein just-Rezept und ein CI-Job; das Gateskript tools/gates/dead_code.py erkennt die Sprachen des konsumierenden Repositorys und führt das konfigurierte Werkzeug pro Paket aus - python: vulture (die SpecMgr-Präzedenz), dotnet: roe dead-code, java: das PMD-unusedcode-Ruleset, js-ts: knip, lua: luacheck; SQL verschoben - kein praktikables Werkzeug
+- [x] Das dead-code-Gate standardmäßig blockierend machen (Exit 1 bei einem Befund, kein WARN-Modus): Ein konsumierendes Repository entfernt einen Befund nur durch explizite Konfiguration - eine Whitelist/Unterdrückung pro Paket (packs/python/deadcode-whitelist, die Einstiegspunkte und Ignore-Globs von roe.json, die Ignores von knip.json, die PMD-Suppressions); die Gate-Tests folgen dem test-gates-Muster (gute und schlechte Beispiele unter tests/)
+- [x] Die dead-code-Werkzeuge in tools/versions.env pinen (VULTURE_VERSION, ROE_VERSION, PMD_VERSION, KNIP_VERSION, LUACHECK_VERSION) und check-pins erweitern; jeder Installationspfad folgt den Pin-Regeln des Standards (eine gepinnte uvx-Version, ein gepinntes dotnet-tool-Manifest, eine gepinnte npm-Paketversion, ein digest-gepinntes Container-Image oder ein Download mit Prüfsumme)
+- [x] Das dead-code-Gate dokumentieren: das Rezept-TXT (en/de/fr), den Katalog-SET-Eintrag und die README-TXT-Varianten; das Unterdrückungsmodell pro Paket und die SQL-Verschiebung gehören in die Rezept-Dokumentation
+- [x] Das diagrams-Gate hinzufügen: ein just-Rezept und ein CI-Job; das Gateskript rendert diagrams/**/*.puml offline im gepinnten PlantUML-Container (PLANTUML_IMAGE-Digest in tools/versions.env), vergleicht das Ergebnis mit den eingecheckten SVGs und schlägt bei einem veralteten oder verwaisten SVG fehl; ein Repository ohne Diagramme endet mit 0; render-diagrams ist der Builder, kein Gate (die Präzedenz von GraphMgr und SpecVwr)
+- [x] Das check-branch-flow-Gate hinzufügen: ein just-Rezept und ein CI-Job mit pull_request_target; ein Pull Request nach main muss von einem release/*-Zweig dieses Repositorys kommen; es verhält sich fail-closed (Exit 2) ohne Event-Kontext oder GITHUB_TOKEN und besteht für andere Events und einen lokalen Lauf (die GraphMgr-Präzedenz)
+- [x] Die Build-, Format- und Test-Gates pro Paket für die dotnet-, java- und js-ts-Pakete hinzufügen - das dotnet-Trio von GraphMgr als Modell (format-dotnet: dotnet format --verify-no-changes nach einem Lock-Restore; build: Lock-Restore, Release, Warnungen als Fehler; test-unit), mit der Werkzeugkette, die jedes Paket dokumentiert; python bleibt bei lint-python und test-gates
+- [x] Das optionale coverage-Gate pro Paket hinzufügen (das SpecMgrDemo-Report-first-Modell: kein Schwellenwert bei der Übernahme, der Schwellenwert wird aus der gemessenen Baseline gesetzt; JaCoCo für java, Vitest v8 für js-ts, coverage.py für python, coverlet für dotnet)
+- [x] Die optionalen Property-Test-Rezepte pro Paket hinzufügen (das SpecMgrDemo-Modell: jqwik für java, fast-check für js-ts)
+- [x] Das optionale breaking-changes-Gate hinzufügen (oasdiff gegen den OpenAPI-Vertrag; nur für ein konsumierendes Repository, das einen Vertrag trägt - das SpecMgrDemo-Modell)
+- [x] Die optionalen Mutation-Test-Rezepte pro Paket hinzufügen (das SpecMgrDemo-Modell: PIT für java, Stryker für js-ts; nächtlicher oder manueller Rhythmus, kein per-PR-Gate)
+- [x] Die NOTICE- und Lizenz-Attributionsprüfung in die license-check-Richtung einarbeiten (das SpecMgr-Modell: die NOTICE listet die direkten Laufzeit-Abhängigkeiten; für die AGPL-Familien-Repositorys)
+- [x] commit-check um die optionalen SpecVwr-Regeln erweitern (die Feature-id als Commit-Scope; kein Co-authored-by-Trailer für KI-Assistenten)
+- [x] Den REUSE-Annotations-Bereich bei den Dateien halten, die keinen Header tragen können: Die packs/**-Annotation schrumpft auf die Paket-READMEs, wenn ein Paket ein Gateskript trägt (das Skript bekommt einen eigenen SPDX-Header); die reuse-lint-Rezept-Dokumentation hält die Regel fest - reuse lint bleibt die Per-Datei-Lizenzprüfung, die SPDX-Liste (reuse spdx) bleibt ein Release-Artefakt
+- [x] Die neuen Gates dokumentieren: die Rezept-TXTs (en/de/fr), die Katalog-SET-Einträge und die README-TXT-Varianten für die diagrams- und check-branch-flow-Gates, die Build-/Format-/Test-Gates pro Paket und die übernommenen optionalen Gates; jedes neue Gateskript folgt dem test-gates-Muster
+- [x] make-readme härten: alle drei Quellen validieren, bevor irgendeine kopiert wird (der atomare Build; Review-Verbesserung I2 des dritten feat-4-Reviews)
+- [x] Die verify-tools-Digest-Zweigtests hinzufügen (Tag löst mit passendem Digest auf, keine RepoDigests, abweichender Digest; die no-Docker- und malformed-pin-Skips sind abgedeckt - Review-Lücke)
+- [x] Das readme-source-Marker spezifisch machen (ein Token mit Doppeltpunkt oder strukturierte Quell-Metadaten) und bei Mehrdeutigkeit die betreffenden Dateipfade melden (Review-Code-Geruch)
+- [x] Ungültiges UTF-8 in tools/translation-languages.txt als unlesbare Konfiguration behandeln (GateError, Exit 2 - der Parser fängt OSError, aber nicht UnicodeDecodeError; Review-Lücke)
+- [x] Den Heading-Table-Probe des drift-Gates auf ValueError eingrenzen statt auf jede Exception (ein interner Resolver- oder Packaging-Fehler soll nicht zu einem informationellen Skip werden - Review-Code-Geruch)
+- [x] Die Quellsprache 'en' in tools/translation-languages.txt ablehnen (eine verpflichtete EN-Variante ist unsinnig - Review-Verbesserung)
 - [ ] Optional: die make-readme-Design-Note-Wortlaut des feat-4-Plans mit dem Implementierungsvertrag angleichen (eine mehrdeutige Quelle liefert ebenfalls 1) - der feat-4-Plan ist historisch; die Korrektur nur einarbeiten, falls der Plan erneut bearbeitet wird
 - [ ] Nachdem specmgr die ss-Schreibweise in der de-Heading-Tabelle ausliefert (dfch/biz.dfch.SpecMgr Issue #349) und ein specmgr-Versions-Bump landet: die zwei beibehaltenen sharp-s-SOP-Überschriften ("Sicherheit und Vorsichtsmaßnahmen") in den deutschen Übersetzungen auf ss umstellen und die de-Variante neu synchronisieren
 - [ ] v1.2.0 veröffentlichen (just release 1.2.0)

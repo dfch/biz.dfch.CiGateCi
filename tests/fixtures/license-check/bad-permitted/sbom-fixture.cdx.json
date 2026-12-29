@@ -1,0 +1,26 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "fixture-bad-permitted"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "gpl-pkg",
+      "version": "1.0.0",
+      "purl": "pkg:pypi/gpl-pkg@1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-3.0-only"
+          }
+        }
+      ]
+    }
+  ]
+}

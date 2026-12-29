@@ -1,0 +1,6 @@
+# The fixture baseline with the qs@6.15.1 findings of the report qs-medium.json
+# (the SpecMgrDemo baseline form: the OSV identifier, a space, the package@version).
+GHSA-4mjr-xmp4-gh2g qs@6.15.1
+GHSA-6pq8-jhm2-2vcw qs@6.15.1
+GHSA-q8mj-m7cp-5q26 qs@6.15.1
+GHSA-x5fp-wj9c-mxmx qs@6.15.1

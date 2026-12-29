@@ -2,12 +2,15 @@
 # SPDX-FileCopyrightText: 2026 Ronald Rink, d-fens GmbH, https://d-fens.ch
 
 """check-translation-coverage on good and bad fixture trees (feat-4-v1-1-0-betterleaks-
-gate-documentation, REQ-009, task 160.140): a complete tree passes without findings, a
-missing mandated variant warns and fails --strict, an orphan variant warns in any
-language (the de and an it fixture variant), duplicate documents warn (the first one
-wins), and the operational failures - a missing config, a malformed config line, an empty
-tree - are errors. The gate is pure git enumeration: no uvx skip marker is needed, the
-whole file runs offline, and the last test pins that no tool process ever starts."""
+gate-documentation, REQ-009, task 160.140; feat-6-gate-improvement-1-2-0, task 160.130):
+a complete tree passes without findings, a missing mandated variant warns and fails
+--strict, an orphan variant warns in any language (the de and an it fixture variant),
+duplicate documents warn (the first one wins), and the operational failures - a missing
+config, a malformed config line, invalid UTF-8 in the config, a config that mandates the
+source language 'en', an empty tree - are errors (GateError, exit 2: the config contract,
+the read_versions precedent). The gate is pure git enumeration: no uvx skip marker is
+needed, the whole file runs offline, and the last test pins that no tool process ever
+starts."""
 
 from pathlib import Path
 
@@ -68,6 +71,25 @@ def test_missing_config_is_an_error():
 def test_malformed_config_line_is_an_error():
     with pytest.raises(GateError):
         check_translation_coverage.main(["--root", str(FIXTURES / "malformed")])
+
+
+def test_invalid_utf8_config_is_an_error(tmp_path):
+    """Task 160.130: invalid UTF-8 in the config is an unreadable file (a
+    UnicodeDecodeError, not an OSError) - a GateError, exit 2, the house config
+    contract. The bad example is built at runtime (the seeded-bad-example precedent):
+    invalid bytes are never a file of this repository. The bytes carry no SPDX tag -
+    the gate fails at the decode step, before any line is parsed."""
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "tools" / "translation-languages.txt").write_bytes(b"# de\n\xff\xfe\n")
+    with pytest.raises(GateError, match="cannot read"):
+        check_translation_coverage.main(["--root", str(tmp_path)])
+
+
+def test_source_language_in_config_is_an_error():
+    """Task 160.130: the source language 'en' cannot be a mandated variant language
+    (a mandated EN variant is nonsensical) - a GateError, exit 2."""
+    with pytest.raises(GateError, match="source language"):
+        check_translation_coverage.main(["--root", str(FIXTURES / "source-language")])
 
 
 def test_empty_tree_is_an_error():

@@ -1,0 +1,8 @@
+# The fixture of the python pack (feat-6-gate-improvement-1-2-0, task 120.100): a
+# project without dependencies - cdxgen makes an SBOM with no component, and the run
+# needs no network.
+[project]
+name = "fixture-python-only"
+version = "1.0.0"
+requires-python = ">=3.14"
+dependencies = []

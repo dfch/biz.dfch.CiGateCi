@@ -4,7 +4,7 @@ created: '2026-12-27T20:42:06.278+01:00'
 id: acf6bf2c-3863-4884-b951-fc65b509c10d
 status: draft
 type: sop
-updated: '2026-12-27T20:42:15.808+01:00'
+updated: '2026-12-29T10:45:11.719+01:00'
 version: 1.1.0
 ---
 
@@ -77,7 +77,9 @@ définir les versions de l'interpréteur et de la chaîne d'outils dans
 ### Step 3: aligner les versions
 
 Définir `tools/versions.env` sur l'ensemble recommandé de la TXT de la table de versions
-et exécuter `just check-pins` jusqu'à ce qu'il passe.
+- l'ensemble complet v1.2.0 : les 26 clés que `check-pins` exige (les neuf de l'ensemble
+v1.1.0 plus les 17 épinglages v1.2.0 de feat-6, décisions D23-D26) - et exécuter
+`just check-pins` jusqu'à ce qu'il passe.
 
 ### Step 4: repository existant - migrer
 
@@ -118,6 +120,14 @@ d'outils recommandées sont dans la TXT de la table de versions qui accompagne l
 standard de gate CI.
 
 ## Mises à jour
+
+### 2026-12-29 09:44:31.185+00:00 - L'ensemble de versions de la v1.2.0
+
+Step 3 nomme l'ensemble complet v1.2.0 : la TXT de la table de versions et
+`tools/versions.env` portent les 26 clés que `check-pins` exige (les neuf de l'ensemble
+v1.1.0 plus les 17 épinglages v1.2.0 de feat-6, décisions D23-D26) ; le tour de
+correction de la revue feat-6 (constat E1) a aligné la TXT sur le fichier, un adoptant
+qui suit cette SOP passe `check-pins`.
 
 ### 2026-12-27 15:45:50.752+00:00 - Créé
 

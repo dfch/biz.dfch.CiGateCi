@@ -10,6 +10,27 @@ pre-commit's pygrep does: `--multiline` searches the whole message with re.MULTI
 re.DOTALL, and `--negate` fails a message that does not match. Other args stop the gate
 (exit 2), so that the hook and the gate cannot drift apart.
 
+The OPTIONAL SpecVwr rules (feat-6-gate-improvement-1-2-0, task 150.140; decision D26):
+a consuming repository enables them with the config file
+tools/commit/specvwr-rules.yaml, discovered from the working directory; a repository
+without the file runs the conventional-commit rule only (the default). The config has
+two optional keys, one per rule:
+
+  * feature_id: <the feature id of the repository> - the feature-id-scope rule (the
+    SpecVwr rule "the feature id as the commit scope"): every checked subject must be
+    `type(<feature_id>)!: subject` (the SpecVwr hook entry with the feature id of the
+    repository; a commit without a scope does not pass);
+  * ai_assistant_names: [<names>] - the no-ai-co-author rule (the SpecVwr rule "no
+    Co-authored-by trailer for AI assistants"): a message fails when a line is a
+    Co-authored-by trailer that names one of the names (case-insensitive, as the
+    SpecVwr hook; git and GitHub read trailer names without regard to case). Other
+    co-authors and other mentions are not blocked.
+
+An unknown key stops the gate (exit 2): the config is checked like the other configs of
+the standard. The two rules are applied to every checked commit, after the
+conventional-commit rule; a commit that fails any of them is reported with the names of
+the rules it fails.
+
 Merge commits are skipped (`git rev-list --no-merges`): GitHub writes their messages
 ("Merge pull request #N ...") and they do not follow Conventional Commits. The range is
 resolved first, so an unknown commit (for example after a force push) fails the gate.
@@ -39,7 +60,10 @@ The range:
   (exit 2; fail closed), and so does a base or head commit that is not in the clone;
 * else `origin/dev..HEAD`.
 
-A range with no commit left to check passes, with a message.
+A range with no commit left to check passes, with a message. The SpecVwr config is read
+and checked before the range (decision D31, review fix C4): an empty range hides neither a
+broken config nor an unknown key, and an empty `ai_assistant_names` list is a config error
+(the rule would be silently disabled although the message demands a non-empty list).
 
 Usage: uv run --frozen python tools/gates/commit_check.py [range] [--config FILE]
 """
@@ -66,6 +90,17 @@ REMOTE_PREFIX = "refs/remotes/origin/"
 # The pygrep args that this script implements.
 SUPPORTED_ARGS = {"--multiline", "--negate", "--ignore-case"}
 
+# The optional SpecVwr rules (feat-6, task 150.140; decision D26): the config file of a
+# repository, discovered from the working directory; without the file the rules are
+# disabled (the default). The keys, one per rule: feature_id (the feature-id-scope
+# rule) and ai_assistant_names (the no-ai-co-author rule).
+SPECVWR_CONFIG = Path("tools") / "commit" / "specvwr-rules.yaml"
+# The Conventional Commit types of the SpecVwr hook (the same list the conventional
+# commit hook of the standard uses).
+COMMIT_TYPES = "feat|fix|docs|chore|ci|build|refactor|test|perf|style|revert"
+FEATURE_ID_SHAPE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+AI_NAME_SHAPE = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
+
 
 class HookRule:
     """The rule of a pygrep commit-msg hook: a pattern and whether a match passes or fails."""
@@ -86,6 +121,89 @@ class HookRule:
         """Return True if pre-commit's pygrep hook would pass the message."""
         found = self.pattern.search(message) is not None
         return found if self.negate else not found
+
+
+class SpecVwrRules:
+    """The optional SpecVwr rules of a repository (tools/commit/specvwr-rules.yaml).
+
+    A rule is enabled by its key in the config: feature_id enables the feature-id-scope
+    rule (the subject must be `type(<feature_id>)!: subject`, the SpecVwr hook entry
+    with the feature id of the repository), ai_assistant_names enables the
+    no-ai-co-author rule (a Co-authored-by trailer that names an AI assistant fails the
+    message). Without the config file no rule is enabled.
+    """
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self.feature_id: str | None = None
+        self.scope_pattern: re.Pattern[str] | None = None
+        self.trailer_pattern: re.Pattern[str] | None = None
+        data = load_yaml(path)
+        if data is None:
+            data = {}
+        if not isinstance(data, dict):
+            raise GateError(f"{path}: the config is not a YAML mapping")
+        unknown = set(data) - {"feature_id", "ai_assistant_names"}
+        if unknown:
+            raise GateError(
+                f"{path}: unknown key(s) {sorted(unknown)}; the config has the keys feature_id and ai_assistant_names"
+            )
+        feature_id = data.get("feature_id")
+        if feature_id is not None:
+            if not isinstance(feature_id, str) or not FEATURE_ID_SHAPE.fullmatch(feature_id):
+                raise GateError(
+                    f"{path}: feature_id is {feature_id!r}; it is the feature id of the repository as a plain token "
+                    "(for example feat-6)"
+                )
+            self.feature_id = feature_id
+            # The SpecVwr hook entry, with the feature id of the repository (the hook
+            # uses --multiline; \A anchors the subject, and the pattern does not cross
+            # a line, so re.MULTILINE carries the same semantics).
+            self.scope_pattern = re.compile(rf"\A({COMMIT_TYPES})\({re.escape(feature_id)}\)!?: \S", re.MULTILINE)
+        names = data.get("ai_assistant_names")
+        if names is not None:
+            # Decision D31 (review fix C4): an empty list is a config error - the rule
+            # would be silently disabled although the message demands a non-empty list.
+            # The absent key (None) disables the rule; `[]` does not.
+            if (
+                not isinstance(names, list)
+                or not names
+                or not all(isinstance(name, str) and AI_NAME_SHAPE.fullmatch(name) for name in names)
+            ):
+                raise GateError(
+                    f"{path}: ai_assistant_names is {names!r}; it is a non-empty list of plain names (for example "
+                    "[claude, anthropic], the set of the SpecVwr hook)"
+                )
+            # The SpecVwr hook entry (its hook has no --multiline: pre-commit's pygrep
+            # searches the message line by line; with re.MULTILINE the `^` matches the
+            # start of every line, which is the same check for this pattern).
+            alternatives = "|".join(re.escape(name) for name in names)
+            self.trailer_pattern = re.compile(
+                rf"^\s*co-authored-by:.*\b({alternatives})\b", re.IGNORECASE | re.MULTILINE
+            )
+
+    def failures(self, message: str) -> list[str]:
+        """The names of the optional rules the message fails (empty: it passes all)."""
+        failures: list[str] = []
+        if self.scope_pattern is not None and not self.scope_pattern.search(message):
+            failures.append(
+                f"feature-id-scope (the subject must be `type({self.feature_id})!: subject`; the feature id as "
+                "the commit scope - SpecVwr)"
+            )
+        if self.trailer_pattern is not None and self.trailer_pattern.search(message):
+            failures.append(
+                "no-ai-co-author (a Co-authored-by trailer names an AI assistant - SpecVwr blocks it; the "
+                "names come from tools/commit/specvwr-rules.yaml)"
+            )
+        return failures
+
+
+def read_specvwr_rules(cwd: Path) -> SpecVwrRules | None:
+    """Read the optional SpecVwr rules of the repository, or None when it has no config file."""
+    path = cwd / SPECVWR_CONFIG
+    if not path.is_file():
+        return None
+    return SpecVwrRules(path)
 
 
 def read_rule(config: Path) -> HookRule:
@@ -229,25 +347,47 @@ def main(argv: list[str]) -> int:
     print(f"commit-check: protected refs (their commits are skipped): {names}")
     shas = commits(revision_range, cwd, protected)
     print(f"commit-check: range {revision_range}, {len(shas)} non-merge commit(s) not on a protected branch")
+    # Decision D31 (review fix C4): the SpecVwr config is read and checked BEFORE the
+    # empty-range early-return - an empty range must not hide a broken or an unknown-key
+    # config; the config is the decision of the repository, not of the range.
+    specvwr = read_specvwr_rules(cwd)
+    if specvwr is not None:
+        enabled = []
+        if specvwr.feature_id is not None:
+            enabled.append(f"feature-id-scope ({specvwr.feature_id})")
+        if specvwr.trailer_pattern is not None:
+            enabled.append("no-ai-co-author")
+        print(f"commit-check: optional SpecVwr rules from {SPECVWR_CONFIG}: {', '.join(enabled) or 'none enabled'}")
+    else:
+        print(f"commit-check: no {SPECVWR_CONFIG}; the optional SpecVwr rules are disabled (the default)")
     if not shas:
         print("commit-check: nothing to check; every commit of the range is already on a protected branch")
         print("checked: 0, failed: 0")
         return EXIT_PASS
     failed = 0
+    specvwr_failed = False
     for sha in shas:
         message = message_of(sha, cwd)
         subject = message.splitlines()[0] if message else ""
-        if rule.passes(message):
+        optional = specvwr.failures(message) if specvwr is not None else []
+        if rule.passes(message) and not optional:
             print(f"ok    {sha[:12]} {subject}")
         else:
-            print(f"FAIL  {sha[:12]} {subject}")
+            detail = f" ({'; '.join(optional)})" if optional else ""
+            print(f"FAIL  {sha[:12]} {subject}{detail}")
             failed += 1
+            specvwr_failed = specvwr_failed or bool(optional)
     print(f"checked: {len(shas)}, failed: {failed}")
     if failed:
         print(
             "A subject must be `type(scope)!: subject` or `type: subject` "
             "(.pre-commit-config.yaml, hook conventional-commit)."
         )
+        if specvwr_failed:
+            print(
+                f"The optional SpecVwr rules of {SPECVWR_CONFIG} failed a commit: the feature id as the commit "
+                "scope and/or no Co-authored-by trailer for AI assistants (decision D26)."
+            )
         return EXIT_FAIL
     return EXIT_PASS
 

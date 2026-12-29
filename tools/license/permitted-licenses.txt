@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Ronald Rink, d-fens GmbH, https://d-fens.ch
+
+# The permitted licences of the license-check gate (feat-6-gate-improvement-1-2-0,
+# task 120.120; the SpecMgrDemo model, tools/license/permitted-licenses.txt). The seed
+# is the estate's permissive default set; the list is per-repo configuration: every
+# consuming repository adjusts it (an entry added or removed needs the reason in the
+# commit that changes it).
+#
+# Format: one SPDX licence, or one `licence WITH exception`, on each line. A line that
+# starts with # and an empty line are not entries. An expression with OR, AND or
+# parentheses is not an entry: the gate evaluates the SBOM expressions with the entries
+# of this list (OR: one alternative permitted is enough; AND: all parts must be
+# permitted; `X WITH Y`: one entry as a whole). The gate (the library
+# license-expression) writes a deprecated identifier in its current form, so
+# `LGPL-3.0` is the same as `LGPL-3.0-only`.
+
+MIT
+Apache-2.0
+BSD-2-Clause
+BSD-3-Clause
+ISC
+0BSD
+Unlicense
+CC0-1.0
+Python-2.0

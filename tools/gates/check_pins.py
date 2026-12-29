@@ -9,7 +9,8 @@ this gate compares the files that cannot read it. It reports a finding for each 
 
 tools/versions.env
   * a required key is missing; a *_VERSION is not an exact version (1.2 or 1.2.3); an
-    *_IMAGE is not `<name>:<tag>@sha256:<64 hex>`.
+    *_IMAGE is not `<name>:<tag>@sha256:<64 hex>`; a *_SHA256 is not a sha256 value
+    (64 lower case hexadecimal characters).
 
 Files that repeat a version (each must exist)
   * .python-version: the version is not PYTHON_VERSION;
@@ -70,10 +71,47 @@ REQUIRED_KEYS = (
     "ZIZMOR_VERSION",
     "ACTIONLINT_IMAGE",
     "BETTERLEAKS_IMAGE",
+    # The supply-chain gates (feat-6-gate-improvement-1-2-0, phase 120; opt-in per D20):
+    # the SBOM generator cdxgen and the vulnerability scanner OSV-Scanner (the
+    # checksummed download; the SpecMgrDemo model).
+    "CDXGEN_VERSION",
+    "OSV_SCANNER_VERSION",
+    "OSV_SCANNER_SHA256",
+    # The java-pack SBOM plugin pin (feat-6, phase 120). D23(d) kept it out of this
+    # list (the python-only repositories do not need it); phase 130 makes every key of
+    # the full standard set required - the same treatment as the dead-code pins below
+    # (decision D24).
+    "CYCLONEDX_MAVEN_PLUGIN_VERSION",
+    # The dead-code gate (feat-6-gate-improvement-1-2-0, phase 130): the five tool
+    # pins and the two checksums of the checksummed downloads (the OSV-Scanner
+    # pattern: a checksummed download pins the version and the sha256).
+    "VULTURE_VERSION",
+    "ROE_VERSION",
+    "PMD_VERSION",
+    "PMD_SHA256",
+    "KNIP_VERSION",
+    "LUACHECK_VERSION",
+    "LUACHECK_SHA256",
+    # The diagrams gate (feat-6-gate-improvement-1-2-0, phase 140): the PlantUML
+    # renderer of the gate, a digest-pinned container (the ACTIONLINT_IMAGE form).
+    "PLANTUML_IMAGE",
+    # The optional Tier 2 gates (feat-6-gate-improvement-1-2-0, phase 150; decision
+    # D26): oasdiff (the checksummed download of the breaking-changes gate, the
+    # OSV-Scanner pattern), coverage.py (the pinned coverage.py version of the python
+    # coverage gate, run by `uv run --frozen --with coverage==<pin>` in the project
+    # environment - NOT uvx; the vulture pattern pins a uvx invocation) and the two
+    # Maven plugins of the java coverage/mutation gates (the
+    # CYCLONEDX_MAVEN_PLUGIN_VERSION pattern).
+    "OASDIFF_VERSION",
+    "OASDIFF_SHA256",
+    "COVERAGE_VERSION",
+    "JACOCO_VERSION",
+    "PIT_VERSION",
 )
 EXACT_VERSION = re.compile(r"[0-9]+(?:\.[0-9]+){1,3}")
 DIGEST = r"@sha256:[0-9a-f]{64}"
 PINNED_IMAGE = re.compile(r"[a-z0-9][a-z0-9._/-]*:[A-Za-z0-9_][A-Za-z0-9._-]*" + DIGEST)
+SHA256_VALUE = re.compile(r"[0-9a-f]{64}")
 
 # The setup actions: input -> ("version", <key of tools/versions.env>) or ("file", <path>).
 # Each action needs one of its inputs (an action without a version installs the latest).
@@ -131,6 +169,10 @@ def check_versions(versions: dict[str, str]) -> list[str]:
             problems.append(f"{VERSIONS_FILE}: {key}={value} is not an exact version")
         if key.endswith("_IMAGE") and not PINNED_IMAGE.fullmatch(value):
             problems.append(f"{VERSIONS_FILE}: {key}={value} is not `<name>:<tag>@sha256:<64 hex>`")
+        if key.endswith("_SHA256") and not SHA256_VALUE.fullmatch(value):
+            problems.append(
+                f"{VERSIONS_FILE}: {key}={value} is not a sha256 value (64 lower case hexadecimal characters)"
+            )
     return problems
 
 
