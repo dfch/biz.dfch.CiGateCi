@@ -4,7 +4,7 @@ created: '2026-12-27T20:39:54.848+01:00'
 id: 58d81483-dcb0-439b-ac3c-b047dc272131
 status: draft
 type: txt
-updated: '2026-12-28T06:34:28.375+01:00'
+updated: '2026-12-29T09:33:59.070+01:00'
 version: 1.0.0
 ---
 
@@ -43,7 +43,7 @@ Digest, heruntergeladene Binaries nach Checksumme. Die CI prüft ihr Setup selbs
 | `packs/` | Sprachpakete: python, dotnet, java, js-ts, sql; lua (Referenz); cpp (zurückgestellt) |
 | `.github/workflows/` | Die CI: ein Job pro Gate |
 | `.github/actions/setup/` | Die composite Setup-Action (uv + just, gepinnt) |
-| `docs/` | Nur SpecMgr-Dokumente: die zwei SOPs, das Versionstabelle-TXT, die TSK, die 19 Rezept-TXTs, der Katalog-SET und das README-TXT |
+| `docs/` | Nur SpecMgr-Dokumente: die zwei SOPs, das Versionstabelle-TXT, die TSK, die 44 Rezept-TXTs, der Katalog-SET und das README-TXT |
 | `.specmgr/feat/` | Die Feature-Pläne |
 | `README.md`, `README.de.md`, `README.fr.md` | Erzeugt aus den README-TXT-Varianten: byte-identische Vollkopien (Entscheidung D18) |
 
@@ -95,10 +95,27 @@ Diagnose mit umgebungsabhängigen Ergebnissen (sie beweist die installierten
 Tool-Versionen gegen `tools/versions.env`); sie ist nicht Teil des lokalen Laufs - ihr
 CI-Job beweist sie.
 
+Die Ergänzungen aus v1.2.0 laufen genauso - ein Rezept pro Gate, die Job-ID ist der
+Gate-Name: `dead-code` (die per-Paket-Dead-Code-Tools, blocking by default), `diagrams`
+(die committeten SVG-Renders; ein Repository ohne Diagramme besteht),
+`check-branch-flow` (ein Pull-Request nach main kommt von einem `release/*`-Branch;
+lokale Läufe bestehen), die neun paketweisen Trio-Rezepte
+(`format-`/`build-`/`test-dotnet`, `-java`, `-js-ts`), die vier Coverage-Rezepte
+(`coverage-python`, `coverage-java`, `coverage-js-ts`, `coverage-dotnet` -
+report-first, kein Schwellenwert bei der Adoption) und `breaking-changes` (der
+OpenAPI-Vertrag; nur wo ein Vertrag existiert). Ein per-Paket-Gate besteht leerlaufend mit
+einer informationalen Zeile, wenn das Repository kein Projekt seines Pakets trägt (dieses
+Repository ist python-only). Die Supply-Chain-Rezepte `sbom` (der Builder), `vuln-scan`
+und `license-check` sind opt-in gemäß Entscheidung D20 und brauchen das Netzwerk;
+`render-diagrams` ist der Builder des diagrams-Gates; `property-test-java`,
+`property-test-js-ts`, `mutation-java` und `mutation-js-ts` sind opt-in-Rezepte auf
+nächtlicher oder maneller Kadenz - keiner der Builder und der opt-in-Rezepte hat einen
+eigenen CI-Job.
+
 ## Catalog
 
 Die rezeptscharfe Referenz - Zweck, Befehl, Parameter, Exit-Codes, Befund-Interpretation
-und Fix sowie die CI-Job-Zuordnung der 19 öffentlichen Rezepte - ist der Katalog-SET:
+und Fix sowie die CI-Job-Zuordnung der 44 öffentlichen Rezepte - ist der Katalog-SET:
 
 SET 45ec586c-36ab-4c44-b2cb-dc7d79ba5bd7: CI Gate Catalog
 
@@ -127,6 +144,13 @@ MIT. Siehe `LICENSE`, `LICENSES/MIT.txt` und `REUSE.toml`.
 ## Aktualisierungen
 
 <!-- Neuester Eintrag zuerst -- neue Einträge direkt unter diesem Kommentar einfügen. -->
+
+### 2026-12-29 08:34:00.000+00:00 - Der Rezept-Satz von v1.2.0
+
+Der "running the gates"-Quickstart trägt die Gates aus v1.2.0 (das Supply-Chain-Trio,
+dead-code, diagrams, check-branch-flow, die paketweisen Trio-Rezepte, die Coverage-Rezepte,
+breaking-changes und die opt-in property/mutation-Rezepte); der Katalog-Abschnitt und die
+Layout-Zeilen zählen die 44 öffentlichen Rezepte (feat-6, task 170.120).
 
 ### 2026-12-27 19:31:00.000+00:00 - Erstellt
 

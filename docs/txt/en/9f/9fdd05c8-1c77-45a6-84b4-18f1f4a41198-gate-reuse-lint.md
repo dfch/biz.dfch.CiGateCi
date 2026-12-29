@@ -4,7 +4,7 @@ created: '2026-12-27T20:30:08.482+01:00'
 id: 9fdd05c8-1c77-45a6-84b4-18f1f4a41198
 status: draft
 type: txt
-updated: '2026-12-27T20:30:08.482+01:00'
+updated: '2026-12-29T09:34:07.078+01:00'
 version: 1.0.0
 ---
 
@@ -17,6 +17,13 @@ REUSE_VERSION (tools/versions.env) with uvx and the charset-normalizer extra, so
 is needed. reuse skips the files that .gitignore ignores and lists the files of untracked
 folders, so a local run also checks new files before their commit (and can report build
 output inside a new, untracked folder; it is gone once the folder is tracked).
+
+The annotation scope stays on the files that cannot carry a header (feat-6, REQ-009): reuse
+lint stays the per-file licence check, and the SPDX listing (`reuse spdx`) stays a release
+artifact - not a gate input. The packs/** annotation narrows to the pack READMEs when a pack
+carries a gate script: the script gets an own SPDX header. The condition holds since
+packs/python carries the dead-code whitelist packs/python/deadcode-whitelist/whitelist.py,
+which carries its own header; the annotation covers packs/*/README.md.
 
 ## Command
 
@@ -56,6 +63,13 @@ belongs to the mandatory gate set.
 ## Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+### 2026-12-29 08:34:00.000+00:00 - The REUSE annotation scope rule
+
+The packs/** narrowing rule of REQ-009 recorded: the annotation narrows to the pack READMEs
+when a pack carries a gate script and the script gets an own SPDX header; reuse lint stays
+the per-file licence check and the SPDX listing (reuse spdx) stays a release artifact
+(feat-6, task 170.120).
 
 ### 2026-12-27 19:31:00.000+00:00 - Created
 

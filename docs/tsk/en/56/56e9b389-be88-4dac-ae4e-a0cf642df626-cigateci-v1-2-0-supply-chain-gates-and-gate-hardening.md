@@ -4,7 +4,7 @@ created: '2026-12-28T18:54:25.770+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
 status: active
 type: tsk
-updated: '2026-12-29T09:17:41.043+01:00'
+updated: '2026-12-29T09:36:53.494+01:00'
 version: 1.0.0
 ---
 
@@ -30,7 +30,7 @@ items below carry the decisions. -->
 - [x] Add the dead-code gate: one just recipe and one CI job; the gate script tools/gates/dead_code.py detects the languages of the consuming repository and runs the configured per-pack tool - python: vulture (the SpecMgr precedent), dotnet: roe dead-code, java: the PMD unusedcode ruleset, js-ts: knip, lua: luacheck; SQL deferred - no viable tooling
 - [x] Make the dead-code gate blocking by default (exit 1 on a finding, no WARN mode): a consuming repository removes a finding only through explicit configuration - a per-pack whitelist/suppression (packs/python/deadcode-whitelist, the roe.json entry points and ignore globs, the knip.json ignores, the PMD suppressions); the gate tests follow the test-gates pattern (good and bad examples under tests/)
 - [x] Pin the dead-code tools in tools/versions.env (VULTURE_VERSION, ROE_VERSION, PMD_VERSION, KNIP_VERSION, LUACHECK_VERSION) and extend check-pins; every install path follows the standard's pinning rules (a pinned uvx version, a pinned dotnet tool manifest, a pinned npm package version, a digest-pinned container or a checksummed download)
-- [ ] Document the dead-code gate: the recipe TXT (en/de/fr), the catalog SET entry and the README TXT variants; the per-pack suppression model and the SQL deferral go into the recipe documentation
+- [x] Document the dead-code gate: the recipe TXT (en/de/fr), the catalog SET entry and the README TXT variants; the per-pack suppression model and the SQL deferral go into the recipe documentation
 - [x] Add the diagrams gate: one just recipe and one CI job; the gate script renders diagrams/**/*.puml offline in the pinned PlantUML container (PLANTUML_IMAGE digest in tools/versions.env), compares the result with the committed SVGs and fails on a stale or an orphaned SVG; a repository without diagrams exits 0; render-diagrams is the builder, not a gate (the GraphMgr and SpecVwr precedent)
 - [x] Add the check-branch-flow gate: one just recipe and one pull_request_target CI job; a pull request into main must come from a release/* branch of this repository; it fails closed (exit 2) without the event context or GITHUB_TOKEN and passes for other events and for a local run (the GraphMgr precedent)
 - [x] Add the per-pack build, format and test gates for the dotnet, java and js-ts packs - the GraphMgr dotnet trio as the model (format-dotnet: dotnet format --verify-no-changes after a locked restore; build: locked restore, Release, warnings as errors; test-unit), with the toolchain each pack documents; python stays on lint-python and test-gates
@@ -40,8 +40,8 @@ items below carry the decisions. -->
 - [x] Add the optional mutation-test recipes per pack (the SpecMgrDemo model: PIT for java, Stryker for js-ts; nightly or manual cadence, not a per-PR gate)
 - [x] Fold the NOTICE and license-attribution check into the license-check direction (the SpecMgr model: the NOTICE lists the direct runtime dependencies; for the AGPL-family repositories)
 - [x] Extend commit-check with the optional SpecVwr rules (the feature id as the commit scope; no Co-authored-by trailer for AI assistants)
-- [ ] Keep the REUSE annotation scope on the files that cannot carry a header: the packs/** annotation narrows to the pack READMEs when a pack carries a gate script (the script gets an own SPDX header); the reuse-lint recipe documentation records the rule - reuse lint stays the per-file licence check, the SPDX listing (reuse spdx) stays a release artifact
-- [ ] Document the new gates: the recipe TXTs (en/de/fr), the catalog SET entries and the README TXT variants for the diagrams and check-branch-flow gates, the per-pack build/format/test gates and the adopted optional gates; every new gate script follows the test-gates pattern
+- [x] Keep the REUSE annotation scope on the files that cannot carry a header: the packs/** annotation narrows to the pack READMEs when a pack carries a gate script (the script gets an own SPDX header); the reuse-lint recipe documentation records the rule - reuse lint stays the per-file licence check, the SPDX listing (reuse spdx) stays a release artifact
+- [x] Document the new gates: the recipe TXTs (en/de/fr), the catalog SET entries and the README TXT variants for the diagrams and check-branch-flow gates, the per-pack build/format/test gates and the adopted optional gates; every new gate script follows the test-gates pattern
 - [x] Harden make-readme: validate all three sources before copying any (the atomic build; review improvement I2 of the third feat-4 review)
 - [x] Add the verify-tools digest-branch tests (tag resolves with a matching digest, no RepoDigests, a differing digest; the no-Docker and malformed-pin skips are covered - review gap)
 - [x] Make the readme-source marker specific (a colon-terminated token or structured source metadata) and report the offending file paths on ambiguity (review code smell)

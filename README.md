@@ -4,7 +4,7 @@ created: '2026-12-27T20:30:47.684+01:00'
 id: 58d81483-dcb0-439b-ac3c-b047dc272131
 status: draft
 type: txt
-updated: '2026-12-28T06:34:28.070+01:00'
+updated: '2026-12-29T09:33:50.951+01:00'
 version: 1.0.0
 ---
 
@@ -41,7 +41,7 @@ containers by digest, downloaded binaries by checksum. The CI setup gates itself
 | `packs/` | Language packs: python, dotnet, java, js-ts, sql; lua (reference); cpp (deferred) |
 | `.github/workflows/` | The CI: one job per gate |
 | `.github/actions/setup/` | The composite setup action (uv + just, pinned) |
-| `docs/` | SpecMgr documents only: the two SOPs, the version-table TXT, the TSK, the 19 recipe TXTs, the catalog SET and the README TXT |
+| `docs/` | SpecMgr documents only: the two SOPs, the version-table TXT, the TSK, the 44 recipe TXTs, the catalog SET and the README TXT |
 | `.specmgr/feat/` | The feature plans |
 | `README.md`, `README.de.md`, `README.fr.md` | Generated from the README TXT variants: byte-identical full copies (decision D18) |
 
@@ -90,10 +90,24 @@ variants, `just check-readme` verifies that the committed copies byte-match them
 tool versions against `tools/versions.env`); it is not part of the local run - its CI job
 proves it.
 
+The v1.2.0 additions run the same way - one recipe per gate, the job id is the gate name:
+`dead-code` (the per-pack dead-code tools, blocking by default), `diagrams` (the committed
+SVG renders; a repository without diagrams passes), `check-branch-flow` (a pull request into
+main comes from a `release/*` branch; local runs pass), the nine per-pack trio recipes
+(`format-`/`build-`/`test-dotnet`, `-java`, `-js-ts`), the four coverage recipes
+(`coverage-python`, `coverage-java`, `coverage-js-ts`, `coverage-dotnet` - report-first, no
+threshold at adoption) and `breaking-changes` (the OpenAPI contract; only where a contract
+exists). A per-pack gate passes vacuously with an informational line when the repository
+carries no project of its pack (this repository is python-only). The supply-chain recipes
+`sbom` (the builder), `vuln-scan` and `license-check` are opt-in per decision D20 and need
+the network; `render-diagrams` is the builder of the diagrams gate; `property-test-java`,
+`property-test-js-ts`, `mutation-java` and `mutation-js-ts` are opt-in recipes on a nightly
+or manual cadence - none of the builders and the opt-in recipes has a CI job of its own.
+
 ## Catalog
 
 The per-recipe reference - purpose, command, parameters, exit codes, finding interpretation
-and fix, and the CI job mapping of each of the 19 public recipes - is the catalog SET:
+and fix, and the CI job mapping of each of the 44 public recipes - is the catalog SET:
 
 SET 45ec586c-36ab-4c44-b2cb-dc7d79ba5bd7: CI Gate Catalog
 
@@ -121,6 +135,13 @@ MIT. See `LICENSE`, `LICENSES/MIT.txt` and `REUSE.toml`.
 ## Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+### 2026-12-29 08:34:00.000+00:00 - The v1.2.0 recipe set
+
+The running-the-gates quickstart carries the v1.2.0 gates (the supply-chain trio, dead-code,
+diagrams, check-branch-flow, the per-pack trio recipes, the coverage recipes,
+breaking-changes and the opt-in property/mutation recipes); the catalog section and the
+layout rows count the 44 public recipes (feat-6, task 170.120).
 
 ### 2026-12-27 19:31:00.000+00:00 - Created
 
