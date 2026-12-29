@@ -2,9 +2,9 @@
 classification: null
 created: '2026-12-28T18:54:39.626+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
-status: active
+status: done
 type: tsk
-updated: '2026-12-29T09:36:55.410+01:00'
+updated: '2026-12-29T22:30:23.630+01:00'
 version: 1.0.0
 ---
 
@@ -51,11 +51,15 @@ reporté - les points dead-code ci-dessous portent les décisions. -->
 - [x] Rejeter la langue source 'en' dans tools/translation-languages.txt (une variante EN obligatoire est nonsensée - amélioration de review)
 - [ ] Optionnel : aligner la formulation de la Design Note make-readme du plan feat-4 avec le contrat d'implémentation (une source ambiguë sort aussi 1) - le plan feat-4 est historique ; n'intégrer la correction que si le plan est éditoré à nouveau
 - [ ] Après la livraison de l'orthographe ss par specmgr dans sa table de headings (dfch/biz.dfch.SpecMgr issue #349) et l'arrivée d'un bump de version specmgr : basculer vers ss les deux headings SOP allemands conservés avec sharp s (« Sicherheit und Vorsichtsmaßnahmen ») dans les traductions allemandes, et re-synchroniser la variante allemande
-- [ ] Publier v1.2.0 (just release 1.2.0)
+- [x] Publier v1.2.0 (just release 1.2.0)
 
 ## Mises à jour récentes
 
 <!-- Entrée la plus récente d'abord -- insérer les nouvelles entrées directement sous ce commentaire. -->
+
+### 2026-12-29T21:29:38.979Z - Clôturé : v1.2.0 publié, fonctionnalité terminée
+
+La release v1.2.0 a atterri : le commit de release 4d32bb4 (le manifeste standard_version 1.2.0, 42 fichiers ; tools/standard.env STANDARD_VERSION=1.2.0, l'épinglage f336385574059ecc6944d45c4b64b17cd1ba6ec7d946ff4fd5227b66a7c320a5), le tag v1.2.0 poussé, la GitHub release publiée (https://github.com/dfch/biz.dfch.CiGateCi/releases/tag/v1.2.0) avec l'asset standard-manifest.json ; le retitle du CHANGELOG est passé par la tâche 900.130 (c90b8ca). La fonctionnalité est terminée : feat-6-gate-improvement-1-2-0 statut done ; l'issue #6 se ferme avec elle (le précédent feat-4 : "issue #4 closes with this feature") ; PR #7 fusionnée (3435189). Le dernier élément (Release v1.2.0) est coché en en/de/fr (marqueur seul). Les deux éléments restants restent non cochés et sont documentés ici : l'élément Design-Note optionnel est hors périmètre (le plan feat-4 est historique - la liste hors périmètre du plan ; la correction n'est intégrée que si ce plan est modifié à nouveau), et le re-sync ss est conditionnel (tâche 900.120 : il a lieu dès que l'amont SpecMgr #349 + le bump specmgr atterrissent). La répétition du run de gates ACC-014 à l'arbre fini (la matrice locale complète des gates, chacune avec exit 0) : les neuf gates obligatoires (validate : 156 fichiers, linted=156 failed=0 ; commit-check : checked: 0, failed: 0 - la plage vide de dev sur origin/dev ; check-pins : failed: 0, les 26 clés requises ; check-sudo : 58 fichiers, failed: 0 ; check-workflows : actionlint exit 0 ; workflow-scan : aucun constat (1 ignoré, 35 supprimés) ; secret-scan : aucune fuite ; reuse-lint : conforme à REUSE 3.3 ; check-standard : standard 1.2.0, 42 fichiers, 0 drifted, 0 unlisted, 0 problèmes d'épinglage) et les 31 runs locaux du repository (lint-python : tous les checks passés ; test-gates : 477 passés, 0 failed, 0 skipped ; dead-code : PASS ; diagrams : passe sans rien à vérifier ; check-branch-flow : run local réussi ; sbom : PASS (1 pack : python) ; vuln-scan : PASS (0 constats, le scan réel) ; license-check : PASS (11 composants) ; coverage-python : PASS report-first, couverture de ligne 90.19 % ; coverage-java/coverage-js-ts/coverage-dotnet : passent sans rien à vérifier ; breaking-changes : PASS sans rien à vérifier (aucun contrat) ; property-test-java/property-test-js-ts/mutation-java/mutation-js-ts : passent sans rien à vérifier ; les neuf recettes trio format/build/test pour dotnet/java/js-ts : passent sans rien à vérifier ; check-translation-drift --strict : 51 documents EN, 2 langues, 102 paires, 0 constats ; check-translation-coverage --strict : 0 constats ; make-readme : les 3 READMEs construits ; check-readme : byte-identique ; verify-tools : 9 clés, 9 correspondances). Le statut du TSK est done.
 
 ### 2026-12-28T21:17:28.000Z - Périmètre d'extension des gates ajouté
 

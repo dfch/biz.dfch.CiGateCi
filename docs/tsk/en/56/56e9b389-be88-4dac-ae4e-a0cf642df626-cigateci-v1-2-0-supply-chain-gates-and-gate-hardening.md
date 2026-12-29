@@ -2,9 +2,9 @@
 classification: null
 created: '2026-12-28T18:54:25.770+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
-status: active
+status: done
 type: tsk
-updated: '2026-12-29T09:36:53.494+01:00'
+updated: '2026-12-29T22:30:06.680+01:00'
 version: 1.0.0
 ---
 
@@ -50,11 +50,15 @@ items below carry the decisions. -->
 - [x] Reject the source language 'en' in tools/translation-languages.txt (a mandated EN variant is nonsensical - review improvement)
 - [ ] Optional: align the make-readme Design Note wording of the feat-4 plan with the implementation contract (the ambiguous source also exits 1) - the feat-4 plan is historical; fold the correction in only if the plan is edited again
 - [ ] After specmgr ships the ss spelling in the de heading table (dfch/biz.dfch.SpecMgr issue #349) and a specmgr version bump lands: switch the two retained sharp-s SOP headings ("Sicherheit und Vorsichtsmaßnahmen") in the German translations to ss and re-sync the de variant
-- [ ] Release v1.2.0 (just release 1.2.0)
+- [x] Release v1.2.0 (just release 1.2.0)
 
 ## Recent Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+### 2026-12-29T21:29:38.979Z - Closed out: v1.2.0 released, feature done
+
+The v1.2.0 release landed: the release commit 4d32bb4 (the manifest standard_version 1.2.0, 42 files; tools/standard.env STANDARD_VERSION=1.2.0, the pin f336385574059ecc6944d45c4b64b17cd1ba6ec7d946ff4fd5227b66a7c320a5), the tag v1.2.0 pushed, the GitHub release published (https://github.com/dfch/biz.dfch.CiGateCi/releases/tag/v1.2.0) with the standard-manifest.json asset; the CHANGELOG retitle rode task 900.130 (c90b8ca). The feature is done: feat-6-gate-improvement-1-2-0 status done; issue #6 closes with it (the feat-4 precedent: "issue #4 closes with this feature"); PR #7 merged (3435189). The last item (Release v1.2.0) is ticked in en/de/fr (marker-only). The two remaining items stay UNticked and are documented here: the optional Design-Note item is out of scope (the feat-4 plan is historical - the plan's out-of-scope list; the correction folds in only if that plan is edited again), and the ss re-sync is conditional (task 900.120: it rides whenever the SpecMgr #349 upstream + the specmgr bump land). The ACC-014 gate-run repeat at the finished tree (the full local gate matrix, every one exit 0): the mandatory nine (validate: 156 tracked Markdown files, linted=156 failed=0; commit-check: checked: 0, failed: 0 - the empty range of dev at origin/dev; check-pins: failed: 0, the 26 required keys; check-sudo: checked: 58 files, failed: 0; check-workflows: actionlint exit 0; workflow-scan: no findings (1 ignored, 35 suppressed); secret-scan: no leaks; reuse-lint: compliant with REUSE 3.3; check-standard: standard 1.2.0, 42 files, 0 drifted, 0 unlisted, 0 pin problems) and the 31 repository-local runs (lint-python: all checks passed; test-gates: 477 passed, 0 failed, 0 skipped; dead-code: PASS; diagrams: vacuous; check-branch-flow: local pass; sbom: PASS (1 pack: python); vuln-scan: PASS (0 findings, the real scan); license-check: PASS (11 components); coverage-python: PASS report-first, line coverage 90.19 %; coverage-java/coverage-js-ts/coverage-dotnet: vacuous; breaking-changes: vacuous PASS (no contract); property-test-java/property-test-js-ts/mutation-java/mutation-js-ts: vacuous; the nine trio recipes format/build/test for dotnet/java/js-ts: vacuous; check-translation-drift --strict: 51 EN documents, 2 languages, 102 pairs, 0 findings; check-translation-coverage --strict: 0 findings; make-readme: all 3 READMEs built; check-readme: byte-identical; verify-tools: 9 keys, 9 match). The TSK status is done.
 
 ### 2026-12-28T21:17:28.000Z - Gate-expansion scope added
 

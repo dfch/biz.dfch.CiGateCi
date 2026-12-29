@@ -2,9 +2,9 @@
 classification: null
 created: '2026-12-28T18:54:39.495+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
-status: active
+status: done
 type: tsk
-updated: '2026-12-29T09:36:54.486+01:00'
+updated: '2026-12-29T22:30:23.136+01:00'
 version: 1.0.0
 ---
 
@@ -52,11 +52,15 @@ Entscheidungen. -->
 - [x] Die Quellsprache 'en' in tools/translation-languages.txt ablehnen (eine verpflichtete EN-Variante ist unsinnig - Review-Verbesserung)
 - [ ] Optional: die make-readme-Design-Note-Wortlaut des feat-4-Plans mit dem Implementierungsvertrag angleichen (eine mehrdeutige Quelle liefert ebenfalls 1) - der feat-4-Plan ist historisch; die Korrektur nur einarbeiten, falls der Plan erneut bearbeitet wird
 - [ ] Nachdem specmgr die ss-Schreibweise in der de-Heading-Tabelle ausliefert (dfch/biz.dfch.SpecMgr Issue #349) und ein specmgr-Versions-Bump landet: die zwei beibehaltenen sharp-s-SOP-Überschriften ("Sicherheit und Vorsichtsmaßnahmen") in den deutschen Übersetzungen auf ss umstellen und die de-Variante neu synchronisieren
-- [ ] v1.2.0 veröffentlichen (just release 1.2.0)
+- [x] v1.2.0 veröffentlichen (just release 1.2.0)
 
 ## Kürzliche Aktualisierungen
 
 <!-- Neuester Eintrag zuerst -- neue Einträge direkt unter diesem Kommentar einfügen. -->
+
+### 2026-12-29T21:29:38.979Z - Abgeschlossen: v1.2.0 veröffentlicht, Feature fertig
+
+Das v1.2.0-Release ist gelandet: der Release-Commit 4d32bb4 (das Manifest standard_version 1.2.0, 42 Dateien; tools/standard.env STANDARD_VERSION=1.2.0, der Pin f336385574059ecc6944d45c4b64b17cd1ba6ec7d946ff4fd5227b66a7c320a5), der Tag v1.2.0 gepusht, die GitHub-Release veröffentlicht (https://github.com/dfch/biz.dfch.CiGateCi/releases/tag/v1.2.0) mit dem Asset standard-manifest.json; die CHANGELOG-Umtitelung erfolgte im Rahmen von Task 900.130 (c90b8ca). Das Feature ist fertig: feat-6-gate-improvement-1-2-0 Status done; Issue #6 schließt sich damit (das feat-4-Präzedenz: "issue #4 closes with this feature"); PR #7 gemergt (3435189). Das letzte Element (Release v1.2.0) ist in en/de/fr angekreuzt (nur Marker). Die beiden verbleibenden Elemente bleiben nicht angekreuzt und sind hier dokumentiert: das optionale Design-Note-Element ist außerhalb des Geltungsbereichs (der feat-4-Plan ist historisch - die Outside-of-Scope-Liste des Plans; die Korrektur wird nur einbezogen, wenn dieser Plan erneut bearbeitet wird), und die ss-Neusynchronisierung ist bedingt (Task 900.120: sie erfolgt, sobald das SpecMgr #349-Upstream + der specmgr-Bump landen). Die ACC-014-Gate-Wiederholung am fertigen Baum (die vollständige lokale Gate-Matrix, jeder einzelne exit 0): die neun Pflicht-Gates (validate: 156 Dateien, linted=156 failed=0; commit-check: checked: 0, failed: 0 - die leere Spanne von dev bei origin/dev; check-pins: failed: 0, die 26 erforderlichen Schlüssel; check-sudo: 58 Dateien, failed: 0; check-workflows: actionlint exit 0; workflow-scan: keine Befunde (1 ignoriert, 35 unterdrückt); secret-scan: keine Lecks; reuse-lint: konform mit REUSE 3.3; check-standard: standard 1.2.0, 42 Dateien, 0 drifted, 0 unlisted, 0 Pin-Probleme) und die 31 repository-lokalen Läufe (lint-python: alle Checks bestanden; test-gates: 477 bestanden, 0 failed, 0 skipped; dead-code: PASS; diagrams: leerlaufend; check-branch-flow: lokaler Lauf besteht; sbom: PASS (1 Pack: python); vuln-scan: PASS (0 Befunde, der reale Scan); license-check: PASS (11 Komponenten); coverage-python: PASS report-first, Line-Abdeckung 90.19 %; coverage-java/coverage-js-ts/coverage-dotnet: leerlaufend; breaking-changes: leerlaufend PASS (kein Vertrag); property-test-java/property-test-js-ts/mutation-java/mutation-js-ts: leerlaufend; die neun Trio-Rezepte format/build/test für dotnet/java/js-ts: leerlaufend; check-translation-drift --strict: 51 EN-Dokumente, 2 Sprachen, 102 Paare, 0 Befunde; check-translation-coverage --strict: 0 Befunde; make-readme: alle 3 READMEs gebaut; check-readme: byte-identisch; verify-tools: 9 Schlüssel, 9 Übereinstimmungen). Der TSK-Status ist done.
 
 ### 2026-12-28T21:17:28.000Z - Gate-Erweiterungsumfang ergänzt
 
