@@ -2,9 +2,9 @@
 classification: null
 created: '2026-12-28T22:45:54.111+01:00'
 id: feat-6-gate-improvement-1-2-0
-status: planning
+status: review
 type: feat
-updated: '2026-12-29T09:49:15.527+01:00'
+updated: '2026-12-29T09:54:49.828+01:00'
 version: 1.0.0
 ---
 
