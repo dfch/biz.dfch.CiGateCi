@@ -48,9 +48,19 @@ def stub_scanner(tmp_path: Path, report: Path, exit_code: int, monkeypatch: pyte
 
 
 def copy_root(tmp_path: Path) -> Path:
-    """Copy the fixture root (the SBOM and the empty baseline) to the test tmp dir."""
+    """Copy the fixture root (the SBOM and the empty baseline) to the test tmp dir.
+
+    The SBOM fixture is a committed file (sbom-fixture.cdx.json in the root): the
+    build/sbom/ layout the gate reads is the generated output of the sbom recipe
+    (gitignored - the unanchored build/ rule), so the copy materializes the fixture
+    into build/sbom/ (the CI hermeticity fix, issue #6: the tests never depend on
+    untracked files; a fresh checkout runs the suite exactly as this one).
+    """
     root = tmp_path / "root"
     shutil.copytree(ROOT, root)
+    target = root / "build" / "sbom"
+    target.mkdir(parents=True)
+    shutil.move(root / "sbom-fixture.cdx.json", target / "qs.cdx.json")
     return root
 
 
@@ -136,7 +146,7 @@ def test_main_missing_sbom_stops(tmp_path):
 def test_main_missing_baseline_stops(tmp_path):
     root = tmp_path / "root"
     (root / "build" / "sbom").mkdir(parents=True)
-    shutil.copyfile(ROOT / "build" / "sbom" / "qs.cdx.json", root / "build" / "sbom" / "qs.cdx.json")
+    shutil.copyfile(ROOT / "sbom-fixture.cdx.json", root / "build" / "sbom" / "qs.cdx.json")
     assert vuln_scan.main(["--root", str(root)]) == EXIT_FAIL
 
 

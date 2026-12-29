@@ -140,6 +140,11 @@ SPOTLESS_POM_PLUGIN = """  <build>
 
 # The full spotless wiring of the java pack (the reference formatter googleJavaFormat):
 # without the <configuration> the check has nothing to format and passes trivially.
+# The google-java-format version is pinned (decision D30): gjf 1.x calls
+# com.sun.tools.javac.util.Log$DeferredDiagnosticHandler.getDiagnostics() with the Queue
+# return type of the JDK 21 javac and fails with a NoSuchMethodError on the JDK 22+ javac
+# (the return type became List - the CI runner's JDK is in that family); gjf 2.0.0 runs on
+# both families, verified on JDK 21 and JDK 25 with spotless 2.44.5.
 SPOTLESS_POM_FULL = """  <build>
     <plugins>
       <plugin>
@@ -151,7 +156,9 @@ SPOTLESS_POM_FULL = """  <build>
             <includes>
               <include>src/main/java/**/*.java</include>
             </includes>
-            <googleJavaFormat />
+            <googleJavaFormat>
+              <version>2.0.0</version>
+            </googleJavaFormat>
           </java>
         </configuration>
       </plugin>
@@ -461,10 +468,13 @@ def test_format_java_passes_after_apply_and_fails_on_unformatted_code(tmp_path):
     source.mkdir(parents=True)
     (source / "Hello.java").write_text(JAVA_UGLY, encoding="utf-8")
     assert format_java.main(["--root", str(root)]) == EXIT_FAIL
-    subprocess.run(
+    # The apply step carries its log on failure: a bare CalledProcessError hides the
+    # formatter error (the CI JDK matrix failure surfaced as an opaque exit code 1).
+    result = subprocess.run(
         ["./mvnw", "--batch-mode", "--no-transfer-progress", "spotless:apply"],
         cwd=root,
-        check=True,
         capture_output=True,
+        text=True,
     )
+    assert result.returncode == 0, f"spotless:apply failed:\n{result.stdout}\n{result.stderr}"
     assert format_java.main(["--root", str(root)]) == EXIT_PASS

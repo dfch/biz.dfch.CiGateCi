@@ -1,0 +1,45 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "fixture-bad-unknown"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "free-pkg",
+      "version": "1.0.0",
+      "purl": "pkg:pypi/free-pkg@1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "Some Free License"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "nolic-pkg",
+      "version": "2.0.0",
+      "purl": "pkg:pypi/nolic-pkg@2.0.0"
+    },
+    {
+      "type": "library",
+      "name": "ref-pkg",
+      "version": "3.0.0",
+      "purl": "pkg:pypi/ref-pkg@3.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "LicenseRef-Custom"
+          }
+        }
+      ]
+    }
+  ]
+}
