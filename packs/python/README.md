@@ -14,6 +14,7 @@ agnostic and stay, this pack adds the Python-specific ones.
 | pytest | >=9.2.0,<10 | the repo `pyproject.toml` dev group, locked by `uv.lock` |
 | license-expression | >=30.4.4,<31 | the repo `pyproject.toml` dev group, locked by `uv.lock` (the license-check gate) |
 | cdxgen | 12.9.3 | `CDXGEN_VERSION` (npm package version) |
+| vulture | 2.16 | `VULTURE_VERSION` (pinned uvx version; the dead-code gate) |
 
 The tools run through `uv run --frozen`, so the lock file pins them; the
 versions above are the reference set (decision D4).
@@ -65,6 +66,31 @@ license-check: sbom
 The SBOM feeds the two opt-in supply-chain gates (vuln-scan, license-check); a
 consuming repository enables them in its own justfile and CI (recipe-only adoption,
 the mandatory set stays offline and universal).
+
+## Dead code: the dead-code gate (feat-6, phase 130)
+
+The standard `dead-code` recipe (tools/gates/dead_code.py) is the dead-code gate of
+the python pack: it detects `pyproject.toml` (or `uv.lock`) at the root and runs
+vulture (the SpecMgr precedent; pinned as `VULTURE_VERSION` of tools/versions.env -
+the pinning rule: a pinned uvx version; the gate runs it with
+`uvx vulture==<version>`) over the repository with `--min-confidence 60` (the SpecMgr
+invocation) and the standard noise exclusions (.venv, build, dist, node_modules, the
+caches). The gate is blocking by default: exit 1 on any finding, no WARN mode.
+
+A finding is removed only through explicit configuration: the whitelist
+`packs/python/deadcode-whitelist/` (the standard ships it; the *.py files of the
+directory are scanned with the repository, and a bare name or attribute reference in
+them marks the name as used - the SpecMgr whitelist model). Do not add a name to the
+whitelist just to silence a finding: genuine dead code should be deleted.
+
+```just
+# Gate: the dead code of the repository, per language pack (python: vulture).
+dead-code:
+    @uv run --frozen python tools/gates/dead_code.py
+```
+
+One CI job (job id `dead-code`). SQL is reported as deferred (no viable tooling);
+the gate never fails on it.
 
 ## Adoption
 

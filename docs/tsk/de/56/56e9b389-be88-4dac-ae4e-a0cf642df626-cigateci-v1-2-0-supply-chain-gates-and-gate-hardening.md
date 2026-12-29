@@ -4,7 +4,7 @@ created: '2026-12-28T18:54:39.495+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
 status: active
 type: tsk
-updated: '2026-12-29T07:23:02.745+01:00'
+updated: '2026-12-29T07:36:52.283+01:00'
 version: 1.0.0
 ---
 
@@ -29,9 +29,9 @@ Entscheidungen. -->
 - [x] SBOM-Erzeugung zu den Sprachpaketen hinzufügen (java: cyclonedx-maven-plugin; js-ts und python: cdxgen) - TSK 8c408671 Punkt 6
 - [x] Ein vuln-scan-Gate hinzufügen, das OSV-Scanner über die SBOM mit einem Baseline-Level-Gate laufen lässt (das SpecMgrDemo-Modell) - Opt-in gemäß D20; die verpflichtende Menge bleibt offline und universell - TSK 8c408671 Punkt 7
 - [x] Ein optionales license-check-Gate hinzufügen, das SBOM-Lizenzen gegen eine Liste erlaubter Lizenzen vergleicht - TSK 8c408671 Punkt 8
-- [ ] Ein dead-code-Gate hinzufügen: ein just-Rezept und ein CI-Job; das Gateskript tools/gates/dead_code.py erkennt die Sprachen des konsumierenden Repositorys und führt das konfigurierte Werkzeug pro Paket aus - python: vulture (die SpecMgr-Präzedenz), dotnet: roe dead-code, java: das PMD-unusedcode-Ruleset, js-ts: knip, lua: luacheck; SQL verschoben - kein praktikables Werkzeug
-- [ ] Das dead-code-Gate standardmäßig blockierend machen (Exit 1 bei einem Befund, kein WARN-Modus): Ein konsumierendes Repository entfernt einen Befund nur durch explizite Konfiguration - eine Whitelist/Unterdrückung pro Paket (packs/python/deadcode-whitelist, die Einstiegspunkte und Ignore-Globs von roe.json, die Ignores von knip.json, die PMD-Suppressions); die Gate-Tests folgen dem test-gates-Muster (gute und schlechte Beispiele unter tests/)
-- [ ] Die dead-code-Werkzeuge in tools/versions.env pinen (VULTURE_VERSION, ROE_VERSION, PMD_VERSION, KNIP_VERSION, LUACHECK_VERSION) und check-pins erweitern; jeder Installationspfad folgt den Pin-Regeln des Standards (eine gepinnte uvx-Version, ein gepinntes dotnet-tool-Manifest, eine gepinnte npm-Paketversion, ein digest-gepinntes Container-Image oder ein Download mit Prüfsumme)
+- [x] Ein dead-code-Gate hinzufügen: ein just-Rezept und ein CI-Job; das Gateskript tools/gates/dead_code.py erkennt die Sprachen des konsumierenden Repositorys und führt das konfigurierte Werkzeug pro Paket aus - python: vulture (die SpecMgr-Präzedenz), dotnet: roe dead-code, java: das PMD-unusedcode-Ruleset, js-ts: knip, lua: luacheck; SQL verschoben - kein praktikables Werkzeug
+- [x] Das dead-code-Gate standardmäßig blockierend machen (Exit 1 bei einem Befund, kein WARN-Modus): Ein konsumierendes Repository entfernt einen Befund nur durch explizite Konfiguration - eine Whitelist/Unterdrückung pro Paket (packs/python/deadcode-whitelist, die Einstiegspunkte und Ignore-Globs von roe.json, die Ignores von knip.json, die PMD-Suppressions); die Gate-Tests folgen dem test-gates-Muster (gute und schlechte Beispiele unter tests/)
+- [x] Die dead-code-Werkzeuge in tools/versions.env pinen (VULTURE_VERSION, ROE_VERSION, PMD_VERSION, KNIP_VERSION, LUACHECK_VERSION) und check-pins erweitern; jeder Installationspfad folgt den Pin-Regeln des Standards (eine gepinnte uvx-Version, ein gepinntes dotnet-tool-Manifest, eine gepinnte npm-Paketversion, ein digest-gepinntes Container-Image oder ein Download mit Prüfsumme)
 - [ ] Das dead-code-Gate dokumentieren: das Rezept-TXT (en/de/fr), den Katalog-SET-Eintrag und die README-TXT-Varianten; das Unterdrückungsmodell pro Paket und die SQL-Verschiebung gehören in die Rezept-Dokumentation
 - [ ] Das diagrams-Gate hinzufügen: ein just-Rezept und ein CI-Job; das Gateskript rendert diagrams/**/*.puml offline im gepinnten PlantUML-Container (PLANTUML_IMAGE-Digest in tools/versions.env), vergleicht das Ergebnis mit den eingecheckten SVGs und schlägt bei einem veralteten oder verwaisten SVG fehl; ein Repository ohne Diagramme endet mit 0; render-diagrams ist der Builder, kein Gate (die Präzedenz von GraphMgr und SpecVwr)
 - [ ] Das check-branch-flow-Gate hinzufügen: ein just-Rezept und ein CI-Job mit pull_request_target; ein Pull Request nach main muss von einem release/*-Zweig dieses Repositorys kommen; es verhält sich fail-closed (Exit 2) ohne Event-Kontext oder GITHUB_TOKEN und besteht für andere Events und einen lokalen Lauf (die GraphMgr-Präzedenz)

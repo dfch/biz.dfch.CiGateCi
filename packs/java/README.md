@@ -16,6 +16,7 @@ Gates for a Java repository (Maven). Part of the CI gate standard
 | ArchUnit | 1.5.1 | `ARCHUNIT_VERSION`, the pom |
 | JaCoCo | 0.8.16 | `JACOCO_VERSION`, the pom |
 | cyclonedx-maven-plugin | 2.9.3 | `CYCLONEDX_MAVEN_PLUGIN_VERSION` |
+| PMD | 7.31.0 | `PMD_VERSION` + `PMD_SHA256` (checksummed download; the dead-code gate) |
 
 The Maven Wrapper (`./mvnw`) pins Maven; the JDK and the test tools are pinned
 in the pom and compared by `check-pins`.
@@ -66,6 +67,35 @@ license-check: sbom
 The SBOM feeds the two opt-in supply-chain gates (vuln-scan, license-check); a
 consuming repository enables them in its own justfile and CI (recipe-only adoption,
 the mandatory set stays offline and universal).
+
+## Dead code: the dead-code gate (feat-6, phase 130)
+
+The standard `dead-code` recipe (tools/gates/dead_code.py) is the dead-code gate of
+the java pack: it detects `pom.xml`, `build.gradle` or `build.gradle.kts` at the root
+and runs PMD (pinned as `PMD_VERSION` of tools/versions.env - the pinning rule: a
+checksummed download; the OSV-Scanner pattern of phase 120: `PMD_SHA256` is the sha256
+of the release archive `pmd-dist-<version>-bin.zip`; the gate downloads it, verifies
+the checksum and caches it in `build/tools/pmd-<version>/`). PMD runs on the JVM of
+the machine or of the runner. The gate is blocking by default: exit 1 on any finding,
+no WARN mode.
+
+The gate generates the unusedcode ruleset (PMD 7 has no single unusedcode ruleset):
+the `Unused*` rules of the bestpractices and errorprone categories (UnusedAssignment,
+UnusedFormalParameter, UnusedLabel, UnusedLocalVariable, UnusedPrivateField,
+UnusedPrivateMethod, UnusedNullCheckInEquals, UnusedReturnValue) and runs
+`pmd check` over the repository.
+
+A finding is removed only through explicit configuration: the PMD suppressions -
+`@SuppressWarnings("PMD.<RuleName>")` on the declaration (and the `// NOPMD` comment
+where an annotation does not fit).
+
+```just
+# Gate: the dead code of the repository, per language pack (java: PMD).
+dead-code:
+    @uv run --frozen python tools/gates/dead_code.py
+```
+
+One CI job (job id `dead-code`).
 
 ## Adoption
 

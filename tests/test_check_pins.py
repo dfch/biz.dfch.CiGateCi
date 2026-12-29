@@ -22,6 +22,18 @@ GOOD_VERSIONS = (
     "CDXGEN_VERSION=12.9.3\n"
     "OSV_SCANNER_VERSION=2.8.1\n"
     f"OSV_SCANNER_SHA256={HEX}\n"
+    # The java-pack SBOM plugin pin (feat-6, phase 120); decision D24 makes every key
+    # of the full standard set required.
+    "CYCLONEDX_MAVEN_PLUGIN_VERSION=2.9.3\n"
+    # The dead-code pins (feat-6-gate-improvement-1-2-0, phase 130): the five tool pins
+    # and the two checksums of the checksummed downloads (the OSV-Scanner pattern).
+    "VULTURE_VERSION=2.16\n"
+    "ROE_VERSION=1.5.2\n"
+    "PMD_VERSION=7.31.0\n"
+    f"PMD_SHA256={HEX}\n"
+    "KNIP_VERSION=6.59.0\n"
+    "LUACHECK_VERSION=1.2.0\n"
+    f"LUACHECK_SHA256={HEX}\n"
 )
 
 
@@ -61,6 +73,20 @@ def test_image_without_digest_fails(tmp_path):
 def test_missing_supply_chain_key_fails(tmp_path):
     # The vuln-scan pin of feat-6 (phase 120): the checksummed download of OSV-Scanner.
     build(tmp_path, versions=GOOD_VERSIONS.replace(f"OSV_SCANNER_SHA256={HEX}\n", ""))
+    assert check_pins.main(["--root", str(tmp_path)]) == EXIT_FAIL
+
+
+def test_missing_dead_code_key_fails(tmp_path):
+    # The dead-code pins of feat-6 (phase 130): the five tool pins and the two
+    # checksums of the checksummed downloads (the OSV-Scanner pattern).
+    build(tmp_path, versions=GOOD_VERSIONS.replace("VULTURE_VERSION=2.16\n", ""))
+    assert check_pins.main(["--root", str(tmp_path)]) == EXIT_FAIL
+
+
+def test_missing_java_pack_sbom_key_fails(tmp_path):
+    # The java-pack SBOM plugin pin (feat-6, phase 120; decision D24: required like
+    # every other key of the full standard set).
+    build(tmp_path, versions=GOOD_VERSIONS.replace("CYCLONEDX_MAVEN_PLUGIN_VERSION=2.9.3\n", ""))
     assert check_pins.main(["--root", str(tmp_path)]) == EXIT_FAIL
 
 

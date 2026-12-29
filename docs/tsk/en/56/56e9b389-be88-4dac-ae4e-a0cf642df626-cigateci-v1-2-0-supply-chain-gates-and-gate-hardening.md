@@ -4,7 +4,7 @@ created: '2026-12-28T18:54:25.770+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
 status: active
 type: tsk
-updated: '2026-12-29T07:23:02.352+01:00'
+updated: '2026-12-29T07:36:51.470+01:00'
 version: 1.0.0
 ---
 
@@ -27,9 +27,9 @@ items below carry the decisions. -->
 - [x] Add SBOM generation to the language packs (java: cyclonedx-maven-plugin; js-ts and python: cdxgen) - TSK 8c408671 item 6
 - [x] Add the vuln-scan gate running OSV-Scanner over the SBOM with a baseline level-gate (the SpecMgrDemo model) - opt-in per D20; the mandatory set stays offline and universal - TSK 8c408671 item 7
 - [x] Add the optional license-check gate comparing SBOM licences against a permitted-licences list - TSK 8c408671 item 8
-- [ ] Add the dead-code gate: one just recipe and one CI job; the gate script tools/gates/dead_code.py detects the languages of the consuming repository and runs the configured per-pack tool - python: vulture (the SpecMgr precedent), dotnet: roe dead-code, java: the PMD unusedcode ruleset, js-ts: knip, lua: luacheck; SQL deferred - no viable tooling
-- [ ] Make the dead-code gate blocking by default (exit 1 on a finding, no WARN mode): a consuming repository removes a finding only through explicit configuration - a per-pack whitelist/suppression (packs/python/deadcode-whitelist, the roe.json entry points and ignore globs, the knip.json ignores, the PMD suppressions); the gate tests follow the test-gates pattern (good and bad examples under tests/)
-- [ ] Pin the dead-code tools in tools/versions.env (VULTURE_VERSION, ROE_VERSION, PMD_VERSION, KNIP_VERSION, LUACHECK_VERSION) and extend check-pins; every install path follows the standard's pinning rules (a pinned uvx version, a pinned dotnet tool manifest, a pinned npm package version, a digest-pinned container or a checksummed download)
+- [x] Add the dead-code gate: one just recipe and one CI job; the gate script tools/gates/dead_code.py detects the languages of the consuming repository and runs the configured per-pack tool - python: vulture (the SpecMgr precedent), dotnet: roe dead-code, java: the PMD unusedcode ruleset, js-ts: knip, lua: luacheck; SQL deferred - no viable tooling
+- [x] Make the dead-code gate blocking by default (exit 1 on a finding, no WARN mode): a consuming repository removes a finding only through explicit configuration - a per-pack whitelist/suppression (packs/python/deadcode-whitelist, the roe.json entry points and ignore globs, the knip.json ignores, the PMD suppressions); the gate tests follow the test-gates pattern (good and bad examples under tests/)
+- [x] Pin the dead-code tools in tools/versions.env (VULTURE_VERSION, ROE_VERSION, PMD_VERSION, KNIP_VERSION, LUACHECK_VERSION) and extend check-pins; every install path follows the standard's pinning rules (a pinned uvx version, a pinned dotnet tool manifest, a pinned npm package version, a digest-pinned container or a checksummed download)
 - [ ] Document the dead-code gate: the recipe TXT (en/de/fr), the catalog SET entry and the README TXT variants; the per-pack suppression model and the SQL deferral go into the recipe documentation
 - [ ] Add the diagrams gate: one just recipe and one CI job; the gate script renders diagrams/**/*.puml offline in the pinned PlantUML container (PLANTUML_IMAGE digest in tools/versions.env), compares the result with the committed SVGs and fails on a stale or an orphaned SVG; a repository without diagrams exits 0; render-diagrams is the builder, not a gate (the GraphMgr and SpecVwr precedent)
 - [ ] Add the check-branch-flow gate: one just recipe and one pull_request_target CI job; a pull request into main must come from a release/* branch of this repository; it fails closed (exit 2) without the event context or GITHUB_TOKEN and passes for other events and for a local run (the GraphMgr precedent)

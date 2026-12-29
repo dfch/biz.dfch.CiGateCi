@@ -14,6 +14,7 @@ standard (biz.dfch.CiGateCi); the core gates stay, this pack adds the JS/TS ones
 | Playwright | 1.65.0 | `PLAYWRIGHT_VERSION` + integrity |
 | Stryker (mutation) | 10.1.1 | `STRYKER_VERSION` + integrity |
 | cdxgen | 12.9.3 | `CDXGEN_VERSION` (npm package version) |
+| knip | 6.59.0 | `KNIP_VERSION` (npm package version; the dead-code gate) |
 
 Exact versions (no ranges) in `package.json`, each with its registry integrity
 in `pnpm-lock.yaml`; `check-pins` compares them.
@@ -63,6 +64,27 @@ license-check: sbom
 The SBOM feeds the two opt-in supply-chain gates (vuln-scan, license-check); a
 consuming repository enables them in its own justfile and CI (recipe-only adoption,
 the mandatory set stays offline and universal).
+
+## Dead code: the dead-code gate (feat-6, phase 130)
+
+The standard `dead-code` recipe (tools/gates/dead_code.py) is the dead-code gate of
+the js-ts pack: it detects `package.json` at the root and runs knip (pinned as
+`KNIP_VERSION` of tools/versions.env - the pinning rule: a pinned npm package version,
+the cdxgen pattern of phase 120: the gate installs the `knip` npm package into
+`build/tools/knip` with npm). The gate is blocking by default: exit 1 on any finding,
+no WARN mode.
+
+A finding is removed only through explicit configuration: the `knip.json` config at
+the root - the `ignore` globs (and the other knip config fields: `entry`, `project`,
+`ignoreDependencies`, ...).
+
+```just
+# Gate: the dead code of the repository, per language pack (js-ts: knip).
+dead-code:
+    @uv run --frozen python tools/gates/dead_code.py
+```
+
+One CI job (job id `dead-code`).
 
 ## Adoption
 

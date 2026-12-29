@@ -126,6 +126,19 @@ jobs:
       - uses: ./.github/actions/setup
       - run: just license-check
 
+  # The dead-code gate (feat-6, phase 130): the per-pack tool of the detected languages
+  # (this repository carries python only: vulture via the pinned uvx); blocking by
+  # default, no WARN mode.
+  dead-code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just dead-code
+
   reuse-lint:
     runs-on: ubuntu-latest
     timeout-minutes: 15

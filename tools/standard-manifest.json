@@ -1,9 +1,9 @@
 {
   "files": {
     ".pre-commit-config.yaml": "sha256:9f27da2496c5a8eef507a94844c65b86a2a15a49afd09658f5ba6fc5c4cb7739",
-    "justfile": "sha256:a52c0d3067b79e081dfcca51ef4a1f74af03c5db222548151dafc30cacab4b7c",
+    "justfile": "sha256:dd697160792bc572973287cb1371ec94d3a9a3adf3117fcfe42d845e6a93f649",
     "tools/gates/_lib.py": "sha256:12cd53f8e75b1c39fc183a75247842d5e190dfba7d557b725ccdb970fdc6ffe9",
-    "tools/gates/check_pins.py": "sha256:9cb64398c52e650f18cc57be2e99019cf083852defc0126ac4652948a7790d0e",
+    "tools/gates/check_pins.py": "sha256:87a8434c6303e6844c65951aee6f9bd7f0afc3153102b06565e49fff8c938cb9",
     "tools/gates/check_readme.py": "sha256:a8534a0c142a996b16b519d08c47daade6f541f477e6c20fdf628d8b0f3cc916",
     "tools/gates/check_standard.py": "sha256:65d03e11e8305bd9c091316c4c6b551ea8ebac0be62d5e3dfbb6ccfcbf6055f9",
     "tools/gates/check_sudo.py": "sha256:e8397fd5b90229610e65f26bde0c01d58a815fb6965a4ce4e58869fa6e67576a",
@@ -11,6 +11,7 @@
     "tools/gates/check_translation_drift.py": "sha256:92ba1687683ba0d2469c91acb98cfbe3ac374fc76d6811282f2c113a24060663",
     "tools/gates/check_workflows.py": "sha256:0e8e8ce8b90ee2c7b801eb16931edbee824917c3a3615869b5542962dc128208",
     "tools/gates/commit_check.py": "sha256:bc2208764a9f8b2011afa18b59ffb77c3fab7328a2f5462b95930ce51562cee2",
+    "tools/gates/dead_code.py": "sha256:c24c9d4d6f18bf5dccef34dafab76c58cae258ed5d22e0376d339b7cb55b32d9",
     "tools/gates/license_check.py": "sha256:f061420ebc5e06cfb07c41c9294276e250b28a70cb6cd5a01f34a5dbb5d07d98",
     "tools/gates/make_readme.py": "sha256:3cb5c3674431b7da397caab848920681c43c6e733462dee7c846153748c56d4b",
     "tools/gates/reuse_lint.py": "sha256:1465c273cb1e7175690b596141ff5cae8f0e8bc58edc8c2e5bdd8a6eaa323841",
@@ -22,6 +23,6 @@
     "tools/gates/workflow_scan.py": "sha256:c3cc52a64544e13b3e8be09e12f8b8e5da266df480c66817cd99bc97be72fcdc",
     "tools/release/make-manifest.py": "sha256:2613a3bc7f7be8392733423dfebe43531d5b2a02bee7cd40dbb831c8ce0c12df"
   },
-  "generated": "2026-12-29T06:19:58Z",
+  "generated": "2026-12-29T06:35:31Z",
   "standard_version": "0.0.0"
 }

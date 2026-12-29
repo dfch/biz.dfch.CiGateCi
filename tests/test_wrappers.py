@@ -9,6 +9,7 @@ usage error - the deviation of the house contract that REQ-002 pins."""
 
 from _lib import EXIT_ERROR, EXIT_FAIL
 
+import dead_code
 import license_check
 import reuse_lint
 import secret_scan
@@ -31,6 +32,10 @@ def test_reuse_lint_usage():
 
 def test_sbom_usage():
     assert sbom.main(["--bogus"]) == EXIT_ERROR
+
+
+def test_dead_code_usage():
+    assert dead_code.main(["--bogus"]) == EXIT_ERROR
 
 
 def test_license_check_usage():

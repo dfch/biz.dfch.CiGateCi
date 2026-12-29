@@ -101,6 +101,15 @@ vuln-scan: sbom
 license-check: sbom
     @{{ just_executable() }} _gate license_check.py 120.120
 
+# Gate: the dead code of the repository, per language pack (python: vulture, dotnet:
+# roe, java: PMD, js-ts: knip, lua: luacheck; SQL is reported as deferred - no viable
+# tooling). Blocking by default: exit 1 on any finding, no WARN mode; a finding is
+# removed only through explicit per-pack configuration (the whitelist/suppression
+# surfaces of the packs, packs/*/README.md). The tools are pinned in tools/versions.env;
+# every install path follows the standard's pinning rules.
+dead-code:
+    @{{ just_executable() }} _gate dead_code.py 130.100
+
 # Diagnostic: the installed tool versions against tools/versions.env (a mismatch exits 1).
 verify-tools:
     @{{ just_executable() }} _gate verify_tools.py 120.110

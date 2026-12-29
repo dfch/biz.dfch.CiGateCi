@@ -4,7 +4,7 @@ created: '2026-12-28T18:54:39.626+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
 status: active
 type: tsk
-updated: '2026-12-29T07:23:03.110+01:00'
+updated: '2026-12-29T07:36:53.122+01:00'
 version: 1.0.0
 ---
 
@@ -28,9 +28,9 @@ reporté - les points dead-code ci-dessous portent les décisions. -->
 - [x] Ajouter la génération SBOM aux packs de langue (java : cyclonedx-maven-plugin ; js-ts et python : cdxgen) - TSK 8c408671 point 6
 - [x] Ajouter un gate vuln-scan exécutant OSV-Scanner sur le SBOM avec un gate de niveau baseline (le modèle SpecMgrDemo) - opt-in selon D20 ; l'ensemble obligatoire reste hors ligne et universel - TSK 8c408671 point 7
 - [x] Ajouter un gate license-check optionnel comparant les licences SBOM à une liste de licences autorisées - TSK 8c408671 point 8
-- [ ] Ajouter le gate dead-code : une recette just et un job CI ; le script de gate tools/gates/dead_code.py détecte les langues du repository consommateur et exécute l'outil configuré par pack - python : vulture (le précédent SpecMgr), dotnet : roe dead-code, java : le ruleset PMD unusedcode, js-ts : knip, lua : luacheck ; SQL reporté - aucun outil viable
-- [ ] Rendre le gate dead-code bloquant par défaut (exit 1 sur un constat, pas de mode WARN) : un repository consommateur retire un constat uniquement par une configuration explicite - une whitelist/suppression par pack (packs/python/deadcode-whitelist, les points d'entrée et les globs ignore de roe.json, les ignores de knip.json, les suppressions PMD) ; les tests du gate suivent le motif test-gates (bons et mauvais exemples sous tests/)
-- [ ] Épingler les outils dead-code dans tools/versions.env (VULTURE_VERSION, ROE_VERSION, PMD_VERSION, KNIP_VERSION, LUACHECK_VERSION) et étendre check-pins ; chaque chemin d'installation suit les règles d'épinglage du standard (une version uvx épinglée, un manifeste dotnet tool épinglé, une version de paquet npm épinglée, une image conteneur épinglée par digest ou un téléchargement avec somme de contrôle)
+- [x] Ajouter le gate dead-code : une recette just et un job CI ; le script de gate tools/gates/dead_code.py détecte les langues du repository consommateur et exécute l'outil configuré par pack - python : vulture (le précédent SpecMgr), dotnet : roe dead-code, java : le ruleset PMD unusedcode, js-ts : knip, lua : luacheck ; SQL reporté - aucun outil viable
+- [x] Rendre le gate dead-code bloquant par défaut (exit 1 sur un constat, pas de mode WARN) : un repository consommateur retire un constat uniquement par une configuration explicite - une whitelist/suppression par pack (packs/python/deadcode-whitelist, les points d'entrée et les globs ignore de roe.json, les ignores de knip.json, les suppressions PMD) ; les tests du gate suivent le motif test-gates (bons et mauvais exemples sous tests/)
+- [x] Épingler les outils dead-code dans tools/versions.env (VULTURE_VERSION, ROE_VERSION, PMD_VERSION, KNIP_VERSION, LUACHECK_VERSION) et étendre check-pins ; chaque chemin d'installation suit les règles d'épinglage du standard (une version uvx épinglée, un manifeste dotnet tool épinglé, une version de paquet npm épinglée, une image conteneur épinglée par digest ou un téléchargement avec somme de contrôle)
 - [ ] Documenter le gate dead-code : le TXT de recette (en/de/fr), l'entrée du catalogue SET et les variantes TXT du README ; le modèle de suppression par pack et le report SQL vont dans la documentation de recette
 - [ ] Ajouter le gate diagrams : une recette just et un job CI ; le script de gate rend diagrams/**/*.puml hors ligne dans le conteneur PlantUML épinglé (digest PLANTUML_IMAGE dans tools/versions.env), compare le résultat aux SVG validés et échoue sur un SVG périmé ou orphelin ; un repository sans diagrammes sort 0 ; render-diagrams est le constructeur, pas un gate (le précédent GraphMgr et SpecVwr)
 - [ ] Ajouter le gate check-branch-flow : une recette just et un job CI pull_request_target ; une pull request vers main doit venir d'une branche release/* de ce repository ; il échoue en mode fermé (exit 2) sans le contexte d'événement ou GITHUB_TOKEN et passe pour les autres événements et pour un run local (le précédent GraphMgr)

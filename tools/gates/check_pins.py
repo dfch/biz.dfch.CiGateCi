@@ -77,6 +77,20 @@ REQUIRED_KEYS = (
     "CDXGEN_VERSION",
     "OSV_SCANNER_VERSION",
     "OSV_SCANNER_SHA256",
+    # The java-pack SBOM plugin pin (feat-6, phase 120). D23(d) kept it out of this
+    # list (the python-only repositories do not need it); phase 130 makes every key of
+    # the full standard set required - the same treatment as the dead-code pins below
+    # (decision D24).
+    "CYCLONEDX_MAVEN_PLUGIN_VERSION",
+    # The dead-code gate (feat-6-gate-improvement-1-2-0, phase 130): the five tool
+    # pins and the two checksums of the checksummed downloads (the OSV-Scanner
+    # pattern: a checksummed download pins the version and the sha256).
+    "VULTURE_VERSION",
+    "ROE_VERSION",
+    "PMD_VERSION",
+    "PMD_SHA256",
+    "LUACHECK_VERSION",
+    "LUACHECK_SHA256",
 )
 EXACT_VERSION = re.compile(r"[0-9]+(?:\.[0-9]+){1,3}")
 DIGEST = r"@sha256:[0-9a-f]{64}"
