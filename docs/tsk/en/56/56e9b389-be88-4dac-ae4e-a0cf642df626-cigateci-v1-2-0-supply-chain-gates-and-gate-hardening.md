@@ -4,7 +4,7 @@ created: '2026-12-28T18:54:25.770+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
 status: active
 type: tsk
-updated: '2026-12-29T09:00:56.543+01:00'
+updated: '2026-12-29T09:17:41.043+01:00'
 version: 1.0.0
 ---
 
@@ -42,12 +42,12 @@ items below carry the decisions. -->
 - [x] Extend commit-check with the optional SpecVwr rules (the feature id as the commit scope; no Co-authored-by trailer for AI assistants)
 - [ ] Keep the REUSE annotation scope on the files that cannot carry a header: the packs/** annotation narrows to the pack READMEs when a pack carries a gate script (the script gets an own SPDX header); the reuse-lint recipe documentation records the rule - reuse lint stays the per-file licence check, the SPDX listing (reuse spdx) stays a release artifact
 - [ ] Document the new gates: the recipe TXTs (en/de/fr), the catalog SET entries and the README TXT variants for the diagrams and check-branch-flow gates, the per-pack build/format/test gates and the adopted optional gates; every new gate script follows the test-gates pattern
-- [ ] Harden make-readme: validate all three sources before copying any (the atomic build; review improvement I2 of the third feat-4 review)
-- [ ] Add the verify-tools digest-branch tests (tag resolves with a matching digest, no RepoDigests, a differing digest; the no-Docker and malformed-pin skips are covered - review gap)
-- [ ] Make the readme-source marker specific (a colon-terminated token or structured source metadata) and report the offending file paths on ambiguity (review code smell)
-- [ ] Treat invalid UTF-8 in tools/translation-languages.txt as an unreadable config (GateError, exit 2 - the parser catches OSError but not UnicodeDecodeError; review gap)
-- [ ] Narrow the drift gate's heading-table probe to ValueError instead of every Exception (an internal resolver or packaging failure should not degrade to an informational skip - review code smell)
-- [ ] Reject the source language 'en' in tools/translation-languages.txt (a mandated EN variant is nonsensical - review improvement)
+- [x] Harden make-readme: validate all three sources before copying any (the atomic build; review improvement I2 of the third feat-4 review)
+- [x] Add the verify-tools digest-branch tests (tag resolves with a matching digest, no RepoDigests, a differing digest; the no-Docker and malformed-pin skips are covered - review gap)
+- [x] Make the readme-source marker specific (a colon-terminated token or structured source metadata) and report the offending file paths on ambiguity (review code smell)
+- [x] Treat invalid UTF-8 in tools/translation-languages.txt as an unreadable config (GateError, exit 2 - the parser catches OSError but not UnicodeDecodeError; review gap)
+- [x] Narrow the drift gate's heading-table probe to ValueError instead of every Exception (an internal resolver or packaging failure should not degrade to an informational skip - review code smell)
+- [x] Reject the source language 'en' in tools/translation-languages.txt (a mandated EN variant is nonsensical - review improvement)
 - [ ] Optional: align the make-readme Design Note wording of the feat-4 plan with the implementation contract (the ambiguous source also exits 1) - the feat-4 plan is historical; fold the correction in only if the plan is edited again
 - [ ] After specmgr ships the ss spelling in the de heading table (dfch/biz.dfch.SpecMgr issue #349) and a specmgr version bump lands: switch the two retained sharp-s SOP headings ("Sicherheit und Vorsichtsmaßnahmen") in the German translations to ss and re-sync the de variant
 - [ ] Release v1.2.0 (just release 1.2.0)

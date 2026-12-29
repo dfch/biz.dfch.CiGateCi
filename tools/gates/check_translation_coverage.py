@@ -8,9 +8,12 @@ REQ-009; decisions D19, D21).
 The mandated set is the repository configuration tools/translation-languages.txt: one
 ISO-639-1 code per line, blank lines and `#` comment lines ignored, the SPDX header like
 tools/versions.env; the file is the repository's configuration, not manifest-covered -
-the same status as versions.env. A missing or unreadable config, a line that is neither
-blank, comment nor `[a-z]{2}` (an inline comment included - the read_versions precedent,
-a typo cannot hide a language), a code twice in the file, or an empty set is a GateError
+the same status as versions.env. A missing or unreadable config (a read failure or
+invalid UTF-8 - a UnicodeDecodeError is an unreadable file, the coverage_threshold
+precedent of _lib.py), a line that is neither blank, comment nor `[a-z]{2}` (an inline
+comment included - the read_versions precedent, a typo cannot hide a language), a code
+twice in the file, a line that mandates the source language 'en' (a mandated EN variant
+is nonsensical - EN is the source, never a variant), or an empty set is a GateError
 (exit 2): a gate that checks nothing protects nothing.
 
 The gate enumerates the EN documents and the variants of EVERY discovered language (the
@@ -59,14 +62,16 @@ LANG_LINE = re.compile(r"[a-z]{2}")
 def mandated_languages(root: Path) -> list[str]:
     """Return the mandated variant languages of <root>/tools/translation-languages.txt, in
     file order: one ISO-639-1 code per line, blank lines and `#` comment lines (the SPDX
-    header included) ignored. A missing or unreadable file, a line that is neither blank,
-    comment nor `[a-z]{2}`, a code twice in the file, or an empty set is a GateError - the
-    config is the single source of the mandated set, and a typo cannot hide a language
-    (the read_versions precedent)."""
+    header included) ignored. A missing or unreadable file (a read failure or invalid
+    UTF-8), a line that is neither blank, comment nor `[a-z]{2}`, a code twice in the
+    file, a line that mandates the source language 'en', or an empty set is a GateError -
+    the config is the single source of the mandated set, a typo cannot hide a language
+    (the read_versions precedent) and a mandated EN variant is nonsensical (feat-6,
+    task 160.130)."""
     path = root / CONFIG_FILE
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
-    except OSError as error:
+    except (OSError, UnicodeDecodeError) as error:
         raise GateError(f"cannot read {path}: {error}") from error
     result: list[str] = []
     for number, line in enumerate(lines, start=1):
@@ -75,6 +80,11 @@ def mandated_languages(root: Path) -> list[str]:
             continue
         if not LANG_LINE.fullmatch(stripped):
             raise GateError(f"{path}, line {number}: the form is not an ISO-639-1 code ([a-z]{{2}}): {line!r}")
+        if stripped == SOURCE_LANGUAGE:
+            raise GateError(
+                f"{path}, line {number}: the source language '{SOURCE_LANGUAGE}' cannot be a mandated "
+                f"variant language (EN is the source, never a variant)"
+            )
         if stripped in result:
             raise GateError(f"{path}, line {number}: {stripped} is twice in the file")
         result.append(stripped)

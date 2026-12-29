@@ -262,7 +262,12 @@ def scan(root: Path, lang: str, warnings: list[str]) -> list[tuple[str, str, str
 # language carries the stable token README_MARKER in its do-not-edit HTML comment, and
 # make_readme.py and check_readme.py locate the source of each language with it (the
 # orchestrator's marker convention of phase 120; phase 130 writes the TXTs).
-README_MARKER = "readme-source"
+# feat-6-gate-improvement-1-2-0 (task 160.120, decision D27): the marker is the
+# COLON-TERMINATED token `readme-source:` - the form the three README TXT sources already
+# carry - and not the bare word: prose that mentions the convention ("the readme-source
+# marker") no longer matches, the ambiguity the third feat-4 review reported. The callers
+# report the OFFENDING FILE PATHS on ambiguity (readme_source_report below).
+README_MARKER = "readme-source:"
 
 # The README languages and their generated files: byte-identical full copies of the TXT
 # variants (frontmatter, body and Updates included; no transform, so check-readme compares
@@ -272,12 +277,13 @@ README_LANGUAGES = {"en": "README.md", "de": "README.de.md", "fr": "README.fr.md
 
 def readme_sources(root: Path) -> dict[str, list[Path]]:
     """Return the README TXT candidates per language: the files below docs/txt/<lang>/ whose
-    text contains the README_MARKER token.
+    text contains the README_MARKER token (the colon-terminated form, decision D27).
 
     The scan is a filesystem walk, not git: make-readme is a build step and builds what is
     on disk, tracked or not; the --root fixture trees of the tests need no git folder. A
     language with no candidate or with more than one is an error the callers report
-    (make-readme: exit 1; check-readme: exit 2).
+    (make-readme: exit 1; check-readme: exit 2), naming the offending paths
+    (readme_source_report).
     """
     result: dict[str, list[Path]] = {}
     for lang in README_LANGUAGES:
@@ -292,6 +298,19 @@ def readme_sources(root: Path) -> dict[str, list[Path]]:
                 found.append(path)
         result[lang] = found
     return result
+
+
+def readme_source_report(root: Path, lang: str, candidates: list[Path]) -> str:
+    """Report the README TXT candidates of one language: the offending file paths when more
+    than one matches (the ambiguity), the missing marker when none does (feat-6, task
+    160.120). make-readme and check-readme share it, so the two cannot drift apart (the
+    shared-code precedent of this module)."""
+    directory = f"docs/txt/{lang}/"
+    expected = f"(expected exactly one file with the `{README_MARKER}` marker)"
+    if not candidates:
+        return f"no README TXT candidate under {directory} {expected}"
+    paths = ", ".join(str(path.relative_to(root)) for path in candidates)
+    return f"{len(candidates)} README TXT candidates under {directory} {expected}: {paths}"
 
 
 # feat-6-gate-improvement-1-2-0 (task 150.100, decision D26): the optional threshold of

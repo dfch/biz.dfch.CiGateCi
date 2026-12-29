@@ -4,7 +4,7 @@ created: '2026-12-28T18:54:39.495+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
 status: active
 type: tsk
-updated: '2026-12-29T09:00:58.122+01:00'
+updated: '2026-12-29T09:17:44.287+01:00'
 version: 1.0.0
 ---
 
@@ -44,12 +44,12 @@ Entscheidungen. -->
 - [x] commit-check um die optionalen SpecVwr-Regeln erweitern (die Feature-id als Commit-Scope; kein Co-authored-by-Trailer für KI-Assistenten)
 - [ ] Den REUSE-Annotations-Bereich bei den Dateien halten, die keinen Header tragen können: Die packs/**-Annotation schrumpft auf die Paket-READMEs, wenn ein Paket ein Gateskript trägt (das Skript bekommt einen eigenen SPDX-Header); die reuse-lint-Rezept-Dokumentation hält die Regel fest - reuse lint bleibt die Per-Datei-Lizenzprüfung, die SPDX-Liste (reuse spdx) bleibt ein Release-Artefakt
 - [ ] Die neuen Gates dokumentieren: die Rezept-TXTs (en/de/fr), die Katalog-SET-Einträge und die README-TXT-Varianten für die diagrams- und check-branch-flow-Gates, die Build-/Format-/Test-Gates pro Paket und die übernommenen optionalen Gates; jedes neue Gateskript folgt dem test-gates-Muster
-- [ ] make-readme härten: alle drei Quellen validieren, bevor irgendeine kopiert wird (der atomare Build; Review-Verbesserung I2 des dritten feat-4-Reviews)
-- [ ] Die verify-tools-Digest-Zweigtests hinzufügen (Tag löst mit passendem Digest auf, keine RepoDigests, abweichender Digest; die no-Docker- und malformed-pin-Skips sind abgedeckt - Review-Lücke)
-- [ ] Das readme-source-Marker spezifisch machen (ein Token mit Doppeltpunkt oder strukturierte Quell-Metadaten) und bei Mehrdeutigkeit die betreffenden Dateipfade melden (Review-Code-Geruch)
-- [ ] Ungültiges UTF-8 in tools/translation-languages.txt als unlesbare Konfiguration behandeln (GateError, Exit 2 - der Parser fängt OSError, aber nicht UnicodeDecodeError; Review-Lücke)
-- [ ] Den Heading-Table-Probe des drift-Gates auf ValueError eingrenzen statt auf jede Exception (ein interner Resolver- oder Packaging-Fehler soll nicht zu einem informationellen Skip werden - Review-Code-Geruch)
-- [ ] Die Quellsprache 'en' in tools/translation-languages.txt ablehnen (eine verpflichtete EN-Variante ist unsinnig - Review-Verbesserung)
+- [x] make-readme härten: alle drei Quellen validieren, bevor irgendeine kopiert wird (der atomare Build; Review-Verbesserung I2 des dritten feat-4-Reviews)
+- [x] Die verify-tools-Digest-Zweigtests hinzufügen (Tag löst mit passendem Digest auf, keine RepoDigests, abweichender Digest; die no-Docker- und malformed-pin-Skips sind abgedeckt - Review-Lücke)
+- [x] Das readme-source-Marker spezifisch machen (ein Token mit Doppeltpunkt oder strukturierte Quell-Metadaten) und bei Mehrdeutigkeit die betreffenden Dateipfade melden (Review-Code-Geruch)
+- [x] Ungültiges UTF-8 in tools/translation-languages.txt als unlesbare Konfiguration behandeln (GateError, Exit 2 - der Parser fängt OSError, aber nicht UnicodeDecodeError; Review-Lücke)
+- [x] Den Heading-Table-Probe des drift-Gates auf ValueError eingrenzen statt auf jede Exception (ein interner Resolver- oder Packaging-Fehler soll nicht zu einem informationellen Skip werden - Review-Code-Geruch)
+- [x] Die Quellsprache 'en' in tools/translation-languages.txt ablehnen (eine verpflichtete EN-Variante ist unsinnig - Review-Verbesserung)
 - [ ] Optional: die make-readme-Design-Note-Wortlaut des feat-4-Plans mit dem Implementierungsvertrag angleichen (eine mehrdeutige Quelle liefert ebenfalls 1) - der feat-4-Plan ist historisch; die Korrektur nur einarbeiten, falls der Plan erneut bearbeitet wird
 - [ ] Nachdem specmgr die ss-Schreibweise in der de-Heading-Tabelle ausliefert (dfch/biz.dfch.SpecMgr Issue #349) und ein specmgr-Versions-Bump landet: die zwei beibehaltenen sharp-s-SOP-Überschriften ("Sicherheit und Vorsichtsmaßnahmen") in den deutschen Übersetzungen auf ss umstellen und die de-Variante neu synchronisieren
 - [ ] v1.2.0 veröffentlichen (just release 1.2.0)

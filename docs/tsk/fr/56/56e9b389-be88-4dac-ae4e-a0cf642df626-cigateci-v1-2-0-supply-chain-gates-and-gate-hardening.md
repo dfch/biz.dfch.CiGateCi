@@ -4,7 +4,7 @@ created: '2026-12-28T18:54:39.626+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
 status: active
 type: tsk
-updated: '2026-12-29T09:00:59.544+01:00'
+updated: '2026-12-29T09:17:44.655+01:00'
 version: 1.0.0
 ---
 
@@ -43,12 +43,12 @@ reporté - les points dead-code ci-dessous portent les décisions. -->
 - [x] Étendre commit-check avec les règles optionnelles de SpecVwr (l'identifiant de feature comme scope du commit ; pas de trailer Co-authored-by pour les assistants IA)
 - [ ] Garder la portée des annotations REUSE sur les fichiers qui ne peuvent pas porter un header : l'annotation packs/** se restreint aux README des packs quand un pack porte un script de gate (le script reçoit son propre header SPDX) ; la documentation de la recette reuse-lint consigne la règle - reuse lint reste la vérification de licence par fichier, la liste SPDX (reuse spdx) reste un artefact de release
 - [ ] Documenter les nouveaux gates : les TXT de recette (en/de/fr), les entrées du catalogue SET et les variantes TXT du README pour les gates diagrams et check-branch-flow, les gates de build/format/test par pack et les gates optionnels adoptés ; chaque nouveau script de gate suit le motif test-gates
-- [ ] Durcir make-readme : valider les trois sources avant de copier (la construction atomique ; amélioration I2 de la troisième review feat-4)
-- [ ] Ajouter les tests des branches de digest de verify-tools (le tag résout avec un digest correspondant, pas de RepoDigests, un digest différent ; les skips no-Docker et malformed-pin sont couverts - lacune de review)
-- [ ] Rendre le marqueur readme-source spécifique (un token se terminant par deux-points ou des métadonnées de source structurées) et signaler les chemins de fichiers fautifs en cas d'ambiguïté (code smell de review)
-- [ ] Traiter l'UTF-8 invalide dans tools/translation-languages.txt comme une configuration illisible (GateError, exit 2 - le parser attrape OSError mais pas UnicodeDecodeError ; lacune de review)
-- [ ] Restreindre la sonde de table de headings du gate drift à ValueError au lieu de toute Exception (une erreur interne de résolution ou de packaging ne doit pas se dégrader en skip informationnel - code smell de review)
-- [ ] Rejeter la langue source 'en' dans tools/translation-languages.txt (une variante EN obligatoire est nonsensée - amélioration de review)
+- [x] Durcir make-readme : valider les trois sources avant de copier (la construction atomique ; amélioration I2 de la troisième review feat-4)
+- [x] Ajouter les tests des branches de digest de verify-tools (le tag résout avec un digest correspondant, pas de RepoDigests, un digest différent ; les skips no-Docker et malformed-pin sont couverts - lacune de review)
+- [x] Rendre le marqueur readme-source spécifique (un token se terminant par deux-points ou des métadonnées de source structurées) et signaler les chemins de fichiers fautifs en cas d'ambiguïté (code smell de review)
+- [x] Traiter l'UTF-8 invalide dans tools/translation-languages.txt comme une configuration illisible (GateError, exit 2 - le parser attrape OSError mais pas UnicodeDecodeError ; lacune de review)
+- [x] Restreindre la sonde de table de headings du gate drift à ValueError au lieu de toute Exception (une erreur interne de résolution ou de packaging ne doit pas se dégrader en skip informationnel - code smell de review)
+- [x] Rejeter la langue source 'en' dans tools/translation-languages.txt (une variante EN obligatoire est nonsensée - amélioration de review)
 - [ ] Optionnel : aligner la formulation de la Design Note make-readme du plan feat-4 avec le contrat d'implémentation (une source ambiguë sort aussi 1) - le plan feat-4 est historique ; n'intégrer la correction que si le plan est éditoré à nouveau
 - [ ] Après la livraison de l'orthographe ss par specmgr dans sa table de headings (dfch/biz.dfch.SpecMgr issue #349) et l'arrivée d'un bump de version specmgr : basculer vers ss les deux headings SOP allemands conservés avec sharp s (« Sicherheit und Vorsichtsmaßnahmen ») dans les traductions allemandes, et re-synchroniser la variante allemande
 - [ ] Publier v1.2.0 (just release 1.2.0)
