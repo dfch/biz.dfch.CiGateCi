@@ -423,7 +423,7 @@ requires_linux_x86_64 = pytest.mark.skipif(
     reason="the oasdiff install checks the platform (the pin is for Linux x86_64)",
 )
 
-OASDIFF_PIN = "1.35.0"
+OASDIFF_PIN = "1.46.0"
 
 OASDIFF_STUB = """#!/usr/bin/env bash
 if [[ "$1" == "--version" ]]; then

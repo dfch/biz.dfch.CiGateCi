@@ -9,13 +9,6 @@ Semantic Versioning. Every release tag `vX.Y.Z` publishes the marker manifest
 
 ### Added
 
-- The betterleaks secret scan (decision D15): the `secret-scan` gate runs betterleaks v2.0.3 in offline detection mode from a digest-pinned container (`--redact`, exit 1 on a finding, no provider verification); the image signature is verified with cosign at pin-set time and recorded in the CI tool versions TXT.
-- The per-recipe documentation: one TXT under `docs/txt` per public `just` recipe (19 recipes, en/de/fr) and the CI Gate Catalog SET that indexes them, carrying the how-to-add-a-gate and the check-standard deviations/refresh flow.
-- The generated READMEs: `README.md`, `README.de.md` and `README.fr.md` are byte-identical full copies of the README TXT variants, built by `make-readme` and enforced by the `check-readme` gate (decision D18).
-- The DE and FR translations of every i18n-eligible SpecMgr document (the two SOPs, the CI tool versions TXT, the TSK handoff, the README TXT, the catalog SET and the 19 recipe TXTs).
-- The `check-translation-drift` gate: structural drift and staleness of the document variants via the specmgr check_translation_drift (all pairs in one uvx process); a variant language the pinned specmgr has no heading table for is an informational skip that never counts toward `--strict`; WARN lines by default, `--strict` exits 1 (decisions D19, D21).
-- The `check-translation-coverage` gate: every EN document has a variant in every mandated language (`tools/translation-languages.txt`) and no orphan variant exists in any language; pure git enumeration, no specmgr dependency; WARN lines by default, `--strict` exits 1 (decisions D19, D21).
-- The `verify-tools` diagnostic recipe: the installed tool versions against `tools/versions.env` (a mismatch exits 1; a tool that is not installed is reported and skipped).
 - The supply-chain trio (issue #6; decisions D20, D22, D23): the `sbom` recipe makes the CycloneDX SBOMs of the repository into `build/sbom/*.cdx.json` (the python and js-ts packs via cdxgen, the java pack via the cyclonedx-maven-plugin); the opt-in `vuln-scan` gate runs OSV-Scanner over the SBOM against api.osv.dev with the SpecMgrDemo baseline level gate (a Critical or High finding stops in each case, a finding that is not in the baseline stops, a stale baseline line warns; the baseline `tools/security/osv-baseline.txt` ships empty; the gate fails closed - exit 1 in every failure mode); the optional `license-check` gate compares the SBOM licences against `tools/license/permitted-licenses.txt` and folds in the NOTICE and license-attribution check (the SpecMgr model). The mandatory set stays offline and universal.
 - The `dead-code` gate (decision D24): one recipe and one CI job; it detects the languages of the consuming repository and runs the configured per-pack tool (python: vulture, dotnet: roe dead-code, java: the PMD unusedcode ruleset, js-ts: knip, lua: luacheck; SQL is reported as deferred - no viable tooling); blocking by default (exit 1 on a finding, no WARN mode), a finding is removed only through explicit per-pack configuration (the whitelist/suppression surfaces of the packs).
 - The `diagrams` gate and the `render-diagrams` builder (decision D25): the gate renders `diagrams/**/*.puml` offline in the digest-pinned PlantUML container (`PLANTUML_IMAGE`), compares the result with the committed SVGs and fails on a stale or an orphaned SVG; a repository without diagrams passes; the builder stays a builder, not a gate (the GraphMgr and SpecVwr precedent).
@@ -30,8 +23,6 @@ Semantic Versioning. Every release tag `vX.Y.Z` publishes the marker manifest
 
 ### Changed
 
-- The `secret-scan` gate runs betterleaks v2.0.3 instead of the feature-frozen gitleaks: `BETTERLEAKS_IMAGE` replaces `GITLEAKS_IMAGE` in `tools/versions.env` and `check-pins` requires it. The estate briefly runs betterleaks v1 (LlmOps feat-135 via MegaLinter) and v2 side by side - expected, noted in the CI Gate Standard SOP.
-- The standard manifest (`tools/standard-manifest.json`) is regenerated for the 1.1.0 release (`STANDARD_VERSION=1.1.0` in `tools/standard.env`); the `just release` recipe regenerates it again at tag time.
 - `check-pins` now requires 26 keys: every pin of the v1.2.0 tool set is a required key of `tools/versions.env` (decisions D24, D25, D26).
 - `commit-check` is extended with the optional SpecVwr rules (decision D26): the config file `tools/commit/specvwr-rules.yaml` enables them per repository - this repository enables the no-AI-Co-authored-by-trailer rule; the feature-id-scope rule ships in its literal SpecVwr form but stays disabled here (the house convention carries non-feature scopes; the deviation is recorded in D26(g)).
 - `make-readme` is an atomic build (decision D27): it validates all three README TXT sources before copying any; an invalid or an ambiguous source exits without partial copies.
@@ -42,6 +33,23 @@ Semantic Versioning. Every release tag `vX.Y.Z` publishes the marker manifest
 
 - Invalid UTF-8 in `tools/translation-languages.txt` is an unreadable config (GateError, exit 2) and the source language `en` is rejected (decision D27).
 - The drift gate's heading-table probe narrows to `ValueError` (decision D27): an internal resolver failure surfaces as an operational error (exit 2) and never degrades to an informational skip.
+
+## [1.1.0] - 2026-12-28
+
+### Added
+
+- The betterleaks secret scan (decision D15): the `secret-scan` gate runs betterleaks v2.0.3 in offline detection mode from a digest-pinned container (`--redact`, exit 1 on a finding, no provider verification); the image signature is verified with cosign at pin-set time and recorded in the CI tool versions TXT.
+- The per-recipe documentation: one TXT under `docs/txt` per public `just` recipe (19 recipes, en/de/fr) and the CI Gate Catalog SET that indexes them, carrying the how-to-add-a-gate and the check-standard deviations/refresh flow.
+- The generated READMEs: `README.md`, `README.de.md` and `README.fr.md` are byte-identical full copies of the README TXT variants, built by `make-readme` and enforced by the `check-readme` gate (decision D18).
+- The DE and FR translations of every i18n-eligible SpecMgr document (the two SOPs, the CI tool versions TXT, the TSK handoff, the README TXT, the catalog SET and the 19 recipe TXTs).
+- The `check-translation-drift` gate: structural drift and staleness of the document variants via the specmgr check_translation_drift (all pairs in one uvx process); a variant language the pinned specmgr has no heading table for is an informational skip that never counts toward `--strict`; WARN lines by default, `--strict` exits 1 (decisions D19, D21).
+- The `check-translation-coverage` gate: every EN document has a variant in every mandated language (`tools/translation-languages.txt`) and no orphan variant exists in any language; pure git enumeration, no specmgr dependency; WARN lines by default, `--strict` exits 1 (decisions D19, D21).
+- The `verify-tools` diagnostic recipe: the installed tool versions against `tools/versions.env` (a mismatch exits 1; a tool that is not installed is reported and skipped).
+
+### Changed
+
+- The `secret-scan` gate runs betterleaks v2.0.3 instead of the feature-frozen gitleaks: `BETTERLEAKS_IMAGE` replaces `GITLEAKS_IMAGE` in `tools/versions.env` and `check-pins` requires it. The estate briefly runs betterleaks v1 (LlmOps feat-135 via MegaLinter) and v2 side by side - expected, noted in the CI Gate Standard SOP.
+- The standard manifest (`tools/standard-manifest.json`) is regenerated for the 1.1.0 release (`STANDARD_VERSION=1.1.0` in `tools/standard.env`); the `just release` recipe regenerates it again at tag time.
 
 ## [1.0.0] - 2026-12-27
 

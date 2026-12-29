@@ -40,7 +40,7 @@ GOOD_VERSIONS = (
     # The optional Tier 2 pins (feat-6-gate-improvement-1-2-0, phase 150; decision
     # D26): oasdiff (the checksummed download), coverage.py (the pinned uvx version)
     # and the two Maven plugins of the java coverage/mutation gates.
-    "OASDIFF_VERSION=1.35.0\n"
+    "OASDIFF_VERSION=1.46.0\n"
     f"OASDIFF_SHA256={HEX}\n"
     "COVERAGE_VERSION=7.18.1\n"
     "JACOCO_VERSION=0.8.16\n"
@@ -124,7 +124,7 @@ def test_missing_tier2_keys_fail(tmp_path):
     # version) and the two Maven plugins of the java coverage/mutation gates. Each key
     # missing stops the gate.
     for name, line in (
-        ("oasdiff-version", "OASDIFF_VERSION=1.35.0\n"),
+        ("oasdiff-version", "OASDIFF_VERSION=1.46.0\n"),
         ("oasdiff-sha256", f"OASDIFF_SHA256={HEX}\n"),
         ("coverage", "COVERAGE_VERSION=7.18.1\n"),
         ("jacoco", "JACOCO_VERSION=0.8.16\n"),
