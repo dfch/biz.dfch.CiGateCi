@@ -4,7 +4,7 @@ created: '2026-12-29T09:32:03.894+01:00'
 id: 0fdf1d83-72af-4a35-a1a9-119f3cb46c95
 status: draft
 type: txt
-updated: '2026-12-29T09:32:03.894+01:00'
+updated: '2026-12-29T10:45:56.654+01:00'
 version: 1.0.0
 ---
 
@@ -54,10 +54,16 @@ Fixture-Bäume und zur Laufzeit gebaute Scratch-Repositories).
 Der Haus-Vertrag 0/1/2.
 
 - 0: der PIT-Lauf ist grün (oder das Repository hat kein java-Projekt - das Rezept besteht
-  leerlaufend mit einer informationalen Zeile).
-- 1: ein Befund - der PIT-Lauf ist rot.
-- 2: ein operationeller Fehler - kein Maven-Wrapper, ein nur-Gradle-Repository, der Bericht
-  wurde nicht erstellt.
+  leerlaufend mit einer informationalen Zeile). Ein grüner Lauf ohne Bericht ist ein
+  Bestand, kein Fehler: ein Projekt ohne Test-Source-Roots wird von PIT übersprungen, und
+  das Rezept gibt eine informationale Zeile aus (Entscheidung D31, Review-Fix E3 - die
+  Bericht-Cadenz benötigt die Tests des Moduls; packs/java/README.md dokumentiert die
+  pom-Einbindung).
+- 1: ein Befund - der PIT-Lauf ist rot (die Ziel-Tests scheitern ohne Mutation).
+- 2: ein operationeller Fehler - kein Maven-Wrapper, ein nur-Gradle-Repository, der Lauf
+  konnte nicht laufen (Abhängigkeitsauflösung, ein Plugin-Ausführungsfehler wie das nicht
+  eingebundene Test-Bibliotheks-Plugin, ein Wrapper-Fehler - die Klassifizierung von
+  Entscheidung D31), der PIT-Bericht ist nicht lesbar.
 
 ## Findings and fix
 
@@ -78,6 +84,15 @@ per-PR-Gates (der Plan pinnt die Kadenz, REQ-008; die Adoption ist pro konsumier
 ## Aktualisierungen
 
 <!-- Neuester Eintrag zuerst -- neue Einträge direkt unter diesem Kommentar einfügen. -->
+
+### 2026-12-29 09:44:31.185+00:00 - Der Exit-Vertrag des grünen Laufs ohne Bericht
+
+Die Exit-Abschnitte haben Dok und Code angeglichen (feat-6-Review-Fix-Runde, Befunde E3/
+B1): ein grüner PIT-Lauf ohne Bericht ist ein Bestand mit informationaler Zeile (ein
+Projekt ohne Test-Source-Roots wird von PIT übersprungen - der implementierte Vertrag,
+Entscheidung D31), und ein operationelles Scheitern des Laufs (Abhängigkeitsauflösung, ein
+Plugin-Ausführungsfehler, ein Wrapper-Fehler - die Klassifizierung von Entscheidung D31)
+ist Exit 2, kein Befund.
 
 ### 2026-12-29 08:29:54.927+00:00 - Erstellt
 

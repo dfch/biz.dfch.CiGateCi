@@ -330,6 +330,36 @@ def test_push_event_passes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> N
     assert check_branch_flow.main([]) == EXIT_PASS
 
 
+def test_other_event_passes(monkeypatch: pytest.MonkeyPatch) -> None:
+    """C6 (review fix): an event that is not a pull request and not a push passes - there
+    is no pull request to check (the docstring's "any other event" branch)."""
+    use_env(monkeypatch, "schedule", None)
+    assert check_branch_flow.main([]) == EXIT_PASS
+
+
+def test_repository_falls_back_to_github_repository(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fake_api: FakeApi
+) -> None:
+    """C6 (review fix): a payload without `repository` uses $GITHUB_REPOSITORY (the
+    gate's fallback, repository_of)."""
+    pull = pull_request("release/1.2.0", "main")
+    fake_api.serve(pull)
+    use_env(monkeypatch, EVENT, write_event(tmp_path, {"number": NUMBER, "pull_request": pull}))
+    monkeypatch.setenv("GITHUB_REPOSITORY", REPO)
+    assert check_branch_flow.main([]) == EXIT_PASS
+
+
+def test_invalid_github_repository_fails_closed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fake_api: FakeApi
+) -> None:
+    """The fallback name is checked like the payload one: an invalid name fails closed."""
+    pull = pull_request("release/1.2.0", "main")
+    use_env(monkeypatch, EVENT, write_event(tmp_path, {"number": NUMBER, "pull_request": pull}))
+    monkeypatch.setenv("GITHUB_REPOSITORY", "a/b/../c")
+    with pytest.raises(GateError, match="no valid repository name"):
+        check_branch_flow.main([])
+
+
 def test_local_run_without_an_event_passes(monkeypatch: pytest.MonkeyPatch) -> None:
     """A local run has no event: the gate passes (the GraphMgr precedent)."""
     monkeypatch.delenv("GITHUB_EVENT_NAME", raising=False)

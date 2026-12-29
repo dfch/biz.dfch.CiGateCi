@@ -10,10 +10,12 @@
 #   The tool versions are in tools/versions.env.
 # - The workflow can only read the repository, and the checkout keeps no credentials.
 #
-# A tool that a gate needs on the runner is installed by ./.github/actions/setup, not by an
-# extra step here. The jobs that run a pinned container (check-workflows, secret-scan,
-# diagrams) use the Docker of the runner. Every job has a timeout, so a hanging tool cannot
-# hold a runner for the default six hours.
+# The shared action ./.github/actions/setup installs only uv and just (the gate runner);
+# the pack toolchains (dotnet, java, js-ts) are consumer-side additions - the per-pack
+# gates detect the projects of the repository and the jobs pass vacuously where a pack has
+# no project (this repository is python-only). The jobs that run a pinned container
+# (check-workflows, secret-scan, diagrams) use the Docker of the runner. Every job has a
+# timeout, so a hanging tool cannot hold a runner for the default six hours.
 name: CI
 
 on:

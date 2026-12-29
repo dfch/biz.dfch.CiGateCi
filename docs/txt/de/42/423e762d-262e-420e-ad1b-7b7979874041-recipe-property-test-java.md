@@ -4,7 +4,7 @@ created: '2026-12-29T09:32:03.771+01:00'
 id: 423e762d-262e-420e-ad1b-7b7979874041
 status: draft
 type: txt
-updated: '2026-12-29T09:32:03.771+01:00'
+updated: '2026-12-29T10:46:06.818+01:00'
 version: 1.0.0
 ---
 
@@ -51,8 +51,10 @@ Der Haus-Vertrag 0/1/2.
 - 0: die Property-Tests bestehen (oder das Repository hat kein java-Projekt - das Rezept
   besteht leerlaufend mit einer informationalen Zeile).
 - 1: ein Befund - ein Property-Test scheitert oder der Lauf findet die Property-Tests nicht.
-- 2: ein operationeller Fehler - kein Maven-Wrapper, ein nur-Gradle-Repository, jqwik nicht
-  eingebunden.
+- 2: ein operationeller Fehler - kein Maven-Wrapper, ein nur-Gradle-Repository, jqwik
+  nicht eingebunden, der Lauf konnte nicht laufen (Abhängigkeitsauflösung, ein
+  Plugin-Ausführungsfehler, ein Wrapper-Fehler - die Klassifizierung von Entscheidung
+  D31).
 
 ## Findings and fix
 
@@ -75,6 +77,13 @@ Repository, das den Schedule oder den manuellen Lauf in seine eigene CI verdraht
 ## Aktualisierungen
 
 <!-- Neuester Eintrag zuerst -- neue Einträge direkt unter diesem Kommentar einfügen. -->
+
+### 2026-12-29 09:44:31.185+00:00 - Die Klassifizierung des Maven-Laufs
+
+Die Exit-Abschnitte haben Dok und Code angeglichen (feat-6-Review-Fix-Runde, Befund B1):
+ein scheiternder Property-Test oder ein Lauf ohne Property-Tests ist ein Befund (Exit 1);
+ein operationelles Scheitern des Laufs (Abhängigkeitsauflösung, ein Plugin-Ausführungs-
+fehler, ein Wrapper-Fehler - die Klassifizierung von Entscheidung D31) ist Exit 2.
 
 ### 2026-12-29 08:29:54.927+00:00 - Erstellt
 

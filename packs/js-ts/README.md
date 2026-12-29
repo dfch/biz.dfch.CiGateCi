@@ -10,7 +10,7 @@ standard (biz.dfch.CiGateCi); the core gates stay, this pack adds the JS/TS ones
 | Node | 26.13.0 | `NODE_VERSION` + checksum |
 | pnpm | 12.16.1 | `PNPM_VERSION` + checksum |
 | TypeScript | 5.9.3 | `TYPESCRIPT_VERSION` + integrity |
-| Vitest | 5.1.0 | `VITEST_VERSION` + integrity (the test and the coverage gates run it) |
+| Vitest | the version the repository pins | consumer-side pin via package.json + pnpm-lock.yaml (decision D26(c); the test and the coverage gates run it) |
 | @vitest/coverage-v8 | the line of Vitest | the coverage gate verifies the wiring (Vitest v8 provider) |
 | Playwright | 1.65.0 | `PLAYWRIGHT_VERSION` + integrity |
 | Stryker (mutation) | 10.1.1 | `STRYKER_VERSION` + integrity (the mutation recipe runs it; the repository wires stryker.config.json) |
@@ -124,8 +124,9 @@ run the project wiring:
 * `build-js-ts`: `pnpm run build` - the build script of package.json (the SpecMgrDemo
   model: tsc and the bundler live in it).
 * `test-js-ts`: `pnpm exec vitest run` - the test-unit recipe of this pack; the package
-  must carry vitest (the pinned test runner, `VITEST_VERSION`); a package.json without
-  vitest stops the gate (exit 2).
+  must carry vitest (the test runner of the pack - a consumer-side pin via package.json +
+  pnpm-lock.yaml, decision D26(c); tools/versions.env carries no `VITEST_VERSION` key); a
+  package.json without vitest stops the gate (exit 2).
 
 The exit codes are the house contract: 0 pass, 1 a finding, 2 an operational error
 (pnpm missing, no lock file, the wiring missing, a failed install).

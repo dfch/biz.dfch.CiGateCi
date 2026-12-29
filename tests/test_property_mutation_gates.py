@@ -71,7 +71,7 @@ def java_repo(tmp_path: Path, *, jqwik: bool = False) -> Path:
 
 MVNW_LOG_STUB = """#!/usr/bin/env bash
 printf '%s\\n' "$*" >> {log}
-[[ -n "{fail_run}" ]] && exit {fail_run}
+{echo}[[ -n "{fail_run}" ]] && exit {fail_run}
 {extra}
 exit 0
 """
@@ -94,10 +94,21 @@ MUTATIONS_XML = """<?xml version="1.0" encoding="UTF-8"?>
 """
 
 
-def fake_mvnw(root: Path, log: Path, *, fail_run: str = "", extra: str = "") -> None:
-    """Write a fake ./mvnw that logs its arguments and runs the `extra` wiring."""
+def fake_mvnw(root: Path, log: Path, *, fail_run: str = "", extra: str = "", fail_output: str = "") -> None:
+    """Write a fake ./mvnw that logs its arguments and runs the `extra` wiring.
+
+    fail_run makes the run fail; fail_output carries the classification evidence of
+    decision D31: a violation output makes the red run a finding (exit 1), an operational
+    output (or none) makes it a GateError (exit 2). The evidence travels through a file
+    (the script cats it), so quotes in the fixture output are never a shell problem.
+    """
     script = root / "mvnw"
-    script.write_text(MVNW_LOG_STUB.format(log=log, fail_run=fail_run, extra=extra), encoding="utf-8")
+    echo = ""
+    if fail_output:
+        evidence = root / "mvnw-output.txt"
+        evidence.write_text(fail_output, encoding="utf-8")
+        echo = f"[[ -f {evidence} ]] && cat {evidence}\n"
+    script.write_text(MVNW_LOG_STUB.format(log=log, fail_run=fail_run, extra=extra, echo=echo), encoding="utf-8")
     script.chmod(0o755)
 
 
@@ -135,9 +146,29 @@ def test_property_test_java_passes_and_runs_the_pattern(tmp_path):
 
 
 def test_property_test_java_fails_when_a_property_fails(tmp_path):
+    # The violation class of the classification (decision D31): the property-test run
+    # without a property test is a finding (exit 1).
     root = java_repo(tmp_path, jqwik=True)
-    fake_mvnw(root, tmp_path / "mvnw.log", fail_run="1")
+    fake_mvnw(
+        root,
+        tmp_path / "mvnw.log",
+        fail_run="1",
+        fail_output='[ERROR] No tests matching pattern "*PropertyTest" were executed!',
+    )
     assert property_test_java.main(["--root", str(root)]) == EXIT_FAIL
+
+
+def test_property_test_java_operational_failure_is_an_error(tmp_path):
+    # The operational class (decision D31): dependency resolution failed to run (exit 2).
+    root = java_repo(tmp_path, jqwik=True)
+    fake_mvnw(
+        root,
+        tmp_path / "mvnw.log",
+        fail_run="1",
+        fail_output="[ERROR] Could not resolve dependencies for project example:marker",
+    )
+    with pytest.raises(GateError, match="failed to run"):
+        property_test_java.main(["--root", str(root)])
 
 
 def test_mutation_java_passes_and_reports(tmp_path, capsys):
@@ -166,9 +197,35 @@ def test_mutation_java_passes_without_a_report(tmp_path, capsys):
 
 
 def test_mutation_java_fails_when_the_run_fails(tmp_path):
+    # The violation class of the classification (decision D31): the PIT red run (the
+    # target tests fail without mutation) is a finding (exit 1).
     root = java_repo(tmp_path)
-    fake_mvnw(root, tmp_path / "mvnw.log", fail_run="1")
+    fake_mvnw(
+        root,
+        tmp_path / "mvnw.log",
+        fail_run="1",
+        fail_output=(
+            "[ERROR] 1 test did not pass without mutation when calculating line coverage. "
+            "Mutation testing requires a green suite"
+        ),
+    )
     assert mutation_java.main(["--root", str(root)]) == EXIT_FAIL
+
+
+def test_mutation_java_operational_failure_is_an_error(tmp_path):
+    # The operational class (decision D31): PIT could not run any tests (the test-library
+    # plugin is not wired): the run failed to run (exit 2), the tests are not red.
+    root = java_repo(tmp_path)
+    fake_mvnw(
+        root,
+        tmp_path / "mvnw.log",
+        fail_run="1",
+        fail_output=(
+            "PIT >> SEVERE : Pitest could not run any tests. Please check that you have installed the pitest plugin"
+        ),
+    )
+    with pytest.raises(GateError, match="failed to run"):
+        mutation_java.main(["--root", str(root)])
 
 
 # --- the js-ts wiring: a fake pnpm on the PATH that logs its arguments ---------------------

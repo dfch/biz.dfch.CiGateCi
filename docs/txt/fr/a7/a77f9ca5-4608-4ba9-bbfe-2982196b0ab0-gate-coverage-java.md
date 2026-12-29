@@ -4,7 +4,7 @@ created: '2026-12-29T09:32:52.505+01:00'
 id: a77f9ca5-4608-4ba9-bbfe-2982196b0ab0
 status: draft
 type: txt
-updated: '2026-12-29T09:32:52.505+01:00'
+updated: '2026-12-29T10:46:06.632+01:00'
 version: 1.0.0
 ---
 
@@ -53,8 +53,11 @@ Le contrat maison 0/1/2.
 
 - 0 : le rapport est produit (le run est vert ; le seuil est atteint ou aucun seuil n'est
   fixé - report-first à l'adoption).
-- 1 : un constat - le run est rouge ou la couverture est sous le seuil configuré.
+- 1 : un constat - la suite est rouge (une erreur de compilation ou un test en échec) ou
+  la couverture est sous le seuil configuré.
 - 2 : une erreur opérationnelle - pas de Maven Wrapper, un repository uniquement Gradle, le
+  run n'a pas pu s'exécuter (résolution de dépendances, une erreur d'exécution de l'agent
+  JaCoCo ou d'un plugin, une erreur du wrapper - la classification de la décision D31), le
   rapport n'est pas produit, un fichier thresholds faux.
 
 ## Findings and fix
@@ -77,6 +80,14 @@ façon vacue dans un repository sans projet java.
 ## Mises à jour
 
 <!-- Entrée la plus récente d'abord -- insérer les nouvelles entrées directement sous ce commentaire. -->
+
+### 2026-12-29 09:44:31.185+00:00 - La classification du run Maven
+
+Les sections de codes de sortie ont aligné la doc et le code (tour de correction de la
+revue feat-6, constat B1) : une suite rouge (une erreur de compilation ou un test en échec)
+est un constat (code 1) ; un échec opérationnel du run (résolution de dépendances, une
+erreur d'exécution de l'agent JaCoCo ou d'un plugin, une erreur du wrapper - la
+classification de la décision D31) est le code 2.
 
 ### 2026-12-29 08:29:54.927+00:00 - Créé
 

@@ -4,7 +4,7 @@ created: '2026-12-29T09:30:51.899+01:00'
 id: 423e762d-262e-420e-ad1b-7b7979874041
 status: draft
 type: txt
-updated: '2026-12-29T09:30:51.899+01:00'
+updated: '2026-12-29T10:46:06.716+01:00'
 version: 1.0.0
 ---
 
@@ -50,7 +50,9 @@ The house contract 0/1/2.
 - 0: the property tests pass (or the repository has no java project - the recipe passes
   vacuously with an informational line).
 - 1: a finding - a property test fails or the run does not find the property tests.
-- 2: an operational error - no Maven Wrapper, a Gradle-only repository, jqwik not wired in.
+- 2: an operational error - no Maven Wrapper, a Gradle-only repository, jqwik not wired
+  in, the run failed to run (dependency resolution, a plugin execution error, a wrapper
+  failure - the classification of decision D31).
 
 ## Findings and fix
 
@@ -73,6 +75,13 @@ the schedule or the manual run into its own CI).
 ## Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+### 2026-12-29 09:44:31.185+00:00 - The classification of the Maven run
+
+The exit section aligned the doc and the code (feat-6 review fix round, finding B1): a
+failing property test or a run without property tests is a finding (exit 1); an operational
+failure to run (dependency resolution, a plugin execution error, a wrapper failure - the
+classification of decision D31) is exit 2.
 
 ### 2026-12-29 08:29:54.927+00:00 - Created
 

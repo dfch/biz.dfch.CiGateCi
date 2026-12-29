@@ -20,13 +20,15 @@ What the gate does:
      not exist or has no merge base with HEAD stops the gate (exit 2; the CI job checks
      out with fetch-depth: 0, like commit-check).
   3. It looks for the contract (--contract, else contracts/openapi.yaml) at the merge
-     base and at HEAD:
+     base and in the WORKING TREE (decision D31, review fix E4: the local run compares the
+     contract the developer carries; in CI the working tree is the checkout of the pull
+     request head - the gate never reads a commit object of HEAD):
         - neither has it: the repository carries no contract; the gate passes with an
           informational line (the vacuous pass);
-        - the base has none and HEAD has one: the pull request adds the contract; there
-          is nothing to compare, the gate passes (the SpecMgrDemo rule);
-        - the base has one and HEAD does not: a deleted contract is a breaking change
-          of the whole interface; the gate stops (exit 1);
+        - the base has none and the working tree has one: the pull request adds the
+          contract; there is nothing to compare, the gate passes (the SpecMgrDemo rule);
+        - the base has one and the working tree does not: a deleted contract is a breaking
+          change of the whole interface; the gate stops (exit 1);
         - both have it: the comparison runs (step 4).
   4. The comparison (the SpecMgrDemo policy, carried in full - decision D26):
         a. oasdiff is a checksummed download (OASDIFF_VERSION/OASDIFF_SHA256 of
@@ -85,7 +87,6 @@ import subprocess
 import sys
 import tempfile
 import tarfile
-import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import NamedTuple
@@ -398,10 +399,18 @@ def check(
 
     unignored = [change for change in found if change not in used]
     all_code, all_remaining = run_oasdiff(oasdiff, base, revision, severity_levels, [entry.change for entry in entries])
-    if (all_code == 1) != bool(unignored) or len(all_remaining) != len(unignored):
+    # Decision D31 (review fix G3): the consistency check compares the IDENTITIES of the
+    # changes (the same Change equality the per-entry matching uses), not the counts: a
+    # run that ignores one change and keeps another cannot pass for a run that ignores the
+    # other one when the counts agree.
+    expected = {change.id for change in unignored}
+    remaining = {change.id for change in all_remaining}
+    if (all_code == 1) != bool(unignored) or set(all_remaining) != set(unignored):
         raise GateError(
             "oasdiff with all entries does not agree with the check of each entry "
-            f"(exit code {all_code}, {len(all_remaining)} change(s) left, the gate expected {len(unignored)})"
+            f"(exit code {all_code}, {len(all_remaining)} change(s) left; the changes the two readings do not "
+            f"share: only in the all-entries run {sorted(remaining - expected) or 'none'}, only in the per-entry "
+            f"check {sorted(expected - remaining) or 'none'})"
         )
 
     for entry in stale:
@@ -498,6 +507,14 @@ def oasdiff_version_line(binary: Path) -> str:
     return completed.stdout.splitlines()[0].strip() if completed.stdout.splitlines() else ""
 
 
+def download(url: str, destination: Path) -> None:
+    """Download url to destination (the test seam: the tests replace this function, the
+    OASDIFF_BIN pattern of the run; decision D31)."""
+    request = urllib.request.Request(url, headers={"User-Agent": "biz.dfch.CiGateCi breaking-changes"})
+    with urllib.request.urlopen(request, timeout=300) as response, destination.open("wb") as handle:
+        shutil.copyfileobj(response, handle)
+
+
 def install_oasdiff(root: Path) -> Path:
     """Return the oasdiff binary of the pin, downloading it with the checksum when needed.
 
@@ -541,9 +558,7 @@ def install_oasdiff(root: Path) -> Path:
     work = Path(tempfile.mkdtemp(prefix=".oasdiff.", dir=tools))
     archive = work / f"oasdiff_{oasdiff_version}_linux_amd64.tar.gz"
     try:
-        request = urllib.request.Request(url, headers={"User-Agent": "biz.dfch.CiGateCi breaking-changes"})
-        with urllib.request.urlopen(request, timeout=300) as response, archive.open("wb") as handle:
-            shutil.copyfileobj(response, handle)
+        download(url, archive)
         actual = sha256_file(archive)
         if actual != checksum:
             raise GateError(
@@ -561,7 +576,9 @@ def install_oasdiff(root: Path) -> Path:
             shutil.rmtree(home, ignore_errors=True)
             raise GateError(f"{binary} says '{line}', but OASDIFF_VERSION in {VERSIONS_FILE} is '{oasdiff_version}'.")
         marker.write_text(f"{checksum}\n", encoding="utf-8")
-    except urllib.error.URLError as error:
+    except OSError as error:
+        # URLError is an OSError subclass; a plain OSError (a timeout, a failed copy)
+        # during the download is the same operational failure (decision D31, review A2).
         raise GateError(f"the download of oasdiff failed: {error} (the gate needs the network)") from error
     finally:
         shutil.rmtree(work, ignore_errors=True)

@@ -6,9 +6,10 @@ cdxgen run of the python pack (feat-6-gate-improvement-1-2-0, task 120.100).
 
 The detection and the empty SBOM run offline on the fixture trees of
 tests/fixtures/sbom/. The cdxgen run needs the npm package of the pin: the test skips
-when npm is not installed, and when the tool is not installed yet and the npm registry
-cannot be reached, so the offline suite stays intact (the Docker pattern of
-test_secret_scan.py)."""
+when npm is not installed, and when the npm registry cannot be reached (the builder
+installs cdxgen into the build/tools/ of the --root scratch tree - the repo-level cache
+does not serve the --root seam, decision D31, review fix C3), so the offline suite stays
+intact (the Docker pattern of test_secret_scan.py)."""
 
 import json
 import shutil
@@ -33,15 +34,13 @@ def npm_registry_reachable() -> bool:
         return False
 
 
-def cdxgen_installed() -> bool:
-    """True when the pinned cdxgen is already in build/tools/cdxgen (no install needed)."""
-    binary = sbom.REPO_ROOT / "build" / "tools" / "cdxgen" / "node_modules" / ".bin" / "cdxgen"
-    return binary.is_file()
-
-
+# The C3 rule (review fix): a marker reflects what the gate ACTUALLY installs or requires.
+# The sbom builder installs cdxgen into the build/tools/ of the --root scratch tree, never
+# into the repository's build/tools/ - the repo-level cache does not serve the --root seam,
+# so the marker asks only for npm and the registry (the install needs both).
 requires_npm = pytest.mark.skipif(
-    shutil.which("npm") is None or not (cdxgen_installed() or npm_registry_reachable()),
-    reason="npm (or the npm registry with the cdxgen tool not installed) is not available",
+    shutil.which("npm") is None or not npm_registry_reachable(),
+    reason="npm or the npm registry is not available (the builder installs the cdxgen package into the scratch root)",
 )
 
 

@@ -4,7 +4,7 @@ created: '2026-12-29T09:31:53.556+01:00'
 id: a77f9ca5-4608-4ba9-bbfe-2982196b0ab0
 status: draft
 type: txt
-updated: '2026-12-29T09:31:53.556+01:00'
+updated: '2026-12-29T10:46:06.533+01:00'
 version: 1.0.0
 ---
 
@@ -53,10 +53,12 @@ Der Haus-Vertrag 0/1/2.
 
 - 0: der Bericht ist erstellt (der Lauf ist grün; der Schwellenwert ist erfüllt oder es ist
   kein Schwellenwert gesetzt - report-first bei der Adoption).
-- 1: ein Befund - der Lauf ist rot oder die Abdeckung liegt unter dem konfigurierten
-  Schwellenwert.
-- 2: ein operationeller Fehler - kein Maven-Wrapper, ein nur-Gradle-Repository, der Bericht
-  wurde nicht erstellt, eine falsche thresholds-Datei.
+- 1: ein Befund - die Suite ist rot (ein Compile- oder ein Test-Fehlschlag) oder die
+  Abdeckung liegt unter dem konfigurierten Schwellenwert.
+- 2: ein operationeller Fehler - kein Maven-Wrapper, ein nur-Gradle-Repository, der Lauf
+  konnte nicht laufen (Abhängigkeitsauflösung, ein JaCoCo-Agent- oder
+  Plugin-Ausführungsfehler, ein Wrapper-Fehler - die Klassifizierung von Entscheidung
+  D31), der Bericht wurde nicht erstellt, eine falsche thresholds-Datei.
 
 ## Findings and fix
 
@@ -79,6 +81,14 @@ einem Repository ohne java-Projekt.
 ## Aktualisierungen
 
 <!-- Neuester Eintrag zuerst -- neue Einträge direkt unter diesem Kommentar einfügen. -->
+
+### 2026-12-29 09:44:31.185+00:00 - Die Klassifizierung des Maven-Laufs
+
+Die Exit-Abschnitte haben Dok und Code angeglichen (feat-6-Review-Fix-Runde, Befund B1):
+eine rote Suite (ein Compile- oder ein Test-Fehlschlag) ist ein Befund (Exit 1); ein
+operationelles Scheitern des Laufs (Abhängigkeitsauflösung, ein JaCoCo-Agent- oder
+Plugin-Ausführungsfehler, ein Wrapper-Fehler - die Klassifizierung von Entscheidung D31)
+ist Exit 2.
 
 ### 2026-12-29 08:29:54.927+00:00 - Erstellt
 

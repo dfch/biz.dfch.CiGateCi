@@ -134,6 +134,10 @@ def cdxgen_bin(root: Path, cdxgen_version: str) -> Path:
             "--no-audit",
             "--no-fund",
             "--loglevel=error",
+            # The install does not need lifecycle scripts (cdxgen carries none, verified
+            # 2026-12-29; decision D31, review fix G4): --ignore-scripts keeps the install
+            # supply-chain-safe, like the frozen install of the js-ts pack.
+            "--ignore-scripts",
         ],
         cwd=root,
     )

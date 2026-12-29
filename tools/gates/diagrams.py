@@ -20,7 +20,9 @@ What the gate does:
      digest (docker buildx imagetools inspect), and the container renders a .puml to a
      .svg with --network none. The image fixes PlantUML, Java and the fonts, so every
      computer and CI make the same bytes; only then can the gate compare the bytes.
-     Line endings are compared as LF. PNG renders are not checked.
+     Line endings are compared as LF. PNG renders are not checked. Every render carries
+     an explicit timeout (RENDER_TIMEOUT_SECONDS, the oasdiff precedent): a render that
+     hangs is an operational error (GateError, exit 2; decision D31, review fix G4).
   3. It compares the render with the committed SVG and reports a finding for:
        * a missing SVG (the source has no render),
        * an out of date SVG (the render differs from the committed bytes; stale),
@@ -59,6 +61,9 @@ from _lib import (
 )
 
 USAGE = "usage: diagrams.py [--root DIR] [--render]"
+# The render timeout of one source (the oasdiff precedent of breaking_changes.py: a
+# hanging render must not hold the gate; decision D31, review fix G4).
+RENDER_TIMEOUT_SECONDS = 120
 
 
 def svg_for(source: Path) -> Path:
@@ -87,7 +92,13 @@ def render(source: Path, image: str) -> bytes:
         "-failfast2",
         "-pipe",
     ]
-    result = subprocess.run(command, input=source.read_bytes(), capture_output=True)
+    try:
+        result = subprocess.run(command, input=source.read_bytes(), capture_output=True, timeout=RENDER_TIMEOUT_SECONDS)
+    except subprocess.TimeoutExpired as error:
+        raise GateError(
+            f"render timed out after {RENDER_TIMEOUT_SECONDS} s: {source.name} (the container hangs; "
+            "decision D31, the oasdiff precedent)"
+        ) from error
     if result.returncode != 0 or not result.stdout:
         message = result.stderr.decode("utf-8", "replace").strip()
         raise GateError(f"render failed: {source.name}: {message}")

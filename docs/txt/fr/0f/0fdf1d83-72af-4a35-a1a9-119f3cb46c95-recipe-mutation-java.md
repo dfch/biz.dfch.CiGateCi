@@ -4,7 +4,7 @@ created: '2026-12-29T09:33:01.944+01:00'
 id: 0fdf1d83-72af-4a35-a1a9-119f3cb46c95
 status: draft
 type: txt
-updated: '2026-12-29T09:33:01.944+01:00'
+updated: '2026-12-29T10:45:56.758+01:00'
 version: 1.0.0
 ---
 
@@ -54,10 +54,15 @@ fixtures et des repos scratch construits à l'exécution).
 Le contrat maison 0/1/2.
 
 - 0 : le run PIT est vert (ou le repository n'a pas de projet java - la recette réussit de
-  façon vacue avec une ligne informative).
-- 1 : un constat - le run PIT est rouge.
+  façon vacue avec une ligne informative). Un run vert sans rapport est une réussite, pas
+  une erreur : un projet sans racines de sources de tests est ignoré par PIT, et la recette
+  affiche une ligne informative (décision D31, correction de la revue E3 - la cadence du
+  rapport nécessite les tests du module ; packs/java/README.md documente le câblage du pom).
+- 1 : un constat - le run PIT est rouge (les tests cibles échouent sans mutation).
 - 2 : une erreur opérationnelle - pas de Maven Wrapper, un repository uniquement Gradle, le
-  rapport n'est pas produit.
+  run n'a pas pu s'exécuter (résolution de dépendances, une erreur d'exécution de plugin
+  telle que le plugin de la bibliothèque de tests non câblé, une erreur du wrapper - la
+  classification de la décision D31), le rapport PIT n'est pas lisible.
 
 ## Findings and fix
 
@@ -79,6 +84,15 @@ consommateur, qui câble la planification ou le run manuel dans sa propre CI).
 ## Mises à jour
 
 <!-- Entrée la plus récente d'abord -- insérer les nouvelles entrées directement sous ce commentaire. -->
+
+### 2026-12-29 09:44:31.185+00:00 - Le contrat de sortie du run vert sans rapport
+
+Les sections de codes de sortie ont aligné la doc et le code (tour de correction de la
+revue feat-6, constats E3/B1) : un run PIT vert sans rapport est une réussite avec une
+ligne informative (un projet sans racines de sources de tests est ignoré par PIT - le
+contrat implémenté, décision D31), et un échec opérationnel du run (résolution de
+dépendances, une erreur d'exécution de plugin, une erreur du wrapper - la classification de
+la décision D31) est le code 2, pas un constat.
 
 ### 2026-12-29 08:29:54.927+00:00 - Créé
 

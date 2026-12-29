@@ -27,6 +27,15 @@ The exit codes are the house contract: 0 pass, 1 a finding (the formatter would 
 something), 2 an operational error (a Gradle-only repository, no Maven Wrapper, the
 formatter not wired in, the check failed to run).
 
+The classification of a non-zero Maven result (decision D31, the contract of
+_lib.run_mvnw): the gate captures the wrapper output; a Spotless violation ("The following
+files had format violations") is a finding (exit 1); an operational failure to run -
+dependency resolution, a plugin or glue execution error (the D30 NoSuchMethodError class,
+where the formatter itself crashed), a wrapper failure, or a result whose output carries no
+violation marker at all - is a GateError (exit 2). The operational markers win over the
+violation markers: a run that did not complete cleanly does not produce a trustworthy
+finding.
+
 Usage: uv run --frozen python tools/gates/format_java.py [--root DIR]
   --root: the repository to check (default: this repository; the tests use fixture
     trees and runtime-built scratch repos).
@@ -41,7 +50,7 @@ from _lib import (
     REPO_ROOT,
     GateError,
     main_wrapper,
-    run,
+    run_mvnw,
 )
 
 # The Maven Wrapper invocation (the toolchain of the java pack; the batch flags keep the
@@ -51,6 +60,11 @@ MVNW_FLAGS = ("--batch-mode", "--no-transfer-progress")
 # The Spotless goal of the format check and the plugin id the pom must reference.
 SPOTLESS_GOAL = "spotless:check"
 SPOTLESS_PLUGIN = "spotless-maven-plugin"
+# The violation marker of the format check (decision D31): the Spotless check failure
+# names the files whose format violates the wiring ("The following files had format
+# violations:"); a Spotless execution error (the D30 NoSuchMethodError class) carries no
+# such line and is operational.
+FORMAT_VIOLATIONS = (r"had format violations",)
 
 
 def build_anchor(root: Path) -> str | None:
@@ -108,8 +122,8 @@ def main(argv: list[str]) -> int:
             f"(`{MVNW} {SPOTLESS_GOAL}`) - wire the plugin into the pom (packs/java/README.md)"
         )
 
-    code = run([MVNW, *MVNW_FLAGS, SPOTLESS_GOAL], cwd=root)
-    if code != 0:
+    code = run_mvnw([MVNW, *MVNW_FLAGS, SPOTLESS_GOAL], cwd=root, gate="format-java", violations=FORMAT_VIOLATIONS)
+    if code == EXIT_FAIL:
         print(
             f"format-java: RESULT: STOP. `{MVNW} {SPOTLESS_GOAL}` failed (the formatter would change something; "
             f"run `{MVNW} spotless:apply` and commit - packs/java/README.md)."

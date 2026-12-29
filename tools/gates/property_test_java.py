@@ -28,7 +28,16 @@ What the recipe does:
 
 The exit codes are the house contract: 0 pass, 1 a finding (a property test fails or
 the run does not find the property tests), 2 an operational error (no Maven Wrapper, a
-Gradle-only repository, jqwik not wired in).
+Gradle-only repository, jqwik not wired in, the run failed to run).
+
+The classification of a non-zero Maven result (decision D31, the contract of
+_lib.run_mvnw): the gate captures the wrapper output; a failing property test (the
+surefire summary, "There are test failures") or no test matching the PropertyTest pattern
+("No tests matching pattern ... were executed", the finding the docstring above names) is
+a finding (exit 1); an operational failure to run - dependency resolution, a plugin or
+glue execution error, a wrapper failure, or a result whose output carries no violation
+marker at all - is a GateError (exit 2). The operational markers win over the violation
+markers: a run that did not complete cleanly does not produce a trustworthy finding.
 
 Usage: uv run --frozen python tools/gates/property_test_java.py [--root DIR]
   --root: the repository to check (default: this repository; the tests use fixture
@@ -44,7 +53,7 @@ from _lib import (
     REPO_ROOT,
     GateError,
     main_wrapper,
-    run,
+    run_mvnw,
 )
 
 # The Maven Wrapper invocation (the toolchain of the java pack; the batch flags keep the
@@ -57,6 +66,16 @@ JQWIK = "jqwik"
 PROPERTY_TEST_PATTERN = "-Dtest=*PropertyTest"
 
 GRADLE_MARKERS = ("build.gradle", "build.gradle.kts")
+
+# The violation markers of the run (decision D31): a failing property test (the surefire
+# summary) and the run without a property test (surefire 3.2.5: 'No tests matching pattern
+# "*PropertyTest" were executed!', verified 2026-12-29) are findings.
+PROPERTY_VIOLATIONS = (
+    r"There are test failures",
+    r"Tests run: \d+, Failures: [1-9]",
+    r"Tests run: \d+, Failures: \d+, Errors: [1-9]",
+    r"No tests matching pattern",
+)
 
 
 def build_anchor(root: Path) -> str | None:
@@ -114,8 +133,8 @@ def main(argv: list[str]) -> int:
 
     command = [MVNW, *MVNW_FLAGS, "test", PROPERTY_TEST_PATTERN]
     print(f"property-test-java: the property tests (jqwik): `{' '.join(command)}`")
-    code = run(command, cwd=root)
-    if code != 0:
+    code = run_mvnw(command, cwd=root, gate="property-test-java", violations=PROPERTY_VIOLATIONS)
+    if code == EXIT_FAIL:
         print(
             "property-test-java: RESULT: STOP. the property tests are not green (the jqwik properties must hold; "
             "the recipe expects the property-test classes with the PropertyTest suffix - packs/java/README.md)."

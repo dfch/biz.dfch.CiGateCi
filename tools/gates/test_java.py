@@ -22,6 +22,14 @@ What the gate does:
 The exit codes are the house contract: 0 pass, 1 a finding (a test fails), 2 an
 operational error (a Gradle-only repository, no Maven Wrapper, the run failed to run).
 
+The classification of a non-zero Maven result (decision D31, the contract of
+_lib.run_mvnw): the gate captures the wrapper output; a failing or an erroring test (the
+surefire summary "Tests run: ... Failures/Errors ...", "There are test failures") is a
+finding (exit 1); an operational failure to run - dependency resolution, a plugin or glue
+execution error, a wrapper failure, or a result whose output carries no violation marker
+at all - is a GateError (exit 2). The operational markers win over the violation markers:
+a run that did not complete cleanly does not produce a trustworthy finding.
+
 Usage: uv run --frozen python tools/gates/test_java.py [--root DIR]
   --root: the repository to check (default: this repository; the tests use fixture
     trees and runtime-built scratch repos).
@@ -36,13 +44,22 @@ from _lib import (
     REPO_ROOT,
     GateError,
     main_wrapper,
-    run,
+    run_mvnw,
 )
 
 # The Maven Wrapper invocation (the toolchain of the java pack; the batch flags keep the
 # CI output readable - the SpecMgrDemo model).
 MVNW = "./mvnw"
 MVNW_FLAGS = ("--batch-mode", "--no-transfer-progress")
+# The violation markers of the test run (decision D31): the surefire failure summary of a
+# failing test and of an erroring test (verified 2026-12-29 against surefire 3.2.5: a
+# failure carries "There are test failures." and "Failures: [1-9]"; an error carries the
+# summary with "Errors: [1-9]" and no "There are test failures." line).
+TEST_VIOLATIONS = (
+    r"There are test failures",
+    r"Tests run: \d+, Failures: [1-9]",
+    r"Tests run: \d+, Failures: \d+, Errors: [1-9]",
+)
 
 
 def build_anchor(root: Path) -> str | None:
@@ -86,8 +103,8 @@ def main(argv: list[str]) -> int:
         )
     check_wrapper(root)
 
-    code = run([MVNW, *MVNW_FLAGS, "test"], cwd=root)
-    if code != 0:
+    code = run_mvnw([MVNW, *MVNW_FLAGS, "test"], cwd=root, gate="test-java", violations=TEST_VIOLATIONS)
+    if code == EXIT_FAIL:
         print(f"test-java: RESULT: STOP. `{MVNW} test` failed (the unit tests must be green; packs/java/README.md).")
         return EXIT_FAIL
     print("test-java: RESULT: PASS. the unit tests pass.")

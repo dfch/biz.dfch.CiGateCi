@@ -14,6 +14,7 @@ script, the vitest run - is tested with a fake pnpm that logs its arguments)."""
 
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -120,10 +121,21 @@ def test_dotnet_without_dotnet_is_an_error(module, tmp_path, monkeypatch):
 # --- the java invocation wiring: a fake Maven Wrapper that logs its arguments --------------
 
 
-def fake_mvnw(root: Path, log: Path, code: int = 0) -> None:
-    """Write a fake ./mvnw that logs its arguments to `log` and exits with `code`."""
+def fake_mvnw(root: Path, log: Path, code: int = 0, output: str = "") -> None:
+    """Write a fake ./mvnw that logs its arguments to `log`, prints `output` and exits with `code`.
+
+    The output parameter carries the classification evidence of decision D31: a violation
+    output makes a non-zero result a finding (exit 1), an operational output (or no output)
+    makes it a GateError (exit 2). The output travels through a file (the script cats it),
+    so quotes and backslashes in the fixture output are never a shell-quoting problem.
+    """
     script = root / "mvnw"
-    script.write_text(f"#!/usr/bin/env bash\nprintf '%s\\n' \"$*\" >> {log}\nexit {code}\n", encoding="utf-8")
+    echo = ""
+    if output:
+        evidence = root / "mvnw-output.txt"
+        evidence.write_text(output, encoding="utf-8")
+        echo = f"[[ -f {evidence} ]] && cat {evidence}\n"
+    script.write_text(f"#!/usr/bin/env bash\nprintf '%s\\n' \"$*\" >> {log}\n{echo}exit {code}\n", encoding="utf-8")
     script.chmod(0o755)
 
 
@@ -201,11 +213,35 @@ def test_format_java_passes_and_calls_spotless(tmp_path):
 
 
 def test_format_java_fails_when_the_check_fails(tmp_path):
+    # The violation class of the classification (decision D31): the Spotless violation
+    # output is a finding (exit 1).
     root = maven_repo(tmp_path, spotless="minimal")
     log = tmp_path / "mvnw.log"
-    fake_mvnw(root, log, code=1)
+    fake_mvnw(root, log, code=1, output="[ERROR] The following files had format violations:\n[ERROR]     src/A.java\n")
     assert format_java.main(["--root", str(root)]) == EXIT_FAIL
     assert "spotless:check" in log.read_text(encoding="utf-8")
+
+
+def test_format_java_operational_failure_is_an_error(tmp_path):
+    # The operational class of the classification (decision D31): a formatter execution
+    # error (the D30 NoSuchMethodError class) is a GateError (exit 2), not a finding.
+    root = maven_repo(tmp_path, spotless="minimal")
+    fake_mvnw(
+        root,
+        tmp_path / "mvnw.log",
+        code=1,
+        output="[ERROR] Failed to execute goal ...:check: java.lang.NoSuchMethodError: com.example.Missing.m()\n",
+    )
+    with pytest.raises(GateError, match="failed to run"):
+        format_java.main(["--root", str(root)])
+
+
+def test_format_java_unknown_failure_is_an_error(tmp_path):
+    # A non-zero result without any marker is operational: the gate cannot decide (D31).
+    root = maven_repo(tmp_path, spotless="minimal")
+    fake_mvnw(root, tmp_path / "mvnw.log", code=1)
+    with pytest.raises(GateError, match="failed to run"):
+        format_java.main(["--root", str(root)])
 
 
 def test_build_java_passes_and_packages(tmp_path):
@@ -220,9 +256,25 @@ def test_build_java_passes_and_packages(tmp_path):
 
 
 def test_build_java_fails_when_the_build_fails(tmp_path):
+    # The violation class (decision D31): a compile error is a finding (exit 1).
     root = maven_repo(tmp_path)
-    fake_mvnw(root, tmp_path / "mvnw.log", code=1)
+    fake_mvnw(
+        root, tmp_path / "mvnw.log", code=1, output="[ERROR] COMPILATION ERROR :\n[ERROR] /src/A.java:[1,1] err\n"
+    )
     assert build_java.main(["--root", str(root)]) == EXIT_FAIL
+
+
+def test_build_java_operational_failure_is_an_error(tmp_path):
+    # The operational class (decision D31): dependency resolution failed to run (exit 2).
+    root = maven_repo(tmp_path)
+    fake_mvnw(
+        root,
+        tmp_path / "mvnw.log",
+        code=1,
+        output="[ERROR] Failed to execute goal on project marker: Could not resolve dependencies for project\n",
+    )
+    with pytest.raises(GateError, match="failed to run"):
+        build_java.main(["--root", str(root)])
 
 
 def test_test_java_passes_and_runs_the_tests(tmp_path):
@@ -234,9 +286,28 @@ def test_test_java_passes_and_runs_the_tests(tmp_path):
 
 
 def test_test_java_fails_when_a_test_fails(tmp_path):
+    # The violation class (decision D31): the surefire failure output is a finding (exit 1).
     root = maven_repo(tmp_path)
-    fake_mvnw(root, tmp_path / "mvnw.log", code=1)
+    fake_mvnw(
+        root,
+        tmp_path / "mvnw.log",
+        code=1,
+        output="[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0\n[ERROR] There are test failures.\n",
+    )
     assert test_java.main(["--root", str(root)]) == EXIT_FAIL
+
+
+def test_test_java_operational_failure_is_an_error(tmp_path):
+    # The operational class (decision D31): the wrapper could not start Maven (exit 2).
+    root = maven_repo(tmp_path)
+    fake_mvnw(
+        root,
+        tmp_path / "mvnw.log",
+        code=1,
+        output="Error: Could not find or load main class org.apache.maven.wrapper.MavenWrapperMain\n",
+    )
+    with pytest.raises(GateError, match="failed to run"):
+        test_java.main(["--root", str(root)])
 
 
 # --- the js-ts invocation wiring: a fake pnpm on the PATH that logs its arguments ----------
@@ -420,9 +491,43 @@ def test_test_dotnet_passes_and_fails_on_a_failing_test(tmp_path):
 
 # --- the real Maven invocations (the Maven Wrapper of this machine) ------------------------
 
+# The JDK families the java-pack toolchain is verified on (decision D30: gjf 2.0.0 was
+# verified on JDK 21 and JDK 25). The review fix C5: the real-Maven tests control the
+# environment (MAVEN_SKIP_RC=1 and an explicit JAVA_HOME - the D30(b) lesson: a
+# machine-local ~/.mavenrc must not decide the test) and skip honestly when the JDK family
+# is outside the verified set.
+VERIFIED_JDK_MAJORS = (21, 25)
+
+
+def jdk_major() -> int | None:
+    """The major version of the java on the PATH (the D30 family probe), or None."""
+    java = shutil.which("java")
+    if java is None:
+        return None
+    completed = subprocess.run([java, "-version"], capture_output=True, text=True)
+    match = re.search(r'version "(\d+)', completed.stdout + completed.stderr)
+    if not match:
+        return None
+    major = int(match.group(1))
+    return major if major > 1 else 8  # the legacy 1.8 family
+
+
+def maven_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The environment of a real-Maven test (decision D30(b), review fix C5):
+    MAVEN_SKIP_RC=1 (a machine-local ~/.mavenrc must not decide the test) and an explicit
+    JAVA_HOME from the java on the PATH (the family the marker verified)."""
+    java = Path(shutil.which("java")).resolve()
+    monkeypatch.setenv("JAVA_HOME", str(java.parents[1]))
+    monkeypatch.setenv("MAVEN_SKIP_RC", "1")
+
+
 requires_java_maven = pytest.mark.skipif(
-    shutil.which("java") is None or shutil.which("mvn") is None or not host_reachable("repo.maven.apache.org"),
-    reason="java, the Maven CLI or Maven Central is not available (the gate runs the Maven Wrapper)",
+    shutil.which("java") is None
+    or shutil.which("mvn") is None
+    or not host_reachable("repo.maven.apache.org")
+    or jdk_major() not in VERIFIED_JDK_MAJORS,
+    reason="java, the Maven CLI or Maven Central is not available, or the JDK family is outside the verified "
+    "set 21/25 (decision D30); the gate runs the Maven Wrapper",
 )
 
 JAVA_UGLY = 'package demo;\npublic class Hello{public String greet(){return"hi";}}\n'
@@ -439,13 +544,15 @@ def maven_wrapper_repo(tmp_path: Path, *, spotless: str = "") -> Path:
 
 
 @requires_java_maven
-def test_build_java_passes_on_a_scratch_project(tmp_path):
+def test_build_java_passes_on_a_scratch_project(tmp_path, monkeypatch):
+    maven_env(monkeypatch)
     root = maven_wrapper_repo(tmp_path)
     assert build_java.main(["--root", str(root)]) == EXIT_PASS
 
 
 @requires_java_maven
-def test_build_java_fails_on_a_broken_source(tmp_path):
+def test_build_java_fails_on_a_broken_source(tmp_path, monkeypatch):
+    maven_env(monkeypatch)
     root = maven_wrapper_repo(tmp_path)
     source = root / "src" / "main" / "java" / "demo"
     source.mkdir(parents=True)
@@ -454,15 +561,17 @@ def test_build_java_fails_on_a_broken_source(tmp_path):
 
 
 @requires_java_maven
-def test_test_java_passes_on_a_scratch_project(tmp_path):
+def test_test_java_passes_on_a_scratch_project(tmp_path, monkeypatch):
+    maven_env(monkeypatch)
     root = maven_wrapper_repo(tmp_path)
     assert test_java.main(["--root", str(root)]) == EXIT_PASS
 
 
 @requires_java_maven
-def test_format_java_passes_after_apply_and_fails_on_unformatted_code(tmp_path):
+def test_format_java_passes_after_apply_and_fails_on_unformatted_code(tmp_path, monkeypatch):
     # The real Spotless check (google-java-format): the unformatted code fails, the code
     # after `spotless:apply` passes.
+    maven_env(monkeypatch)
     root = maven_wrapper_repo(tmp_path, spotless="full")
     source = root / "src" / "main" / "java" / "demo"
     source.mkdir(parents=True)

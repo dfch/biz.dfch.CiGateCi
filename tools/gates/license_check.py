@@ -29,9 +29,11 @@ What the gate does:
      dependencies; for the AGPL-family repositories). Where a NOTICE file exists at
      the root, it must list every direct runtime dependency of the SBOM: a top-level
      component whose scope is absent or `required`. The gate matches the name of the
-     component with the tokens of the NOTICE text (case-insensitive; `-`, `_` and `.`
-     ignored, so `PyYAML` matches `pyyaml` and `python-dotenv` matches
-     `python_dotenv`). A dependency the NOTICE does not list is a finding. A
+     component with the entries of the NOTICE text: an entry is a line whose first
+     token sequence is the name (a list marker may lead it; case-insensitive; `-`, `_`
+     and `.` ignored, so `PyYAML` matches `pyyaml` and `python-dotenv` matches
+     `python_dotenv`) - a name in unrelated prose does not satisfy the check (decision
+     D31). A dependency the NOTICE does not list is a finding. A
      repository without a NOTICE file skips the check (the model focuses on the
      AGPL-family repositories).
 
@@ -68,6 +70,8 @@ NOTICE_FILE = Path("NOTICE")
 REF_PATTERN = re.compile(r"(DocumentRef|LicenseRef)-", re.IGNORECASE)
 # A token of the NOTICE text: a name with its separators (python-dotenv, PyYAML).
 NOTICE_TOKEN = re.compile(r"[A-Za-z0-9]+(?:[-_.][A-Za-z0-9]+)*")
+# The list marker of an entry line of the NOTICE (`- alpha`, `* alpha`, `1. alpha`).
+ENTRY_MARKER = re.compile(r"^(?:[-*•]|\d+[.)])\s+")
 
 
 class Unknown(Exception):
@@ -109,7 +113,9 @@ class Policy:
     def _load_lines(self, path: Path) -> list[str]:
         try:
             lines = path.read_text(encoding="utf-8").splitlines()
-        except OSError as error:
+        except (OSError, UnicodeDecodeError) as error:
+            # Invalid UTF-8 is an unreadable config like a missing one (the phase-160
+            # hardening pattern, extended here; the review fix round, decision D31).
             raise GateError(f"cannot read {path}: {error}") from error
         return [line.strip() for line in lines if line.strip() and not line.lstrip().startswith("#")]
 
@@ -227,8 +233,22 @@ def is_runtime(component: dict[str, Any]) -> bool:
 
 
 def notice_tokens(notice_text: str) -> set[str]:
-    """Return the normalized tokens of the NOTICE text (the names it lists)."""
-    return {normalize_name(token) for token in NOTICE_TOKEN.findall(notice_text)}
+    """Return the normalized names the NOTICE text lists as entries.
+
+    An entry is a line whose FIRST token sequence is the name (a list marker like `- ` or
+    `1. ` may lead it): the fixture shape of the SpecMgr model (the name on its own line,
+    the copyright line after it) and the Apache NOTICE convention (one block per
+    dependency). A name in unrelated prose does NOT satisfy the check (the review fix
+    round, decision D31): the token-anywhere reading counted a dependency named in a
+    sentence as listed.
+    """
+    names: set[str] = set()
+    for line in notice_text.splitlines():
+        text = ENTRY_MARKER.sub("", line).strip()
+        match = NOTICE_TOKEN.match(text)
+        if match:
+            names.add(normalize_name(match.group(0)))
+    return names
 
 
 def check_notice(root: Path, sboms: list[tuple[Path, dict[str, Any]]]) -> list[str]:
@@ -247,9 +267,10 @@ def check_notice(root: Path, sboms: list[tuple[Path, dict[str, Any]]]) -> list[s
         return []
     try:
         text = notice.read_text(encoding="utf-8")
-    except OSError as error:
+    except (OSError, UnicodeDecodeError) as error:
+        # Invalid UTF-8 is an unreadable config like a missing one (decision D31).
         raise GateError(f"cannot read {notice}: {error}") from error
-    tokens = notice_tokens(text)
+    names = notice_tokens(text)
     findings: list[str] = []
     for source, sbom in sboms:
         components = sbom.get("components")
@@ -261,16 +282,21 @@ def check_notice(root: Path, sboms: list[tuple[Path, dict[str, Any]]]) -> list[s
             name = component.get("name")
             if not isinstance(name, str) or not name:
                 findings.append(f"{source}: a direct runtime component has no name; the NOTICE cannot list it")
-            elif normalize_name(name) not in tokens:
+            elif normalize_name(name) not in names:
                 findings.append(f"{source}: the NOTICE does not list the direct runtime dependency {label(component)}")
     return findings
 
 
-def check_sbom(path: Path, policy: Policy) -> tuple[dict[str, Any], int, list[str]]:
-    """Check one SBOM file. Return the parsed SBOM, the number of components and the findings."""
+def check_sbom(path: Path, policy: Policy) -> tuple[dict[str, Any], int, list[tuple[str, str]]]:
+    """Check one SBOM file.
+
+    Return the parsed SBOM, the number of components and the findings as (status, text)
+    pairs - the structured status of decision D31, so the caller never re-classifies a
+    formatted string by substring.
+    """
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except OSError as error:
+    except (OSError, UnicodeDecodeError) as error:
         raise GateError(f"cannot read {path}: {error}") from error
     except ValueError as error:
         raise GateError(f"{path}: cannot read the SBOM as JSON: {error}") from error
@@ -279,12 +305,12 @@ def check_sbom(path: Path, policy: Policy) -> tuple[dict[str, Any], int, list[st
     if "components" not in data:
         raise GateError(f"{path}: the SBOM has no `components` list (an empty SBOM has `components: []`)")
     components = iter_components(data["components"], str(path))
-    findings: list[str] = []
+    findings: list[tuple[str, str]] = []
     for component in components:
         status, detail = policy.classify_component(component)
         print(f"  {'OK  ' if status == PERMITTED else 'STOP'} {label(component)}: {status} ({detail})")
         if status != PERMITTED:
-            findings.append(f"{label(component)} [{status}: {detail}]")
+            findings.append((status, f"{label(component)} [{status}: {detail}]"))
     return data, len(components), findings
 
 
@@ -316,8 +342,8 @@ def main(argv: list[str]) -> int:
         sbom, count, findings = check_sbom(path, policy)
         print(f"  {count} component(s)")
         total += count
-        not_permitted += [item for item in findings if NOT_PERMITTED in item]
-        not_known += [item for item in findings if NOT_KNOWN in item]
+        not_permitted += [text for status, text in findings if status == NOT_PERMITTED]
+        not_known += [text for status, text in findings if status == NOT_KNOWN]
         sboms.append((path, sbom))
 
     notice_gaps = check_notice(root, sboms)

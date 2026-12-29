@@ -14,9 +14,11 @@ What the gate does:
      the locked install (`pnpm install --frozen-lockfile --ignore-scripts`; the lock
      file pnpm-lock.yaml is committed - the "locked restore" of the GraphMgr model)
      and then runs the unit tests: `pnpm exec vitest run` (the test-unit recipe of the
-     js-ts pack; Vitest is the pinned test runner, VITEST_VERSION). The gate verifies
-     first that package.json carries vitest (the roe-manifest precedent: a missing
-     tooling pin is an operational error with guidance, never a silent pass).
+     js-ts pack; Vitest is a consumer-side pin - the repository pins it in its
+     package.json and pnpm-lock.yaml, decision D26(c); tools/versions.env carries no
+     VITEST_VERSION key). The gate verifies first that package.json carries vitest (the
+     roe-manifest precedent: a missing tooling pin is an operational error with guidance,
+     never a silent pass).
 
 The exit codes are the house contract: 0 pass, 1 a finding (a test fails), 2 an
 operational error (pnpm missing, no lock file, vitest not wired in, the install
@@ -101,7 +103,8 @@ def main(argv: list[str]) -> int:
     if VITEST not in dependencies:
         raise GateError(
             f"the package.json has no {VITEST} dependency; the test gate runs `{PNPM} exec {VITEST} run` "
-            f"(the pinned test runner of the pack; packs/js-ts/README.md)"
+            f"(the test runner of the pack - the repository pins it in package.json and pnpm-lock.yaml; "
+            f"packs/js-ts/README.md)"
         )
 
     code = run([PNPM, *INSTALL_ARGS], cwd=root)

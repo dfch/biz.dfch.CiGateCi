@@ -119,7 +119,10 @@ def main(argv: list[str]) -> int:
             )
             return EXIT_FAIL
 
-    reports = sorted(root.glob(f"**/{COVERAGE_FILE}")) if results.exists() else []
+    # Decision D31 (review fix D2): the aggregate is scoped to THIS run's output folder
+    # (TestResults/, cleared before the run) - a stray or a stale report elsewhere in the
+    # tree cannot enter the aggregate.
+    reports = sorted(results.glob(f"**/{COVERAGE_FILE}")) if results.exists() else []
     if not reports:
         raise GateError(
             f"the test run was green but no {COVERAGE_FILE} was made (TestResults/ is empty): the test projects "

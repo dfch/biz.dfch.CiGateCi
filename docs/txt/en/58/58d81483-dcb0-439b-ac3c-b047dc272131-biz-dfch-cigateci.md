@@ -4,7 +4,7 @@ created: '2026-12-27T20:30:47.684+01:00'
 id: 58d81483-dcb0-439b-ac3c-b047dc272131
 status: draft
 type: txt
-updated: '2026-12-29T09:33:50.951+01:00'
+updated: '2026-12-29T10:46:25.493+01:00'
 version: 1.0.0
 ---
 
@@ -100,9 +100,11 @@ threshold at adoption) and `breaking-changes` (the OpenAPI contract; only where 
 exists). A per-pack gate passes vacuously with an informational line when the repository
 carries no project of its pack (this repository is python-only). The supply-chain recipes
 `sbom` (the builder), `vuln-scan` and `license-check` are opt-in per decision D20 and need
-the network; `render-diagrams` is the builder of the diagrams gate; `property-test-java`,
-`property-test-js-ts`, `mutation-java` and `mutation-js-ts` are opt-in recipes on a nightly
-or manual cadence - none of the builders and the opt-in recipes has a CI job of its own.
+the network; `vuln-scan` and `license-check` are adopted gates with a CI job of their own,
+`sbom` is their builder and has none, and `render-diagrams` is the builder of the diagrams
+gate. `property-test-java`, `property-test-js-ts`, `mutation-java` and `mutation-js-ts` are
+opt-in recipes on a nightly or manual cadence - none of the four has a CI job of its own
+(the plan pins their cadence; the adoption and the cadence are per consuming repository).
 
 ## Catalog
 
@@ -135,6 +137,14 @@ MIT. See `LICENSE`, `LICENSES/MIT.txt` and `REUSE.toml`.
 ## Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+### 2026-12-29 09:44:31.185+00:00 - The CI-job sentence of the quickstart
+
+The quickstart sentence "none of the builders and the opt-in recipes has a CI job"
+contradicted the preceding sentence (feat-6 review fix round, finding E5): `vuln-scan` and
+`license-check` are opt-in AND have CI jobs. The sentence now distinguishes the adopted
+supply-chain gates (CI jobs) from the builders (`sbom`, `render-diagrams`, no jobs) and
+the property/mutation recipes (nightly or manual cadence, no jobs).
 
 ### 2026-12-29 08:34:00.000+00:00 - The v1.2.0 recipe set
 

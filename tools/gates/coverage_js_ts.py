@@ -142,9 +142,15 @@ def main(argv: list[str]) -> int:
                 f"version the repository pins - packs/js-ts/README.md)"
             )
 
+    # Decision D31 (review fix D1): the cleanup is NARROW - the gate deletes only the two
+    # report artifacts it reads (the index.html existence check and the coverage-summary.json
+    # measurement), not the whole coverage/ directory: a consuming repository that keeps its
+    # own coverage artifacts in coverage/ (the repo ignore rules do not cover coverage/)
+    # keeps them, and no old report can pass for the new one (both artifacts are deleted
+    # before the run and both are required after it).
     report_dir = root / REPORT_DIR
-    if report_dir.exists():
-        shutil.rmtree(report_dir)  # no old report can pass for the new one
+    for stale in (report_dir / "index.html", SUMMARY_FILE):
+        stale.unlink(missing_ok=True)
 
     code = run([PNPM, *INSTALL_ARGS], cwd=root)
     if code != 0:

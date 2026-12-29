@@ -24,8 +24,16 @@ What the gate does:
      lock file).
 
 The exit codes are the house contract: 0 pass, 1 a finding (the build fails or a
-warning stopped it), 2 an operational error (a Gradle-only repository, no Maven
-Wrapper, the build failed to run).
+warning stopped it - a compile error in the output), 2 an operational error (a Gradle-only
+repository, no Maven Wrapper, the build failed to run).
+
+The classification of a non-zero Maven result (decision D31, the contract of
+_lib.run_mvnw): the gate captures the wrapper output; a compile error (COMPILATION ERROR /
+Compilation failure) is a finding (exit 1); an operational failure to run - dependency
+resolution, a plugin or glue execution error (the D30 NoSuchMethodError class), a wrapper
+failure, or a result whose output carries no violation marker at all - is a GateError
+(exit 2). The operational markers win over the violation markers: a run that did not
+complete cleanly does not produce a trustworthy finding.
 
 Usage: uv run --frozen python tools/gates/build_java.py [--root DIR]
   --root: the repository to check (default: this repository; the tests use fixture
@@ -41,7 +49,7 @@ from _lib import (
     REPO_ROOT,
     GateError,
     main_wrapper,
-    run,
+    run_mvnw,
 )
 
 # The Maven Wrapper invocation (the toolchain of the java pack; the batch flags keep the
@@ -55,6 +63,9 @@ BUILD_ARGS = (
     "-Dmaven.compiler.failOnWarning=true",
     "package",
 )
+# The violation markers of the build (decision D31): a compile error is a finding; a
+# warning stopped by failOnWarning surfaces as a compile error of javac (-Werror).
+BUILD_VIOLATIONS = (r"COMPILATION ERROR", r"Compilation failure")
 
 
 def build_anchor(root: Path) -> str | None:
@@ -98,8 +109,8 @@ def main(argv: list[str]) -> int:
         )
     check_wrapper(root)
 
-    code = run([MVNW, *MVNW_FLAGS, *BUILD_ARGS], cwd=root)
-    if code != 0:
+    code = run_mvnw([MVNW, *MVNW_FLAGS, *BUILD_ARGS], cwd=root, gate="build-java", violations=BUILD_VIOLATIONS)
+    if code == EXIT_FAIL:
         print(
             f"build-java: RESULT: STOP. `{MVNW} package` failed (the build must be green, with compiler warnings "
             "as errors; packs/java/README.md)."

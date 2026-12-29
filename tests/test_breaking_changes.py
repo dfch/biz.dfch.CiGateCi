@@ -10,11 +10,15 @@ download the checksummed oasdiff of tools/versions.env and runs behind the toolc
 skip marker: it verifies the install, the breaking detection, the ignore entry, the
 version bump and the stale-entry warning in one repository."""
 
+import hashlib
+import io
 import platform
 import re
 import shutil
 import socket
 import subprocess
+import tarfile
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -347,3 +351,183 @@ def test_real_oasdiff_run(tmp_path, capsys):
     git("commit", "-qm", "docs: the stale entry", cwd=root)
     assert run_gate(root) == EXIT_PASS
     assert "WARNING" in capsys.readouterr().out
+
+
+# --- the all-entries consistency: identities, not counts (the G3 fix, offline) --------------
+
+CHANGE_A_TEXT = "removed property `alpha` from the response"
+CHANGE_B_TEXT = "removed property `beta` from the response"
+
+# The stub of the G3 test: the contents of the --err-ignore file decide the report (the
+# matching of oasdiff, for the fixture changes). The per-entry runs agree; the
+# all-entries run reports a DIFFERENT change with the SAME count - the old count check
+# passed it, the identity check of decision D31 stops the gate. (The JSON of one report
+# spans lines - JSON whitespace between tokens is insignificant, json.loads reads it.)
+STUB_IDENTITY = f"""#!/usr/bin/env bash
+ignore=""
+args=("$@")
+for i in "${{!args[@]}}"; do
+  if [[ "${{args[$i]}}" == "--err-ignore" ]]; then ignore="${{args[$((i + 1))]}}"; fi
+done
+emit_both() {{
+  cat <<'JSON'
+[{{"id":"id-a","level":3,"operation":"GET","path":"/a","text":"{CHANGE_A_TEXT}"}},
+{{"id":"id-b","level":3,"operation":"GET","path":"/b","text":"{CHANGE_B_TEXT}"}}]
+JSON
+}}
+emit_a() {{
+  cat <<'JSON'
+[{{"id":"id-a","level":3,"operation":"GET","path":"/a","text":"{CHANGE_A_TEXT}"}}]
+JSON
+}}
+emit_b() {{
+  cat <<'JSON'
+[{{"id":"id-b","level":3,"operation":"GET","path":"/b","text":"{CHANGE_B_TEXT}"}}]
+JSON
+}}
+if [[ -z "$ignore" ]]; then
+  emit_both
+  exit 1
+fi
+has_a=$(grep -cF '{CHANGE_A_TEXT}' "$ignore")
+has_b2=$(grep -cF 'removed something' "$ignore")
+if [[ "$has_a" == "1" && "$has_b2" == "0" ]]; then
+  emit_b
+elif [[ "$has_a" == "0" && "$has_b2" == "1" ]]; then
+  emit_both
+else
+  # The all-entries run: the (inconsistent) stub reports A instead of B - the same count,
+  # a different identity.
+  emit_a
+fi
+exit 1
+"""
+
+
+def test_all_entries_consistency_compares_identities(tmp_path, monkeypatch):
+    # G3 (decision D31): the all-entries run must agree with the per-entry check by
+    # IDENTITY (the change), not by count: the stub reports a different change with the
+    # same count in the all-entries run, and the gate stops (exit 2).
+    entry_a = f"GET /a {CHANGE_A_TEXT} | The alpha field moves | #1 | 2.0.0"
+    entry_b2 = "POST /other removed something | The cause | #2 | 2.0.0"
+    root = repo(tmp_path, ignore=f"{entry_a}\n{entry_b2}\n")
+    stub_oasdiff(tmp_path, monkeypatch, STUB_IDENTITY)
+    with pytest.raises(GateError, match="does not agree"):
+        run_gate(root)
+
+
+# --- the fail-closed branches of the oasdiff install (the C2 seam, offline) -----------------
+
+requires_linux_x86_64 = pytest.mark.skipif(
+    platform.system() != "Linux" or platform.machine() != "x86_64",
+    reason="the oasdiff install checks the platform (the pin is for Linux x86_64)",
+)
+
+OASDIFF_PIN = "1.35.0"
+
+OASDIFF_STUB = """#!/usr/bin/env bash
+if [[ "$1" == "--version" ]]; then
+  echo "__LINE__"
+  exit 0
+fi
+exit 0
+"""
+
+
+def oasdiff_content(version_line: str | None = None) -> bytes:
+    """The fixture oasdiff archive: the stub binary at the root of the tar.gz."""
+    line = version_line if version_line is not None else f"oasdiff version {OASDIFF_PIN}"
+    stub = OASDIFF_STUB.replace("__LINE__", line).encode("utf-8")
+    buffer = io.BytesIO()
+    with tempfile.NamedTemporaryFile() as handle:  # the tarfile add path (no attribute assignment)
+        handle.write(stub)
+        handle.flush()
+        with tarfile.open(fileobj=buffer, mode="w:gz") as tar:
+            tar.add(handle.name, arcname="oasdiff")
+    return buffer.getvalue()
+
+
+def fake_download(content: bytes, *, error: Exception | None = None):
+    """A download stub: it writes `content` to the destination, or raises `error`."""
+
+    def download(url: str, destination: Path) -> None:
+        if error is not None:
+            raise error
+        destination.write_bytes(content)
+
+    return download
+
+
+def oasdiff_repo(tmp_path: Path, checksum: str) -> Path:
+    """A scratch root with the oasdiff pins (the version of the test, the given checksum)."""
+    root = tmp_path / "root"
+    (root / "tools").mkdir(parents=True)
+    (root / "tools" / "versions.env").write_text(
+        f"OASDIFF_VERSION={OASDIFF_PIN}\nOASDIFF_SHA256={checksum}\n", encoding="utf-8"
+    )
+    return root
+
+
+@requires_linux_x86_64
+def test_oasdiff_download_with_wrong_checksum_is_an_error(tmp_path, monkeypatch):
+    # C2: the fail-closed branch of the checksummed download - a wrong checksum stops.
+    root = oasdiff_repo(tmp_path, "a" * 64)
+    monkeypatch.setattr(breaking_changes, "download", fake_download(b"not the archive"))
+    with pytest.raises(GateError, match="sha256 of the oasdiff download"):
+        breaking_changes.install_oasdiff(root)
+
+
+@requires_linux_x86_64
+def test_oasdiff_download_with_wrong_version_line_is_an_error(tmp_path, monkeypatch):
+    # C2: the binary of another version stops the gate and the failed install leaves no cache.
+    content = oasdiff_content(version_line="oasdiff version 9.9.9 (wrong)")
+    root = oasdiff_repo(tmp_path, hashlib.sha256(content).hexdigest())
+    monkeypatch.setattr(breaking_changes, "download", fake_download(content))
+    with pytest.raises(GateError, match="says 'oasdiff version 9.9.9"):
+        breaking_changes.install_oasdiff(root)
+    assert not (root / "build" / "tools" / f"oasdiff-{OASDIFF_PIN}").exists()
+
+
+@requires_linux_x86_64
+def test_oasdiff_download_oserror_is_an_error(tmp_path, monkeypatch):
+    # A2: a plain OSError during the download is the same operational failure (GateError).
+    root = oasdiff_repo(tmp_path, "a" * 64)
+    monkeypatch.setattr(breaking_changes, "download", fake_download(b"", error=OSError("Network is unreachable")))
+    with pytest.raises(GateError, match="the download of oasdiff failed"):
+        breaking_changes.install_oasdiff(root)
+
+
+@requires_linux_x86_64
+def test_oasdiff_stale_cache_is_replaced_by_a_new_download(tmp_path, monkeypatch):
+    # C2: a stale cache entry (a binary whose marker is not the pin) is replaced.
+    content = oasdiff_content()
+    root = oasdiff_repo(tmp_path, hashlib.sha256(content).hexdigest())
+    home = root / "build" / "tools" / f"oasdiff-{OASDIFF_PIN}"
+    home.mkdir(parents=True)
+    (home / "oasdiff").write_text("#!/usr/bin/env bash\nexit 0\n", encoding="utf-8")
+    (home / "oasdiff").chmod(0o755)
+    (home / ".sha256").write_text("stale\n", encoding="utf-8")
+    monkeypatch.setattr(breaking_changes, "download", fake_download(content))
+    binary = breaking_changes.install_oasdiff(root)
+    assert binary.is_file()
+    assert (home / ".sha256").read_text(encoding="utf-8").strip() == hashlib.sha256(content).hexdigest()
+
+
+@requires_linux_x86_64
+def test_oasdiff_reuse_of_the_pinned_cache_needs_no_download(tmp_path, monkeypatch):
+    # The reuse happy path: the pinned marker AND the pinned version line -> no download.
+    content = oasdiff_content()
+    root = oasdiff_repo(tmp_path, hashlib.sha256(content).hexdigest())
+    home = root / "build" / "tools" / f"oasdiff-{OASDIFF_PIN}"
+    home.mkdir(parents=True)
+    binary = home / "oasdiff"
+    with tarfile.open(fileobj=io.BytesIO(content), mode="r:gz") as tar:
+        tar.extract(binary.name, home, filter="data")
+    binary.chmod(0o755)
+    (home / ".sha256").write_text(hashlib.sha256(content).hexdigest() + "\n", encoding="utf-8")
+
+    def no_download(url: str, destination: Path) -> None:
+        raise AssertionError("the download must not run when the cache is the pin")
+
+    monkeypatch.setattr(breaking_changes, "download", no_download)
+    assert breaking_changes.install_oasdiff(root) == binary

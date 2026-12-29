@@ -4,7 +4,7 @@ created: '2026-12-29T09:33:01.821+01:00'
 id: 423e762d-262e-420e-ad1b-7b7979874041
 status: draft
 type: txt
-updated: '2026-12-29T09:33:01.821+01:00'
+updated: '2026-12-29T10:46:06.901+01:00'
 version: 1.0.0
 ---
 
@@ -52,7 +52,8 @@ Le contrat maison 0/1/2.
   de façon vacue avec une ligne informative).
 - 1 : un constat - un test property échoue ou le run ne trouve pas les tests property.
 - 2 : une erreur opérationnelle - pas de Maven Wrapper, un repository uniquement Gradle,
-  jqwik non câblé.
+  jqwik non câblé, le run n'a pas pu s'exécuter (résolution de dépendances, une erreur
+  d'exécution de plugin, une erreur du wrapper - la classification de la décision D31).
 
 ## Findings and fix
 
@@ -75,6 +76,14 @@ consommateur, qui câble la planification ou le run manuel dans sa propre CI).
 ## Mises à jour
 
 <!-- Entrée la plus récente d'abord -- insérer les nouvelles entrées directement sous ce commentaire. -->
+
+### 2026-12-29 09:44:31.185+00:00 - La classification du run Maven
+
+Les sections de codes de sortie ont aligné la doc et le code (tour de correction de la
+revue feat-6, constat B1) : un test property en échec ou un run sans tests property est un
+constat (code 1) ; un échec opérationnel du run (résolution de dépendances, une erreur
+d'exécution de plugin, une erreur du wrapper - la classification de la décision D31) est le
+code 2.
 
 ### 2026-12-29 08:29:54.927+00:00 - Créé
 

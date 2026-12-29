@@ -132,6 +132,39 @@ def test_usage():
     assert diagrams.main(["--bogus"]) == EXIT_ERROR
 
 
+# --- the render timeout (the G4 fix, offline: decision D31, the oasdiff precedent) ----------
+
+
+def test_render_has_an_explicit_timeout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # A hanging render is an operational error (GateError, exit 2), never a hold.
+    source = tmp_path / "a.puml"
+    source.write_text(SOURCE, encoding="utf-8")
+    monkeypatch.setattr(diagrams, "docker_command", lambda: ["docker"])
+
+    def hang(command, **kwargs):
+        raise subprocess.TimeoutExpired(cmd=command, timeout=kwargs.get("timeout"))
+
+    monkeypatch.setattr(diagrams.subprocess, "run", hang)
+    with pytest.raises(GateError, match="render timed out"):
+        diagrams.render(source, "image")
+
+
+def test_render_passes_the_timeout_to_the_container(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # The timeout is part of the invocation.
+    source = tmp_path / "a.puml"
+    source.write_text(SOURCE, encoding="utf-8")
+    monkeypatch.setattr(diagrams, "docker_command", lambda: ["docker"])
+    seen: dict = {}
+
+    def fake_run(command, **kwargs):
+        seen.update(kwargs)
+        return subprocess.CompletedProcess(command, 0, stdout=b"<svg></svg>", stderr=b"")
+
+    monkeypatch.setattr(diagrams.subprocess, "run", fake_run)
+    assert diagrams.render(source, "image") == b"<svg></svg>"
+    assert seen["timeout"] == diagrams.RENDER_TIMEOUT_SECONDS
+
+
 # --- the container render: the pinned PlantUML image, offline (no network) ---------------
 
 

@@ -64,7 +64,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -315,6 +314,14 @@ def scanner_version_line(binary: Path) -> str:
     return completed.stdout.splitlines()[0].strip() if completed.stdout.splitlines() else ""
 
 
+def download(url: str, destination: Path) -> None:
+    """Download url to destination (the test seam: the tests replace this function, the
+    OSV_SCANNER_BIN pattern of the run; decision D31)."""
+    request = urllib.request.Request(url, headers={"User-Agent": "biz.dfch.CiGateCi vuln-scan"})
+    with urllib.request.urlopen(request, timeout=120) as response, destination.open("wb") as handle:
+        shutil.copyfileobj(response, handle)
+
+
 def install_scanner(root: Path) -> Path:
     """Return the OSV-Scanner binary of the pin, downloading it with the checksum when needed.
 
@@ -360,29 +367,30 @@ def install_scanner(root: Path) -> Path:
     url = SCANNER_URL.format(version=scanner_version)
     print(f"vuln-scan: download {url}")
     work = Path(tempfile.mkdtemp(prefix=".osv-scanner.", dir=home))
-    download = work / "osv-scanner"
+    download_path = work / "osv-scanner"
     try:
-        request = urllib.request.Request(url, headers={"User-Agent": "biz.dfch.CiGateCi vuln-scan"})
-        with urllib.request.urlopen(request, timeout=120) as response, download.open("wb") as handle:
-            shutil.copyfileobj(response, handle)
-        actual = sha256_file(download)
+        download(url, download_path)
+        actual = sha256_file(download_path)
         if actual != checksum:
             raise ScanError(
                 f"sha256 of the OSV-Scanner download is {actual}, but OSV_SCANNER_SHA256 in {VERSIONS_FILE} is "
                 f"{checksum}. The download is deleted; the scanner did not start."
             )
-        download.chmod(0o755)
+        download_path.chmod(0o755)
         if target.exists():
             shutil.rmtree(target)
         target.mkdir(parents=True)
-        shutil.move(str(download), str(binary))
+        shutil.move(str(download_path), str(binary))
         line = scanner_version_line(binary)
         if line != VERSION_LINE.format(version=scanner_version):
             shutil.rmtree(target, ignore_errors=True)
             raise ScanError(
                 f"{binary} says '{line}', but OSV_SCANNER_VERSION in {VERSIONS_FILE} is '{scanner_version}'."
             )
-    except urllib.error.URLError as error:
+    except OSError as error:
+        # URLError is an OSError subclass; a plain OSError (a timeout, a failed copy)
+        # during the download is the same operational stop (decision D31, review A2).
+        # The gate fails closed: the stop is a ScanError (exit 1), its contract.
         raise ScanError(f"the download of OSV-Scanner failed: {error} (the gate needs the network)") from error
     finally:
         shutil.rmtree(work, ignore_errors=True)

@@ -93,10 +93,16 @@ class UniqueKeyLoader(yaml.SafeLoader):
 
 
 def load_yaml(path: Path) -> Any:
-    """Read one YAML document with UniqueKeyLoader."""
+    """Read one YAML document with UniqueKeyLoader.
+
+    Invalid UTF-8 is an unreadable file like a missing one (the phase-160 hardening of
+    tools/translation-languages.txt, extended to every YAML config of the standard -
+    the review fix round of feat-6, decision D31): bytes that are not UTF-8 stop the
+    gate (GateError, exit 2), they never escape as a traceback.
+    """
     try:
         return yaml.load(path.read_text(encoding="utf-8"), Loader=UniqueKeyLoader)
-    except (OSError, yaml.YAMLError) as error:
+    except (OSError, UnicodeDecodeError, yaml.YAMLError) as error:
         raise GateError(f"{path}: cannot read the YAML: {error}") from error
 
 
@@ -180,6 +186,86 @@ def main_wrapper(main: Any) -> None:
         print(f"ERROR: {error}", file=sys.stderr)
         code = EXIT_ERROR
     sys.exit(code)
+
+
+# feat-6-gate-improvement-1-2-0 (post-implementation review, decision D31): the Maven
+# failure classification of the java-pack gates (the trio build/format/test and the
+# coverage/mutation/property recipes that run ./mvnw). A non-zero Maven result is either
+# a genuine check/test violation (a finding, exit 1) or an operational failure to run
+# (dependency resolution, a plugin or glue execution error, a wrapper failure - GateError,
+# exit 2, the house operational code). The classification captures the wrapper output and
+# looks for markers (the contract is documented in the docstrings of the six gates):
+#
+#   * an operational marker wins: the run did not complete cleanly, so a violation reading
+#     cannot be trusted (fail closed toward "the gate cannot decide");
+#   * a violation marker (the caller passes the markers of its check) is a finding;
+#   * a result with neither marker is operational: the gate cannot decide (an unknown
+#     Maven wording never degrades to a misleading finding hint).
+#
+# The markers were verified 2026-12-29 against the real Maven Wrapper of this repository
+# (Maven 3.9.12, wrapper 3.4.0, surefire 3.2.5, maven-compiler-plugin 3.13.0, spotless
+# 2.44.5 with gjf 2.0.0 - decision D30) and against the PIT documentation for the PIT
+# markers (the coverage minion cannot run on the JDKs of this machine; the markers come
+# from the pitest.org quickstart, the "Mutation testing requires a green suite" contract).
+MAVEN_OPERATIONAL_MARKERS: tuple[str, ...] = (
+    # Dependency and plugin resolution (the run cannot build).
+    "Could not resolve dependencies",
+    "Could not find artifact",
+    "Could not transfer artifact",
+    "or one of its dependencies could not be resolved",
+    "Non-resolvable parent POM",
+    "repository system is offline",
+    # Plugin and glue execution errors (the D30 NoSuchMethodError class).
+    "NoSuchMethodError",
+    "ClassNotFoundException",
+    "NoClassDefFoundError",
+    "AbstractMethodError",
+    # Wrapper and JVM failures (the run cannot start Maven).
+    "Could not find or load main class",
+    "Failed to validate Maven wrapper SHA",
+    "JAVA_HOME is not defined correctly",
+    # Network failures of the dependency resolution.
+    "UnknownHostException",
+    "Connection refused",
+    # PIT: the coverage minion crashed (the tool could not run, the tests are not red).
+    "exited abnormally",
+    "Pitest could not run any tests",
+)
+
+
+def run_mvnw(command: Sequence[str], *, cwd: Path, gate: str, violations: Sequence[str]) -> int:
+    """Run the Maven Wrapper with the output captured; classify a non-zero result (decision D31).
+
+    The classification contract of the java-pack gates: 0 the run is green (EXIT_PASS);
+    1 a genuine check/test violation (EXIT_FAIL - a marker of `violations`, a regex each,
+    is in the output); a GateError (exit 2) when the run failed to run: an operational
+    marker of MAVEN_OPERATIONAL_MARKERS wins, and a result with no marker at all is
+    operational too (the gate cannot decide; an unknown wording never becomes a finding).
+    The captured output is echoed (the log is the evidence of the classification).
+    """
+    words = " ".join(command)
+    print(f"+ {words}", flush=True)
+    try:
+        result = subprocess.run(list(command), cwd=cwd, capture_output=True, text=True)
+    except OSError as error:
+        raise GateError(f"cannot start {command[0]}: {error}") from error
+    if result.returncode == EXIT_PASS:
+        return EXIT_PASS
+    output = f"{result.stdout or ''}{result.stderr or ''}"
+    print(output, end="" if not output or output.endswith("\n") else "\n", flush=True)
+    if any(marker in output for marker in MAVEN_OPERATIONAL_MARKERS):
+        raise GateError(
+            f"{gate}: `{' '.join(command)}` failed to run (exit code {result.returncode}): the output carries an "
+            "operational marker (dependency resolution, a plugin or glue execution error, the wrapper); the gate "
+            "cannot decide (the classification of decision D31)."
+        )
+    if any(re.search(pattern, output) for pattern in violations):
+        return EXIT_FAIL
+    raise GateError(
+        f"{gate}: `{' '.join(command)}` failed to run (exit code {result.returncode}); the output carries no "
+        "violation marker, so the failure is operational and the gate cannot decide (the classification of "
+        "decision D31)."
+    )
 
 
 # feat-4-v1-1-0-betterleaks-gate-documentation (task 160.100, decision D21): the shared

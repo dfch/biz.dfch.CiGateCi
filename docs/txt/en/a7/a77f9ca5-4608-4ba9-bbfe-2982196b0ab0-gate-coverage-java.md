@@ -4,7 +4,7 @@ created: '2026-12-29T09:30:42.615+01:00'
 id: a77f9ca5-4608-4ba9-bbfe-2982196b0ab0
 status: draft
 type: txt
-updated: '2026-12-29T09:30:42.615+01:00'
+updated: '2026-12-29T10:46:06.432+01:00'
 version: 1.0.0
 ---
 
@@ -52,9 +52,11 @@ The house contract 0/1/2.
 
 - 0: the report is made (the run is green; the threshold is met or no threshold is set -
   report-first at adoption).
-- 1: a finding - the run is red or the coverage is below the configured threshold.
-- 2: an operational error - no Maven Wrapper, a Gradle-only repository, the report not
-  made, a wrong thresholds file.
+- 1: a finding - the suite is red (a compile or a test failure) or the coverage is below
+  the configured threshold.
+- 2: an operational error - no Maven Wrapper, a Gradle-only repository, the run failed to
+  run (dependency resolution, a JaCoCo agent or plugin execution error, a wrapper failure -
+  the classification of decision D31), the report not made, a wrong thresholds file.
 
 ## Findings and fix
 
@@ -76,6 +78,13 @@ a java project.
 ## Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+### 2026-12-29 09:44:31.185+00:00 - The classification of the Maven run
+
+The exit section aligned the doc and the code (feat-6 review fix round, finding B1): a red
+suite (a compile or a test failure) is a finding (exit 1); an operational failure to run
+(dependency resolution, a JaCoCo agent or plugin execution error, a wrapper failure - the
+classification of decision D31) is exit 2.
 
 ### 2026-12-29 08:29:54.927+00:00 - Created
 

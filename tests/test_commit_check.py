@@ -168,3 +168,39 @@ def test_wrong_ai_names_is_an_error(tmp_path, monkeypatch):
     monkeypatch.chdir(repo)
     with pytest.raises(GateError, match="ai_assistant_names"):
         commit_check.main(["HEAD~1..HEAD", "--config", str(repo / ".pre-commit-config.yaml")])
+
+
+def test_empty_ai_names_list_is_an_error(tmp_path, monkeypatch):
+    # C4 (decision D31): an empty list is a config error - the rule would be silently
+    # disabled although the message demands a non-empty list (the absent key disables it).
+    repo = setup_repo(tmp_path, ["feat: x"], specvwr="ai_assistant_names: []\n")
+    monkeypatch.chdir(repo)
+    with pytest.raises(GateError, match="ai_assistant_names"):
+        commit_check.main(["HEAD~1..HEAD", "--config", str(repo / ".pre-commit-config.yaml")])
+
+
+def test_invalid_utf8_config_is_an_error(tmp_path, monkeypatch):
+    # A3 (decision D31): invalid UTF-8 in the config is an unreadable file (GateError,
+    # exit 2), never a traceback that escapes main_wrapper (the _lib.load_yaml fix).
+    repo = setup_repo(tmp_path, ["feat: x"])
+    (repo / "tools" / "commit").mkdir(parents=True)
+    (repo / "tools" / "commit" / "specvwr-rules.yaml").write_bytes(b"feature_id: fe\xff\n")
+    monkeypatch.chdir(repo)
+    with pytest.raises(GateError, match="cannot read the YAML"):
+        commit_check.main(["HEAD~1..HEAD", "--config", str(repo / ".pre-commit-config.yaml")])
+
+
+def test_empty_range_does_not_hide_a_broken_config(tmp_path, monkeypatch):
+    # C4 (decision D31): the config is read and checked BEFORE the range early-return -
+    # an empty range does not hide an unknown key.
+    repo = setup_repo(tmp_path, ["feat: x"], specvwr="feature_idd: feat-42\n")
+    monkeypatch.chdir(repo)
+    with pytest.raises(GateError, match="unknown key"):
+        commit_check.main(["HEAD..HEAD", "--config", str(repo / ".pre-commit-config.yaml")])
+
+
+def test_empty_range_with_a_valid_config_passes(tmp_path, monkeypatch):
+    # The ordering fix keeps the empty-range pass (the config is valid, nothing to check).
+    repo = setup_repo(tmp_path, ["feat: x"], specvwr="feature_id: feat-42\n")
+    monkeypatch.chdir(repo)
+    assert commit_check.main(["HEAD..HEAD", "--config", str(repo / ".pre-commit-config.yaml")]) == EXIT_PASS

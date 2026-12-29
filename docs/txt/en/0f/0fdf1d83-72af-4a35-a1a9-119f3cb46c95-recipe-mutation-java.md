@@ -4,7 +4,7 @@ created: '2026-12-29T09:30:52.033+01:00'
 id: 0fdf1d83-72af-4a35-a1a9-119f3cb46c95
 status: draft
 type: txt
-updated: '2026-12-29T09:30:52.033+01:00'
+updated: '2026-12-29T10:45:56.548+01:00'
 version: 1.0.0
 ---
 
@@ -53,10 +53,15 @@ runtime-built scratch repos).
 The house contract 0/1/2.
 
 - 0: the PIT run is green (or the repository has no java project - the recipe passes
-  vacuously with an informational line).
-- 1: a finding - the PIT run is red.
-- 2: an operational error - no Maven Wrapper, a Gradle-only repository, the report not
-  made.
+  vacuously with an informational line). A green run without a report is a pass, not an
+  error: a project without test source roots is skipped by PIT, and the recipe prints an
+  informational line (decision D31, review fix E3 - the report cadence needs the tests of
+  the module; packs/java/README.md documents the pom wiring).
+- 1: a finding - the PIT run is red (the target tests fail without mutation).
+- 2: an operational error - no Maven Wrapper, a Gradle-only repository, the run failed to
+  run (dependency resolution, a plugin execution error such as the test-library plugin not
+  being wired, a wrapper failure - the classification of decision D31), the PIT report
+  cannot be read.
 
 ## Findings and fix
 
@@ -78,6 +83,14 @@ the schedule or the manual run into its own CI).
 ## Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+### 2026-12-29 09:44:31.185+00:00 - The exit contract of the green run without a report
+
+The exit section aligned the doc and the code (feat-6 review fix round, findings E3/B1): a
+green PIT run without a report is a pass with an informational line (a project without test
+source roots is skipped by PIT - the implemented contract, decision D31), and an
+operational failure to run (dependency resolution, a plugin execution error, a wrapper
+failure - the classification of decision D31) is exit 2, not a finding.
 
 ### 2026-12-29 08:29:54.927+00:00 - Created
 

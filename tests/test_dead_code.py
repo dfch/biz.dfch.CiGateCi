@@ -11,13 +11,20 @@ tool: the tests that run it carry a uvx skip marker (like the translation-drift 
 so the offline suite stays intact. The seeded-dead-code bad example is built at runtime
 under the test tmp dir (the test_secret_scan.py scratch-repo pattern): the seeded dead
 code is never a file of this repository - the repo's own dead-code gate would find it.
-The roe, PMD, knip and luacheck invocation tests carry skip markers for their toolchains
-(the tools are not installed here)."""
+The PMD path runs offline through the download seam (decision D31, review fixes C1/C2:
+the stub archive and the stub binary live in the test tmp tree, nothing is written into
+the repository's build/). The knip and luacheck tests carry skip markers that reflect what
+the gate ACTUALLY installs or requires (review fix C3): the npm packages and the
+luacheck binary go into the build/tools/ of the --root scratch tree, so the markers ask
+for the toolchain and the network, never for a repo-level cache."""
 
+import hashlib
+import io
 import json
-import os
+import platform
 import shutil
 import socket
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -282,37 +289,188 @@ def test_java_without_java_is_an_error(tmp_path, monkeypatch):
         dead_code.main(["--root", str(root)])
 
 
-def pmd_installed() -> bool:
-    """True when the pinned PMD is already in build/tools (the gate caches it there)."""
-    pin = REPO_VERSIONS.get("PMD_VERSION", "")
-    home = dead_code.REPO_ROOT / "build" / "tools" / f"pmd-{pin}"
-    return (home / f"pmd-bin-{pin}" / "bin" / "pmd").is_file()
+# --- the java pack: PMD with the generated unusedcode ruleset (the offline seam) -----------
+#
+# The PMD path runs offline through the download seam (decision D31, review fixes C1/C2):
+# the tests replace dead_code.download with a fixture archive that carries a stub of the
+# PMD binary (a bash script - the JVM of the machine is never needed for the stub, only
+# the java precheck of the gate). The real PMD archive (117 MB) is never downloaded by the
+# suite (the D24(h) rule); the real path was verified manually at the phase boundary. The
+# stub answers --version with the fixture version line and `check` with the fixture
+# violation contract: a .java file under the scanned directory that carries `unusedMethod`
+# without the @SuppressWarnings("PMD.UnusedPrivateMethod") annotation is a violation
+# (exit 4, the PMD code of `pmd check`).
+
+PMD_PIN = "7.31.0"
+
+PMD_STUB = """#!/usr/bin/env bash
+# The stub of PMD for the dead-code tests (decision D31): --version answers the fixture
+# version line; `check` scans the -d directory for the fixture violation contract.
+if [[ "$1" == "--version" ]]; then
+  echo "__VERSION_LINE__"
+  exit 0
+fi
+dir="."
+args=("$@")
+for ((i = 0; i < ${#args[@]}; i++)); do
+  if [[ "${args[$i]}" == "-d" ]]; then dir="${args[$((i + 1))]}"; fi
+done
+found=0
+while IFS= read -r file; do
+  if grep -q "unusedMethod" "$file" && ! grep -q 'SuppressWarnings("PMD.UnusedPrivateMethod")' "$file"; then
+    echo "$file:1: UnusedPrivateMethod: Avoid unused private methods such as 'unusedMethod()' (stub)"
+    found=1
+  fi
+done < <(find "$dir" -name '*.java' 2>/dev/null)
+if [[ $found -eq 1 ]]; then exit 4; fi
+exit 0
+"""
 
 
-requires_java_pmd = pytest.mark.skipif(
-    shutil.which("java") is None or not pmd_installed(),
-    reason="java or the pinned PMD (build/tools/pmd-<version>) is not available (the gate downloads the archive)",
-)
+def pmd_content(version_line: str | None = None) -> bytes:
+    """The fixture PMD archive: the stub binary at pmd-bin-<pin>/bin/pmd.
+
+    version_line overrides the line the stub answers with --version (the wrong-version
+    test); None answers the pinned version line (PMD_VERSION_PREFIX).
+    """
+    line = version_line if version_line is not None else f"PMD {PMD_PIN} (stub)"
+    stub = PMD_STUB.replace("__VERSION_LINE__", line)
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr(f"pmd-bin-{PMD_PIN}/bin/pmd", stub)
+    return buffer.getvalue()
 
 
-@requires_java_pmd
-def test_java_pack_finds_and_suppresses_dead_code(tmp_path):
-    pin = REPO_VERSIONS["PMD_VERSION"]
+def java_pmd_repo(tmp_path: Path, *, checksum: str | None = None) -> Path:
+    """A scratch java repo (the POM fixture + the dead-code source) with the PMD pins.
+
+    The checksum defaults to the sha256 of the fixture archive (the download seam writes
+    it), so the happy path runs the real verification.
+    """
     root = tmp_path / "java-repo"
     root.mkdir()
     (root / "pom.xml").write_text(POM, encoding="utf-8")
     src = root / "src"
     src.mkdir()
     (src / "Dead.java").write_text(JAVA_DEAD, encoding="utf-8")
-    # The gate caches PMD in build/tools; the test links the cache of this repository
-    # (the skip marker guarantees it exists) instead of downloading the archive.
-    tools = root / "build" / "tools"
-    tools.mkdir(parents=True)
-    os.symlink(dead_code.REPO_ROOT / "build" / "tools" / f"pmd-{pin}", tools / f"pmd-{pin}")
-    write_versions_env(root, PMD_VERSION=pin, PMD_SHA256=REPO_VERSIONS["PMD_SHA256"])
+    write_versions_env(root, PMD_VERSION=PMD_PIN, PMD_SHA256=checksum or hashlib.sha256(pmd_content()).hexdigest())
+    return root
+
+
+def fake_download(content: bytes, *, error: Exception | None = None) -> object:
+    """A download stub: it writes `content` to the destination, or raises `error`."""
+
+    def download(url: str, destination: Path) -> None:
+        if error is not None:
+            raise error
+        destination.write_bytes(content)
+
+    return download
+
+
+requires_java_for_pmd = pytest.mark.skipif(
+    shutil.which("java") is None,
+    reason="java is not installed (the gate's PMD path prechecks it; the stub itself is bash)",
+)
+
+
+@requires_java_for_pmd
+def test_pmd_download_with_wrong_checksum_is_an_error(tmp_path, monkeypatch):
+    # C2: the fail-closed branch of the checksummed download - a wrong checksum stops.
+    root = java_pmd_repo(tmp_path)
+    monkeypatch.setattr(dead_code, "download", fake_download(b"not the archive"))
+    with pytest.raises(GateError, match="sha256 of the PMD download"):
+        dead_code.main(["--root", str(root)])
+
+
+@requires_java_for_pmd
+def test_pmd_download_with_wrong_version_line_is_an_error(tmp_path, monkeypatch):
+    # C2: the binary of another version stops the gate and the failed install leaves no cache.
+    content = pmd_content(version_line="PMD 6.0.0 (wrong)")
+    root = java_pmd_repo(tmp_path, checksum=hashlib.sha256(content).hexdigest())
+    monkeypatch.setattr(dead_code, "download", fake_download(content))
+    with pytest.raises(GateError, match="says 'PMD 6.0.0"):
+        dead_code.main(["--root", str(root)])
+    assert not dead_code.pmd_home(root, PMD_PIN).exists()
+
+
+@requires_java_for_pmd
+def test_pmd_download_oserror_is_an_error(tmp_path, monkeypatch):
+    # A2: a plain OSError during the download (a timeout, a failed copy) is the same
+    # operational failure as a URLError - a GateError, never a traceback.
+    root = java_pmd_repo(tmp_path)
+    monkeypatch.setattr(dead_code, "download", fake_download(b"", error=OSError("Network is unreachable")))
+    with pytest.raises(GateError, match="the download of PMD failed"):
+        dead_code.main(["--root", str(root)])
+
+
+@requires_java_for_pmd
+def test_pmd_stale_cache_is_replaced_by_a_new_download(tmp_path, monkeypatch):
+    # C2: a stale cache entry (a wrong archive) is replaced by the new download.
+    root = java_pmd_repo(tmp_path)
+    home = dead_code.pmd_home(root, PMD_PIN)
+    home.mkdir(parents=True)
+    (home / f"pmd-dist-{PMD_PIN}-bin.zip").write_bytes(b"junk")
+    extracted = home / f"pmd-bin-{PMD_PIN}" / "bin"
+    extracted.mkdir(parents=True)
+    (extracted / "pmd").write_text("#!/usr/bin/env bash\nexit 0\n", encoding="utf-8")
+    (extracted / "pmd").chmod(0o755)
+    content = pmd_content()
+    monkeypatch.setattr(dead_code, "download", fake_download(content))
+    assert dead_code.main(["--root", str(root)]) == EXIT_FAIL  # the fresh stub finds the dead code
+    assert dead_code.sha256_file(home / f"pmd-dist-{PMD_PIN}-bin.zip") == hashlib.sha256(content).hexdigest()
+
+
+@requires_java_for_pmd
+def test_pmd_cache_reuse_verifies_the_version_line(tmp_path, monkeypatch):
+    # The review nit C1: a cached archive with the pinned checksum but a binary of another
+    # version does NOT reuse - the version-line check on reuse replaces it (the luacheck/
+    # OSV pattern).
+    root = java_pmd_repo(tmp_path)
+    home = dead_code.pmd_home(root, PMD_PIN)
+    home.mkdir(parents=True)
+    (home / f"pmd-dist-{PMD_PIN}-bin.zip").write_bytes(pmd_content())
+    extracted = home / f"pmd-bin-{PMD_PIN}" / "bin"
+    extracted.mkdir(parents=True)
+    (extracted / "pmd").write_text("#!/usr/bin/env bash\necho 'PMD 6.0.0 (wrong)'\n", encoding="utf-8")
+    (extracted / "pmd").chmod(0o755)
+    monkeypatch.setattr(dead_code, "download", fake_download(pmd_content()))
+    assert dead_code.main(["--root", str(root)]) == EXIT_FAIL  # the fresh stub is used
+
+
+@requires_java_for_pmd
+def test_pmd_reuse_of_the_pinned_cache_needs_no_download(tmp_path, monkeypatch):
+    # The reuse happy path: the pinned archive AND the pinned version line -> no download.
+    root = java_pmd_repo(tmp_path)
+    home = dead_code.pmd_home(root, PMD_PIN)
+    content = pmd_content()
+    home.mkdir(parents=True)
+    (home / f"pmd-dist-{PMD_PIN}-bin.zip").write_bytes(content)
+    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+        archive.extractall(home)
+    (home / f"pmd-bin-{PMD_PIN}" / "bin" / "pmd").chmod(0o755)
+
+    def no_download(url: str, destination: Path) -> None:
+        raise AssertionError("the download must not run when the cache is the pin")
+
+    monkeypatch.setattr(dead_code, "download", no_download)
     assert dead_code.main(["--root", str(root)]) == EXIT_FAIL
+
+
+@requires_java_for_pmd
+def test_pmd_finds_and_suppresses_dead_code(tmp_path, monkeypatch):
+    # The java pack of the test-gates pattern, offline (the C1 seam): the exit-4 mapping
+    # of `pmd check` is a finding (exit 1); the @SuppressWarnings suppression removes it;
+    # the generated unusedcode ruleset carries the Unused* rules of PMD 7.
+    root = java_pmd_repo(tmp_path)
+    monkeypatch.setattr(dead_code, "download", fake_download(pmd_content()))
+    assert dead_code.main(["--root", str(root)]) == EXIT_FAIL
+    ruleset = dead_code.pmd_home(root, PMD_PIN) / "unusedcode.xml"
+    text = ruleset.read_text(encoding="utf-8")
+    assert "UnusedPrivateMethod" in text
+    assert "category/java/bestpractices.xml" in text
     # The suppression of the plan: the PMD suppression removes the finding.
-    (src / "Dead.java").write_text(JAVA_SUPPRESSED, encoding="utf-8")
+    (root / "src" / "Dead.java").write_text(JAVA_SUPPRESSED, encoding="utf-8")
     assert dead_code.main(["--root", str(root)]) == EXIT_PASS
 
 
@@ -338,14 +496,13 @@ def build_js_repo(tmp_path: Path, *, dead: bool) -> Path:
     return root
 
 
-def knip_installed() -> bool:
-    """True when knip is already in build/tools/knip (no install needed)."""
-    return (dead_code.REPO_ROOT / "build" / "tools" / "knip" / "node_modules" / ".bin" / "knip").is_file()
-
-
+# The C3 rule (review fix): a marker reflects what the gate ACTUALLY installs or requires.
+# The dead-code gate installs knip into the build/tools/ of the --root scratch tree, never
+# into the repository's build/tools/ - the repo-level cache does not serve the --root seam,
+# so the marker asks only for npm and the registry (the install needs both).
 requires_npm = pytest.mark.skipif(
-    shutil.which("npm") is None or not (knip_installed() or host_reachable("registry.npmjs.org")),
-    reason="npm (or the npm registry with the knip tool not installed) is not available",
+    shutil.which("npm") is None or not host_reachable("registry.npmjs.org"),
+    reason="npm or the npm registry is not available (the gate installs the knip package into the scratch root)",
 )
 
 
@@ -378,15 +535,14 @@ def build_lua_repo(tmp_path: Path, *, dead: bool) -> Path:
     return root
 
 
-def luacheck_installed() -> bool:
-    """True when the pinned luacheck is already in build/tools (no download needed)."""
-    pin = REPO_VERSIONS.get("LUACHECK_VERSION", "")
-    return (dead_code.REPO_ROOT / "build" / "tools" / f"luacheck-{pin}" / "luacheck").is_file()
-
-
+# The C3 rule (review fix): the luacheck pin is for Linux x86_64 only (the gate stops
+# on another platform) and the gate downloads the binary from GitHub into the build/tools/
+# of the --root scratch tree - the repo-level cache does not serve the --root seam, so the
+# marker asks for the platform and the network, never for a repo cache.
 requires_luacheck = pytest.mark.skipif(
-    not (luacheck_installed() or host_reachable("github.com")),
-    reason="the luacheck binary is not installed and GitHub cannot be reached (the gate downloads it)",
+    platform.system() != "Linux" or platform.machine() != "x86_64" or not host_reachable("github.com"),
+    reason="the luacheck pin is for Linux x86_64 and GitHub cannot be reached (the gate downloads the binary "
+    "into the scratch root)",
 )
 
 
@@ -398,3 +554,117 @@ def test_lua_pack_finds_and_suppresses_dead_code(tmp_path):
     # the luacheck code of the unused variable and of the unused function).
     (root / ".luacheckrc").write_text('ignore = { "211" }\n', encoding="utf-8")
     assert dead_code.main(["--root", str(root)]) == EXIT_PASS
+
+
+# --- the fail-closed branches of the luacheck install (the C2 seam, offline) ---------------
+#
+# install_luacheck carries no platform check of its own (the check is in run_lua), so the
+# install tests run on every machine through the download seam; the checksum and the
+# version line of the pin are the ones of the test (self-consistent literals).
+
+LUACHECK_STUB = """#!/usr/bin/env bash
+if [[ "$1" == "--version" ]]; then
+  echo "__VERSION_LINE__"
+  exit 0
+fi
+exit 0
+"""
+
+
+def luacheck_content(version_line: str | None = None) -> bytes:
+    """The fixture luacheck binary: it answers --version with the version line."""
+    line = version_line if version_line is not None else "Luacheck: 1.2.0"
+    return LUACHECK_STUB.replace("__VERSION_LINE__", line).encode("utf-8")
+
+
+def test_luacheck_download_with_wrong_checksum_is_an_error(tmp_path, monkeypatch):
+    # C2: the fail-closed branch of the checksummed download - a wrong checksum stops.
+    root = tmp_path / "root"
+    root.mkdir()
+    monkeypatch.setattr(dead_code, "download", fake_download(b"not the binary"))
+    with pytest.raises(GateError, match="sha256 of the luacheck download"):
+        dead_code.install_luacheck(root, "1.2.0", hashlib.sha256(b"the pin").hexdigest())
+
+
+def test_luacheck_download_with_wrong_version_line_is_an_error(tmp_path, monkeypatch):
+    # C2: the binary of another version stops the gate and the failed install leaves no cache.
+    root = tmp_path / "root"
+    root.mkdir()
+    content = luacheck_content(version_line="Luacheck: 9.9.9 (wrong)")
+    monkeypatch.setattr(dead_code, "download", fake_download(content))
+    with pytest.raises(GateError, match="says 'Luacheck: 9.9.9"):
+        dead_code.install_luacheck(root, "1.2.0", hashlib.sha256(content).hexdigest())
+    assert not (root / "build" / "tools" / "luacheck-1.2.0").exists()
+
+
+def test_luacheck_download_oserror_is_an_error(tmp_path, monkeypatch):
+    # A2: a plain OSError during the download is the same operational failure (GateError).
+    root = tmp_path / "root"
+    root.mkdir()
+    monkeypatch.setattr(dead_code, "download", fake_download(b"", error=OSError("Network is unreachable")))
+    with pytest.raises(GateError, match="the download of luacheck failed"):
+        dead_code.install_luacheck(root, "1.2.0", "a" * 64)
+
+
+def test_luacheck_stale_cache_is_replaced_by_a_new_download(tmp_path, monkeypatch):
+    # C2: a stale cache entry (a binary of another checksum) is replaced.
+    root = tmp_path / "root"
+    root.mkdir()
+    home = root / "build" / "tools" / "luacheck-1.2.0"
+    home.mkdir(parents=True)
+    stale = home / "luacheck"
+    stale.write_text("#!/usr/bin/env bash\nexit 0\n", encoding="utf-8")
+    stale.chmod(0o755)
+    content = luacheck_content()
+    monkeypatch.setattr(dead_code, "download", fake_download(content))
+    binary = dead_code.install_luacheck(root, "1.2.0", hashlib.sha256(content).hexdigest())
+    assert binary.is_file()
+    assert dead_code.sha256_file(binary) == hashlib.sha256(content).hexdigest()
+
+
+def test_luacheck_reuse_of_the_pinned_binary_needs_no_download(tmp_path, monkeypatch):
+    # The reuse happy path: the pinned sha256 AND the pinned version line -> no download.
+    root = tmp_path / "root"
+    root.mkdir()
+    content = luacheck_content()
+    home = root / "build" / "tools" / "luacheck-1.2.0"
+    home.mkdir(parents=True)
+    binary = home / "luacheck"
+    binary.write_bytes(content)
+    binary.chmod(0o755)
+
+    def no_download(url: str, destination: Path) -> None:
+        raise AssertionError("the download must not run when the cache is the pin")
+
+    monkeypatch.setattr(dead_code, "download", no_download)
+    assert dead_code.install_luacheck(root, "1.2.0", hashlib.sha256(content).hexdigest()) == binary
+
+
+# --- the collection of findings and operational errors (the G1 fix, offline) ---------------
+
+
+def test_findings_are_collected_before_an_operational_error_stops_the_gate(tmp_path, monkeypatch, capsys):
+    # G1 (decision D31): a python finding is not hidden when the java run then reports an
+    # operational error; both are reported and the gate stops with the finding (exit 1).
+    root = tmp_path / "multi-repo"
+    root.mkdir()
+    (root / "pyproject.toml").write_text('[project]\nname = "scratch"\nversion = "0.1.0"\n', encoding="utf-8")
+    (root / "pom.xml").write_text(POM, encoding="utf-8")
+    write_versions_env(root, VULTURE_VERSION=REPO_VERSIONS["VULTURE_VERSION"], PMD_VERSION="not-a-version")
+    monkeypatch.setitem(dead_code.RUNNERS, dead_code.PYTHON, lambda root, versions: EXIT_FAIL)
+    assert dead_code.main(["--root", str(root)]) == EXIT_FAIL
+    captured = capsys.readouterr()
+    assert "dead code found in: python" in captured.out
+    assert "ERROR java:" in captured.err
+
+
+def test_an_operational_error_without_findings_is_an_error_of_its_own(tmp_path, monkeypatch):
+    # A run without findings but with an operational error: the gate cannot decide (exit 2).
+    root = build_python_repo(tmp_path, dead=False)
+
+    def broken(repo: Path, versions: dict[str, str]) -> int:
+        raise GateError("the tool could not run")
+
+    monkeypatch.setitem(dead_code.RUNNERS, dead_code.PYTHON, broken)
+    with pytest.raises(GateError, match="the gate cannot decide"):
+        dead_code.main(["--root", str(root)])

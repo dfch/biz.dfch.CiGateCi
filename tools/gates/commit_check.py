@@ -60,7 +60,10 @@ The range:
   (exit 2; fail closed), and so does a base or head commit that is not in the clone;
 * else `origin/dev..HEAD`.
 
-A range with no commit left to check passes, with a message.
+A range with no commit left to check passes, with a message. The SpecVwr config is read
+and checked before the range (decision D31, review fix C4): an empty range hides neither a
+broken config nor an unknown key, and an empty `ai_assistant_names` list is a config error
+(the rule would be silently disabled although the message demands a non-empty list).
 
 Usage: uv run --frozen python tools/gates/commit_check.py [range] [--config FILE]
 """
@@ -158,9 +161,14 @@ class SpecVwrRules:
             # a line, so re.MULTILINE carries the same semantics).
             self.scope_pattern = re.compile(rf"\A({COMMIT_TYPES})\({re.escape(feature_id)}\)!?: \S", re.MULTILINE)
         names = data.get("ai_assistant_names")
-        if names:
-            if not isinstance(names, list) or not all(
-                isinstance(name, str) and AI_NAME_SHAPE.fullmatch(name) for name in names
+        if names is not None:
+            # Decision D31 (review fix C4): an empty list is a config error - the rule
+            # would be silently disabled although the message demands a non-empty list.
+            # The absent key (None) disables the rule; `[]` does not.
+            if (
+                not isinstance(names, list)
+                or not names
+                or not all(isinstance(name, str) and AI_NAME_SHAPE.fullmatch(name) for name in names)
             ):
                 raise GateError(
                     f"{path}: ai_assistant_names is {names!r}; it is a non-empty list of plain names (for example "
@@ -339,10 +347,9 @@ def main(argv: list[str]) -> int:
     print(f"commit-check: protected refs (their commits are skipped): {names}")
     shas = commits(revision_range, cwd, protected)
     print(f"commit-check: range {revision_range}, {len(shas)} non-merge commit(s) not on a protected branch")
-    if not shas:
-        print("commit-check: nothing to check; every commit of the range is already on a protected branch")
-        print("checked: 0, failed: 0")
-        return EXIT_PASS
+    # Decision D31 (review fix C4): the SpecVwr config is read and checked BEFORE the
+    # empty-range early-return - an empty range must not hide a broken or an unknown-key
+    # config; the config is the decision of the repository, not of the range.
     specvwr = read_specvwr_rules(cwd)
     if specvwr is not None:
         enabled = []
@@ -353,6 +360,10 @@ def main(argv: list[str]) -> int:
         print(f"commit-check: optional SpecVwr rules from {SPECVWR_CONFIG}: {', '.join(enabled) or 'none enabled'}")
     else:
         print(f"commit-check: no {SPECVWR_CONFIG}; the optional SpecVwr rules are disabled (the default)")
+    if not shas:
+        print("commit-check: nothing to check; every commit of the range is already on a protected branch")
+        print("checked: 0, failed: 0")
+        return EXIT_PASS
     failed = 0
     specvwr_failed = False
     for sha in shas:

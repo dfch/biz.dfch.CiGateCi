@@ -50,6 +50,12 @@ surfaces above; the gate cannot silently rot. The exit codes are the house contr
 0 pass, 1 at least one finding, 2 an operational error (a pin missing, a tool
 missing, a tool failure).
 
+The gate checks EVERY detected language before it stops (decision D31, review fix G1): an
+operational error of one language (a download failure, a pin mismatch) does not hide the
+findings of the other languages - the ERROR lines report the languages the gate cannot
+decide about, the STOP reports the findings. A run with findings exits 1 (the findings are
+the outcome it can decide); a run without findings but with an operational error exits 2.
+
 Usage: uv run --frozen python tools/gates/dead_code.py [--root DIR]
   --root: the repository to check (default: this repository; the tests use fixture
     trees and runtime-built scratch repos).
@@ -63,7 +69,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -297,15 +302,21 @@ def install_pmd(root: Path, pmd_version: str, checksum: str) -> Path:
 
     The OSV-Scanner pattern of phase 120: the archive is cached in
     build/tools/pmd-<version>/ and a cached archive is verified again against the pin
-    (its sha256) before it is used; the download is verified against the pin BEFORE it
-    replaces the cache; a wrong or an old cache is replaced by a new download.
+    (its sha256 AND the version line of the extracted binary - the luacheck/OSV pattern,
+    the review fix round C1) before it is used; the download is verified against the pin
+    BEFORE it replaces the cache; a wrong or an old cache is replaced by a new download.
     """
     home = pmd_home(root, pmd_version)
     archive = home / f"pmd-dist-{pmd_version}-bin.zip"
     extracted = home / f"pmd-bin-{pmd_version}"
     binary = extracted / "bin" / "pmd"
     if archive.is_file() and binary.is_file():
-        if sha256_file(archive) == checksum:
+        # The reuse check verifies the archive checksum AND the version line of the
+        # extracted binary (decision D31, review nit C1): a cache whose binary is from
+        # another version or does not start is replaced by a new download.
+        if sha256_file(archive) == checksum and pmd_version_line(binary).startswith(
+            PMD_VERSION_PREFIX.format(version=pmd_version)
+        ):
             print(f"dead-code: PMD {pmd_version} is already installed in {home} (the sha256 of the archive is the pin)")
             return binary
         print(
@@ -337,7 +348,9 @@ def install_pmd(root: Path, pmd_version: str, checksum: str) -> Path:
         if not line.startswith(PMD_VERSION_PREFIX.format(version=pmd_version)):
             shutil.rmtree(home, ignore_errors=True)
             raise GateError(f"{binary} says '{line}', but PMD_VERSION in {VERSIONS_FILE} is '{pmd_version}'.")
-    except urllib.error.URLError as error:
+    except OSError as error:
+        # URLError is an OSError subclass; a plain OSError (a timeout, a failed copy)
+        # during the download is the same operational failure (decision D31, review A2).
         raise GateError(f"the download of PMD failed: {error} (the gate needs the network)") from error
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -405,6 +418,10 @@ def knip_bin(root: Path, knip_version: str) -> Path:
             "--no-audit",
             "--no-fund",
             "--loglevel=error",
+            # The install does not need lifecycle scripts (knip carries none, verified
+            # 2026-12-29; decision D31, review fix G4): --ignore-scripts keeps the install
+            # supply-chain-safe, like the frozen install of the js-ts pack.
+            "--ignore-scripts",
         ],
         cwd=root,
     )
@@ -484,7 +501,9 @@ def install_luacheck(root: Path, luacheck_version: str, checksum: str) -> Path:
         if line != LUACHECK_VERSION_LINE.format(version=luacheck_version):
             shutil.rmtree(home, ignore_errors=True)
             raise GateError(f"{binary} says '{line}', but LUACHECK_VERSION in {VERSIONS_FILE} is '{luacheck_version}'.")
-    except urllib.error.URLError as error:
+    except OSError as error:
+        # URLError is an OSError subclass; a plain OSError (a timeout, a failed copy)
+        # during the download is the same operational failure (decision D31, review A2).
         raise GateError(f"the download of luacheck failed: {error} (the gate needs the network)") from error
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -548,16 +567,36 @@ def main(argv: list[str]) -> int:
 
     versions = read_versions(root / VERSIONS_FILE)
     failed: list[str] = []
+    errors: list[str] = []
     for language in checks:
-        if RUNNERS[language](root, versions) == EXIT_FAIL:
+        try:
+            code = RUNNERS[language](root, versions)
+        except GateError as error:
+            # Decision D31 (review fix G1): an operational error of one language does not
+            # hide the findings of the other languages - the gate collects both and
+            # reports them all before it stops.
+            errors.append(f"{language}: {error}")
+            continue
+        if code == EXIT_FAIL:
             failed.append(language)
+    for error in errors:
+        print(f"dead-code: ERROR {error}", file=sys.stderr)
     if failed:
         print(
             f"dead-code: RESULT: STOP. dead code found in: {', '.join(failed)}. A finding is removed only "
             "through the per-pack configuration (the whitelist/suppression surfaces of the packs); the gate "
             "has no WARN mode."
         )
+        if errors:
+            print(
+                "dead-code: the gate also cannot decide about some language(s) (the ERROR lines above name them); "
+                "the STOP above reports the findings of the languages it could run."
+            )
         return EXIT_FAIL
+    if errors:
+        raise GateError(
+            f"the gate cannot decide about: {'; '.join(errors)} (no finding was found in the languages it could run)"
+        )
     print(f"dead-code: RESULT: PASS. no dead code found ({', '.join(checks)} checked).")
     return EXIT_PASS
 

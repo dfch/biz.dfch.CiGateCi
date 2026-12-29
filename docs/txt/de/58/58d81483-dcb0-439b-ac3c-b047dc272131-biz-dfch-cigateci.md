@@ -4,7 +4,7 @@ created: '2026-12-27T20:39:54.848+01:00'
 id: 58d81483-dcb0-439b-ac3c-b047dc272131
 status: draft
 type: txt
-updated: '2026-12-29T09:33:59.070+01:00'
+updated: '2026-12-29T10:46:25.668+01:00'
 version: 1.0.0
 ---
 
@@ -107,10 +107,12 @@ OpenAPI-Vertrag; nur wo ein Vertrag existiert). Ein per-Paket-Gate besteht leerl
 einer informationalen Zeile, wenn das Repository kein Projekt seines Pakets trägt (dieses
 Repository ist python-only). Die Supply-Chain-Rezepte `sbom` (der Builder), `vuln-scan`
 und `license-check` sind opt-in gemäß Entscheidung D20 und brauchen das Netzwerk;
-`render-diagrams` ist der Builder des diagrams-Gates; `property-test-java`,
-`property-test-js-ts`, `mutation-java` und `mutation-js-ts` sind opt-in-Rezepte auf
-nächtlicher oder maneller Kadenz - keiner der Builder und der opt-in-Rezepte hat einen
-eigenen CI-Job.
+`vuln-scan` und `license-check` sind adoptierte Gates mit einem eigenen CI-Job, `sbom` ist
+ihr Builder und hat keinen, und `render-diagrams` ist der Builder des diagrams-Gates.
+`property-test-java`, `property-test-js-ts`, `mutation-java` und `mutation-js-ts` sind
+opt-in-Rezepte auf nächtlicher oder maneller Kadenz - keiner der vier hat einen eigenen
+CI-Job (der Plan verankert ihre Kadenz; die Adoption und die Kadenz sind je
+verbraucherrepository).
 
 ## Catalog
 
@@ -144,6 +146,15 @@ MIT. Siehe `LICENSE`, `LICENSES/MIT.txt` und `REUSE.toml`.
 ## Aktualisierungen
 
 <!-- Neuester Eintrag zuerst -- neue Einträge direkt unter diesem Kommentar einfügen. -->
+
+### 2026-12-29 09:44:31.185+00:00 - Der CI-Job-Satz des Quickstarts
+
+Der Satz des Quickstarts "keiner der Builder und der opt-in-Rezepte hat einen eigenen
+CI-Job" widersprach dem vorherigen Satz (feat-6-Review-Fix-Runde, Befund E5): `vuln-scan`
+und `license-check` sind opt-in UND haben CI-Jobs. Der Satz unterscheidet jetzt die
+adoptierten Supply-Chain-Gates (CI-Jobs) von den Buildern (`sbom`, `render-diagrams`,
+keine Jobs) und den Property-/Mutation-Rezepten (nächtliche oder manuelle Kadenz, keine
+Jobs).
 
 ### 2026-12-29 08:34:00.000+00:00 - Der Rezept-Satz von v1.2.0
 

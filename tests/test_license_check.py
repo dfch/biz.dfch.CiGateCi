@@ -105,3 +105,65 @@ def test_normalize_name():
     assert license_check.normalize_name("PyYAML") == "pyyaml"
     assert license_check.normalize_name("python-dotenv") == license_check.normalize_name("python_dotenv")
     assert license_check.normalize_name("boolean.py") == license_check.normalize_name("boolean-py")
+
+
+# --- the unreadable config inputs (the A1 fix, decision D31) -------------------------------
+#
+# Invalid UTF-8 in a config input is an unreadable file like a missing one: GateError
+# (exit 2), never a traceback that escapes main_wrapper (the phase-160 pattern of
+# tools/translation-languages.txt). The bad inputs are built at runtime under the test tmp
+# dir (the D27(f) precedent: invalid bytes are never a file of this repository).
+
+
+def test_invalid_utf8_permitted_list_is_an_error(tmp_path):
+    root = prepare_tree(tmp_path, "good")
+    (root / "tools" / "license" / "permitted-licenses.txt").write_bytes(b"MIT\nApache-2.0\n\xff\xfe\n")
+    with pytest.raises(GateError, match="cannot read"):
+        license_check.main(["--root", str(root)])
+
+
+def test_invalid_utf8_names_table_is_an_error(tmp_path):
+    root = prepare_tree(tmp_path, "good")
+    (root / "tools" / "license" / "license-names.txt").write_bytes(b"BSD License => BSD-3-Clause\n\x80\x81\n")
+    with pytest.raises(GateError, match="cannot read"):
+        license_check.main(["--root", str(root)])
+
+
+def test_invalid_utf8_notice_is_an_error(tmp_path):
+    root = prepare_tree(tmp_path, "notice-ok")
+    (root / "NOTICE").write_bytes(b"alpha\nCopyright (c) 2026.\n\xff\xfe\n")
+    with pytest.raises(GateError, match="cannot read"):
+        license_check.main(["--root", str(root)])
+
+
+def test_invalid_utf8_sbom_is_an_error(tmp_path):
+    root = prepare_tree(tmp_path, "good")
+    (root / "build" / "sbom" / "sbom.cdx.json").write_bytes(b'{"bomFormat": "CycloneDX"\n\x80\n')
+    with pytest.raises(GateError, match="cannot read"):
+        license_check.main(["--root", str(root)])
+
+
+# --- the structured NOTICE check (the G2 fix, decision D31) ---------------------------------
+
+
+def test_notice_prose_mention_does_not_satisfy_the_check(tmp_path):
+    # G2: a dependency name in unrelated prose must not satisfy the attribution - only an
+    # entry line (the name at the start of a line, a list marker may lead it) lists it.
+    root = prepare_tree(tmp_path, "notice-ok")
+    (root / "NOTICE").write_text(
+        "fixture-project\n\nTHIRD-PARTY NOTICES\n-------------------\n\nalpha\n"
+        "Copyright (c) 2026 the alpha authors. License: MIT.\n\n"
+        "The beta project is unrelated prose about this product.\n",
+        encoding="utf-8",
+    )
+    assert license_check.main(["--root", str(root)]) == EXIT_FAIL
+
+
+def test_notice_entry_names_are_the_listed_ones():
+    # The unit of the structured check: entry lines (a bare name, a `- ` or `1. ` marker)
+    # list the name; a prose sentence does not.
+    names = license_check.notice_tokens("This product includes alpha and beta.\n- python-dotenv\n1. PyYAML\n")
+    assert license_check.normalize_name("python-dotenv") in names
+    assert license_check.normalize_name("PyYAML") in names
+    assert license_check.normalize_name("alpha") not in names
+    assert license_check.normalize_name("beta") not in names

@@ -31,9 +31,22 @@ What the recipe does:
      and the recipe prints an informational line (the report cadence needs the tests
      of the module; packs/java/README.md documents the pom wiring).
 
-The exit codes are the house contract: 0 pass, 1 a finding (the PIT run is red),
-2 an operational error (no Maven Wrapper, a Gradle-only repository, the report not
-made).
+The exit codes are the house contract: 0 pass (the PIT run is green - a project without
+test source roots is skipped by PIT: the run is green without a report, the recipe prints
+an informational line and passes, it is not an error), 1 a finding (the PIT run is red -
+the target tests fail without mutation: "Mutation testing requires a green suite"), 2 an
+operational error (no Maven Wrapper, a Gradle-only repository, the run failed to run, the
+PIT report cannot be read).
+
+The classification of a non-zero Maven result (decision D31, the contract of
+_lib.run_mvnw): the gate captures the wrapper output; a PIT red run ("did not pass without
+mutation", "Mutation testing requires a green suite" - the pitest.org contract) or a
+compile error is a finding (exit 1); an operational failure to run - dependency resolution,
+a plugin execution error (PIT could not run any tests: the test-library plugin is not
+wired, the coverage minion crashed), a wrapper failure, or a result whose output carries no
+violation marker at all - is a GateError (exit 2). The operational markers win over the
+violation markers: a run that did not complete cleanly does not produce a trustworthy
+finding.
 
 Usage: uv run --frozen python tools/gates/mutation_java.py [--root DIR]
   --root: the repository to check (default: this repository; the tests use fixture
@@ -54,7 +67,7 @@ from _lib import (
     GateError,
     main_wrapper,
     read_versions,
-    run,
+    run_mvnw,
     version,
 )
 
@@ -68,6 +81,20 @@ GRADLE_MARKERS = ("build.gradle", "build.gradle.kts")
 
 # The PIT report folder (the plugin default; the SpecMgrDemo model).
 REPORT_DIR = Path("target") / "pit-reports"
+
+# The violation markers of the run (decision D31): the run is test-compile plus the PIT
+# goal; a compile error and the PIT red-run contract ("N tests did not pass without
+# mutation when calculating line coverage. Mutation testing requires a green suite", the
+# pitest.org quickstart) are findings. The markers were verified against the PIT
+# documentation 2026-12-29 (the coverage minion cannot run on the JDKs of this machine,
+# the red-run output could not be captured locally).
+MUTATION_VIOLATIONS = (
+    r"COMPILATION ERROR",
+    r"Compilation failure",
+    r"did not pass without mutation",
+    r"Mutation testing requires a green suite",
+    r"There are test failures",
+)
 
 EXACT_VERSION = re.compile(r"[0-9]+(?:\.[0-9]+){1,3}")
 
@@ -131,8 +158,8 @@ def main(argv: list[str]) -> int:
     goal = f"org.pitest:pitest-maven:{pit_version}:mutationCoverage"
     command = [MVNW, *MVNW_FLAGS, "test-compile", goal]
     print(f"mutation-java: the mutation tests (PIT {pit_version}, nightly or manual cadence): `{' '.join(command)}`")
-    code = run(command, cwd=root)
-    if code != 0:
+    code = run_mvnw(command, cwd=root, gate="mutation-java", violations=MUTATION_VIOLATIONS)
+    if code == EXIT_FAIL:
         print(
             "mutation-java: RESULT: STOP. the PIT run is not green (the target tests must pass on the mutants "
             "and the build must compile; packs/java/README.md)."

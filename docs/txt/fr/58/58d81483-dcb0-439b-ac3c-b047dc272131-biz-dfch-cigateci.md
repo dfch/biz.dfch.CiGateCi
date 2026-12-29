@@ -4,7 +4,7 @@ created: '2026-12-27T20:42:36.137+01:00'
 id: 58d81483-dcb0-439b-ac3c-b047dc272131
 status: draft
 type: txt
-updated: '2026-12-29T09:33:59.366+01:00'
+updated: '2026-12-29T10:46:25.842+01:00'
 version: 1.0.0
 ---
 
@@ -106,10 +106,12 @@ l'adoption) et `breaking-changes` (le contrat OpenAPI ; seulement là où un con
 existe). Un gate par pack réussit de façon vacue avec une ligne informative quand le
 repository ne porte aucun projet de son pack (ce repository est python-only). Les recettes
 supply-chain `sbom` (le builder), `vuln-scan` et `license-check` sont opt-in selon la
-décision D20 et ont besoin du réseau ; `render-diagrams` est le builder du gate diagrams ;
-`property-test-java`, `property-test-js-ts`, `mutation-java` et `mutation-js-ts` sont
-des recettes opt-in sur une cadence nocturne ou manuelle - aucun des builders et des
-recettes opt-in n'a de job CI propre.
+décision D20 et ont besoin du réseau ; `vuln-scan` et `license-check` sont des gates
+adoptés avec un job CI propre, `sbom` est leur builder et n'en a pas, et `render-diagrams`
+est le builder du gate diagrams. `property-test-java`, `property-test-js-ts`,
+`mutation-java` et `mutation-js-ts` sont des recettes opt-in sur une cadence nocturne ou
+manuelle - aucune des quatre n'a de job CI propre (le plan ancre leur cadence ; l'adoption
+et la cadence sont par repository consommateur).
 
 ## Catalog
 
@@ -144,6 +146,15 @@ MIT. Voir `LICENSE`, `LICENSES/MIT.txt` et `REUSE.toml`.
 ## Mises à jour
 
 <!-- Entrée la plus récente d'abord -- insérer les nouvelles entrées directement sous ce commentaire. -->
+
+### 2026-12-29 09:44:31.185+00:00 - La phrase de job CI du quickstart
+
+La phrase du quickstart « aucun des builders et des recettes opt-in n'a de job CI propre »
+contraissait la phrase précédente (tour de correction de la revue feat-6, constat E5) :
+`vuln-scan` et `license-check` sont opt-in ET ont des jobs CI. La phrase distingue
+désormais les gates supply-chain adoptés (jobs CI) des builders (`sbom`,
+`render-diagrams`, pas de jobs) et des recettes property/mutation (cadence nocturne ou
+manuelle, pas de jobs).
 
 ### 2026-12-29 08:34:00.000+00:00 - Le jeu de recettes de v1.2.0
 

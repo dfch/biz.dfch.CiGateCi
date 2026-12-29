@@ -28,9 +28,18 @@ What the gate does:
      `java <percent>` in tools/coverage/thresholds.txt; with a threshold the gate fails
      (exit 1) when the measured line coverage is below it.
 
-The exit codes are the house contract: 0 pass, 1 a finding (the run is red or the
-coverage is below the threshold), 2 an operational error (no Maven Wrapper, a
-Gradle-only repository, the report not made, a wrong thresholds file).
+The exit codes are the house contract: 0 pass, 1 a finding (the suite is red or the
+coverage is below the threshold - a compile or a test failure in the output), 2 an
+operational error (no Maven Wrapper, a Gradle-only repository, the run failed to run, the
+report not made, a wrong thresholds file).
+
+The classification of a non-zero Maven result (decision D31, the contract of
+_lib.run_mvnw): the gate captures the wrapper output; a compile error or a failing test
+(the surefire summary, "There are test failures") is a finding (exit 1); an operational
+failure to run - dependency resolution, a JaCoCo agent or plugin execution error, a
+wrapper failure, or a result whose output carries no violation marker at all - is a
+GateError (exit 2). The operational markers win over the violation markers: a run that did
+not complete cleanly does not produce a trustworthy finding.
 
 Usage: uv run --frozen python tools/gates/coverage_java.py [--root DIR]
   --root: the repository to check (default: this repository; the tests use fixture
@@ -52,7 +61,7 @@ from _lib import (
     coverage_threshold,
     main_wrapper,
     read_versions,
-    run,
+    run_mvnw,
     version,
 )
 
@@ -63,6 +72,16 @@ MVNW_FLAGS = ("--batch-mode", "--no-transfer-progress")
 
 # The detection and the wrapper check of the java trio (build_java.py).
 GRADLE_MARKERS = ("build.gradle", "build.gradle.kts")
+
+# The violation markers of the run (decision D31): the run is test-compile plus the test
+# phase, so the compile and the surefire markers of the java trio apply.
+COVERAGE_VIOLATIONS = (
+    r"COMPILATION ERROR",
+    r"Compilation failure",
+    r"There are test failures",
+    r"Tests run: \d+, Failures: [1-9]",
+    r"Tests run: \d+, Failures: \d+, Errors: [1-9]",
+)
 
 # The JaCoCo report folder (the plugin default; the SpecMgrDemo model).
 REPORT_DIR = Path("target") / "site" / "jacoco"
@@ -147,8 +166,8 @@ def main(argv: list[str]) -> int:
     goal = f"org.jacoco:jacoco-maven-plugin:{jacoco_version}"
     command = [MVNW, *MVNW_FLAGS, f"{goal}:prepare-agent", "test", f"{goal}:report"]
     print(f"coverage-java: the unit tests under JaCoCo {jacoco_version} (the Maven Wrapper): `{' '.join(command)}`")
-    code = run(command, cwd=root)
-    if code != 0:
+    code = run_mvnw(command, cwd=root, gate="coverage-java", violations=COVERAGE_VIOLATIONS)
+    if code == EXIT_FAIL:
         print(
             "coverage-java: RESULT: STOP. the JaCoCo run is not green (the unit tests must pass and the report "
             "must be made; packs/java/README.md)."

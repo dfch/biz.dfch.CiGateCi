@@ -223,7 +223,10 @@ JACOCO_XML_55 = """<?xml version="1.0" encoding="UTF-8"?>
 
 MVNW_STUB = """#!/usr/bin/env bash
 printf '%s\\n' "$*" >> {log}
-[[ -n "{fail_run}" ]] && exit {fail_run}
+if [[ -n "{fail_run}" ]]; then
+  printf '%s\\n' '[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0' '[ERROR] There are test failures.'
+  exit {fail_run}
+fi
 mkdir -p target/site/jacoco
 printf '<html></html>' > target/site/jacoco/index.html
 printf '%s' '{jacoco_xml}' > target/site/jacoco/jacoco.xml
@@ -294,9 +297,42 @@ def test_coverage_java_threshold_unmet_fails(tmp_path, capsys):
 
 
 def test_coverage_java_red_run_fails(tmp_path):
+    # The violation class of the classification (decision D31): the stub prints the
+    # surefire failure output, so the red run is a finding (exit 1).
     root = java_repo(tmp_path)
     fake_mvnw(root, tmp_path / "mvnw.log", fail_run="1")
     assert coverage_java.main(["--root", str(root)]) == EXIT_FAIL
+
+
+def test_coverage_java_operational_failure_is_an_error(tmp_path):
+    # The operational class (decision D31): dependency resolution failed to run (exit 2).
+    root = java_repo(tmp_path)
+    log = tmp_path / "mvnw.log"
+    script = root / "mvnw"
+    script.write_text(
+        f"#!/usr/bin/env bash\nprintf '%s\\n' \"$*\" >> {log}\n"
+        "printf '%s\\n' '[ERROR] Could not resolve dependencies for project example:marker'\nexit 1\n",
+        encoding="utf-8",
+    )
+    script.chmod(0o755)
+    with pytest.raises(GateError, match="failed to run"):
+        coverage_java.main(["--root", str(root)])
+
+
+JACOCO_XML_NO_LINE = """<?xml version="1.0" encoding="UTF-8"?>
+<report name="scratch">
+    <counter type="INSTRUCTION" missed="10" covered="20"/>
+</report>
+"""
+
+
+def test_coverage_java_threshold_without_a_line_counter_fails(tmp_path, capsys):
+    # C6: the threshold is set but the report has no LINE counter (nothing to measure).
+    root = java_repo(tmp_path)
+    fake_mvnw(root, tmp_path / "mvnw.log", jacoco_xml=JACOCO_XML_NO_LINE)
+    write_threshold(root, "java", "50")
+    assert coverage_java.main(["--root", str(root)]) == EXIT_FAIL
+    assert "no line to measure" in capsys.readouterr().out
 
 
 def test_coverage_java_without_report_is_an_error(tmp_path):
@@ -409,6 +445,24 @@ def test_coverage_js_ts_install_failure_is_an_error(tmp_path, monkeypatch):
         coverage_js_ts.main(["--root", str(root)])
 
 
+def test_coverage_js_ts_cleanup_is_narrow(tmp_path, monkeypatch, capsys):
+    # Decision D31 (review fix D1): the cleanup deletes only the two report artifacts the
+    # gate reads - a consuming repository keeps its own coverage artifacts in coverage/,
+    # and no old report can pass for the new one (the stale summary is deleted, so the
+    # gate reads the new 55% and stops below the 60% threshold).
+    root = js_repo(tmp_path)
+    log = tmp_path / "pnpm.log"
+    fake_pnpm(tmp_path, monkeypatch, log)
+    coverage = root / "coverage"
+    coverage.mkdir()
+    (coverage / "badge.svg").write_text("<svg>the artifact of the consumer</svg>\n", encoding="utf-8")
+    (coverage / "coverage-summary.json").write_text(json.dumps({"total": {"lines": {"pct": 99.0}}}), encoding="utf-8")
+    write_threshold(root, "js-ts", "60")
+    assert coverage_js_ts.main(["--root", str(root)]) == EXIT_FAIL
+    assert "below the threshold" in capsys.readouterr().out
+    assert (coverage / "badge.svg").is_file()  # the consumer artifact survives
+
+
 # --- coverage-dotnet: a fake dotnet on the PATH that logs its arguments -------------------
 
 COBERTURA_55 = """<?xml version="1.0" encoding="utf-8"?>
@@ -506,6 +560,41 @@ def test_coverage_dotnet_without_report_is_an_error(tmp_path, monkeypatch):
     fake_dotnet(tmp_path, monkeypatch, tmp_path / "dotnet.log", report=False)
     with pytest.raises(GateError, match="coverlet.collector"):
         coverage_dotnet.main(["--root", str(root)])
+
+
+def test_coverage_dotnet_stray_report_does_not_enter_the_aggregate(tmp_path, monkeypatch):
+    # Decision D31 (review fix D2): the aggregate is scoped to this run's output folder
+    # (TestResults/) - a stray report elsewhere in the tree cannot enter it. The stray
+    # carries 100% and the run report 55%: the 60% threshold stops the gate only because
+    # the stray is NOT aggregated (with the stray the aggregate would be 77.5% and pass).
+    root = dotnet_repo(tmp_path)
+    fake_dotnet(tmp_path, monkeypatch, tmp_path / "dotnet.log")
+    stray = root / "stray"
+    stray.mkdir()
+    (stray / "coverage.cobertura.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n<coverage lines-covered="100" lines-valid="100">\n'
+        "  <packages />\n</coverage>\n",
+        encoding="utf-8",
+    )
+    write_threshold(root, "dotnet", "60")
+    assert coverage_dotnet.main(["--root", str(root)]) == EXIT_FAIL
+
+
+def test_coverage_dotnet_threshold_without_line_counters_fails(tmp_path, monkeypatch, capsys):
+    # C6: the threshold is set but the reports have no line to measure.
+    root = dotnet_repo(tmp_path)
+    fake_dotnet(
+        tmp_path,
+        monkeypatch,
+        tmp_path / "dotnet.log",
+        cobertura=(
+            '<?xml version="1.0" encoding="utf-8"?>\n<coverage lines-covered="0" lines-valid="0">\n'
+            "  <packages />\n</coverage>\n"
+        ),
+    )
+    write_threshold(root, "dotnet", "50")
+    assert coverage_dotnet.main(["--root", str(root)]) == EXIT_FAIL
+    assert "no line to measure" in capsys.readouterr().out
 
 
 # --- the real python run (the pytest suite of this machine; the report is the deliverable) -
