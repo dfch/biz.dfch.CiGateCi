@@ -249,6 +249,70 @@ jobs:
       - uses: ./.github/actions/setup
       - run: just test-js-ts
 
+  # The optional Tier 2 gates (feat-6, phase 150; decision D26): the per-pack coverage
+  # gates are REPORT-FIRST (no threshold at adoption; the threshold is set from the
+  # measured baseline in tools/coverage/thresholds.txt). This repository is python-only:
+  # coverage-python makes the report of the pytest suite, the other three pass vacuously
+  # (the trio pattern). The property-test and mutation recipes have NO job here: the
+  # plan pins their cadence (nightly or manual, not a per-PR gate); the adoption and
+  # the cadence are per consuming repository.
+  coverage-python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just coverage-python
+
+  coverage-java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just coverage-java
+
+  coverage-js-ts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just coverage-js-ts
+
+  coverage-dotnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just coverage-dotnet
+
+  # The breaking-changes gate (feat-6, phase 150; the oasdiff model of the
+  # SpecMgrDemo): it compares the OpenAPI contract with the merge base of the target
+  # branch, so the checkout keeps the history (fetch-depth: 0, like commit-check); the
+  # first run downloads the checksummed oasdiff (20 minutes, like the supply-chain
+  # gates). This repository carries no contract: the job passes vacuously here; a
+  # consuming repository with contracts/openapi.yaml gets the comparison.
+  breaking-changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just breaking-changes
+
   reuse-lint:
     runs-on: ubuntu-latest
     timeout-minutes: 15

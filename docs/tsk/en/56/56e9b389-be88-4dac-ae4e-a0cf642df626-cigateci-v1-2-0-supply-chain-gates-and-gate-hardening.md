@@ -4,7 +4,7 @@ created: '2026-12-28T18:54:25.770+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
 status: active
 type: tsk
-updated: '2026-12-29T07:54:58.814+01:00'
+updated: '2026-12-29T09:00:56.543+01:00'
 version: 1.0.0
 ---
 
@@ -34,12 +34,12 @@ items below carry the decisions. -->
 - [x] Add the diagrams gate: one just recipe and one CI job; the gate script renders diagrams/**/*.puml offline in the pinned PlantUML container (PLANTUML_IMAGE digest in tools/versions.env), compares the result with the committed SVGs and fails on a stale or an orphaned SVG; a repository without diagrams exits 0; render-diagrams is the builder, not a gate (the GraphMgr and SpecVwr precedent)
 - [x] Add the check-branch-flow gate: one just recipe and one pull_request_target CI job; a pull request into main must come from a release/* branch of this repository; it fails closed (exit 2) without the event context or GITHUB_TOKEN and passes for other events and for a local run (the GraphMgr precedent)
 - [x] Add the per-pack build, format and test gates for the dotnet, java and js-ts packs - the GraphMgr dotnet trio as the model (format-dotnet: dotnet format --verify-no-changes after a locked restore; build: locked restore, Release, warnings as errors; test-unit), with the toolchain each pack documents; python stays on lint-python and test-gates
-- [ ] Add the optional coverage gate per pack (the SpecMgrDemo report-first model: no threshold at adoption, the threshold set from the measured baseline; JaCoCo for java, Vitest v8 for js-ts, coverage.py for python, coverlet for dotnet)
-- [ ] Add the optional property-test recipes per pack (the SpecMgrDemo model: jqwik for java, fast-check for js-ts)
-- [ ] Add the optional breaking-changes gate (oasdiff against the OpenAPI contract; only for a consuming repository that carries a contract - the SpecMgrDemo model)
-- [ ] Add the optional mutation-test recipes per pack (the SpecMgrDemo model: PIT for java, Stryker for js-ts; nightly or manual cadence, not a per-PR gate)
+- [x] Add the optional coverage gate per pack (the SpecMgrDemo report-first model: no threshold at adoption, the threshold set from the measured baseline; JaCoCo for java, Vitest v8 for js-ts, coverage.py for python, coverlet for dotnet)
+- [x] Add the optional property-test recipes per pack (the SpecMgrDemo model: jqwik for java, fast-check for js-ts)
+- [x] Add the optional breaking-changes gate (oasdiff against the OpenAPI contract; only for a consuming repository that carries a contract - the SpecMgrDemo model)
+- [x] Add the optional mutation-test recipes per pack (the SpecMgrDemo model: PIT for java, Stryker for js-ts; nightly or manual cadence, not a per-PR gate)
 - [x] Fold the NOTICE and license-attribution check into the license-check direction (the SpecMgr model: the NOTICE lists the direct runtime dependencies; for the AGPL-family repositories)
-- [ ] Extend commit-check with the optional SpecVwr rules (the feature id as the commit scope; no Co-authored-by trailer for AI assistants)
+- [x] Extend commit-check with the optional SpecVwr rules (the feature id as the commit scope; no Co-authored-by trailer for AI assistants)
 - [ ] Keep the REUSE annotation scope on the files that cannot carry a header: the packs/** annotation narrows to the pack READMEs when a pack carries a gate script (the script gets an own SPDX header); the reuse-lint recipe documentation records the rule - reuse lint stays the per-file licence check, the SPDX listing (reuse spdx) stays a release artifact
 - [ ] Document the new gates: the recipe TXTs (en/de/fr), the catalog SET entries and the README TXT variants for the diagrams and check-branch-flow gates, the per-pack build/format/test gates and the adopted optional gates; every new gate script follows the test-gates pattern
 - [ ] Harden make-readme: validate all three sources before copying any (the atomic build; review improvement I2 of the third feat-4 review)

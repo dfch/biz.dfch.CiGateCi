@@ -10,9 +10,11 @@ standard (biz.dfch.CiGateCi); the core gates stay, this pack adds the JS/TS ones
 | Node | 26.13.0 | `NODE_VERSION` + checksum |
 | pnpm | 12.16.1 | `PNPM_VERSION` + checksum |
 | TypeScript | 5.9.3 | `TYPESCRIPT_VERSION` + integrity |
-| Vitest | 5.1.0 | `VITEST_VERSION` + integrity |
+| Vitest | 5.1.0 | `VITEST_VERSION` + integrity (the test and the coverage gates run it) |
+| @vitest/coverage-v8 | the line of Vitest | the coverage gate verifies the wiring (Vitest v8 provider) |
 | Playwright | 1.65.0 | `PLAYWRIGHT_VERSION` + integrity |
-| Stryker (mutation) | 10.1.1 | `STRYKER_VERSION` + integrity |
+| Stryker (mutation) | 10.1.1 | `STRYKER_VERSION` + integrity (the mutation recipe runs it; the repository wires stryker.config.json) |
+| fast-check (property) | the version the repository pins | the property-test recipe verifies the wiring (package.json + pnpm-lock.yaml) |
 | cdxgen | 12.9.3 | `CDXGEN_VERSION` (npm package version) |
 | knip | 6.59.0 | `KNIP_VERSION` (npm package version; the dead-code gate) |
 
@@ -127,6 +129,51 @@ run the project wiring:
 
 The exit codes are the house contract: 0 pass, 1 a finding, 2 an operational error
 (pnpm missing, no lock file, the wiring missing, a failed install).
+
+## Optional Tier 2: coverage, property tests, mutation tests (feat-6, phase 150)
+
+The standard carries the js-ts Tier 2 recipes (REQ-008; decision D26). They are OPT-IN
+("adopted per consuming repository"); this repository is python-only, the recipes pass
+here vacuously (the dead-code "no language" pattern).
+
+```just
+# Gate: the coverage report of the js-ts pack with the Vitest v8 provider, report-first.
+coverage-js-ts:
+    @uv run --frozen python tools/gates/coverage_js_ts.py
+
+# Recipe: the property tests of the js-ts project with fast-check (nightly or manual cadence).
+property-test-js-ts:
+    @uv run --frozen python tools/gates/property_test_js_ts.py
+
+# Recipe: the mutation tests of the js-ts project with Stryker (nightly or manual cadence).
+mutation-js-ts:
+    @uv run --frozen python tools/gates/mutation_js_ts.py
+```
+
+* `coverage-js-ts` is a per-PR gate (one CI job, job id `coverage-js-ts`): the locked
+  install, then `pnpm exec vitest run --coverage` with the v8 provider (the package
+  must carry vitest and `@vitest/coverage-v8` at the versions it pins - a missing
+  wiring is an operational error, the roe-manifest precedent). The report is the
+  deliverable (`coverage/`: index.html and coverage-summary.json, keep it out of git).
+  REPORT-FIRST: no threshold at adoption; a consuming repository sets the threshold
+  from its measured baseline: one line `js-ts <percent>` in
+  `tools/coverage/thresholds.txt`.
+* `property-test-js-ts` runs the `test:property` script of package.json (the
+  repository wires the Vitest run of its property-test files into it; fast-check is
+  the property library - the SpecMgrDemo model runs the property tests through
+  Vitest). A missing fast-check dependency or a missing script is an operational error.
+* `mutation-js-ts` runs `pnpm exec stryker run` (the package must carry
+  `@stryker-mutator/core` and the repository wires `stryker.config.json`: the mutated
+  scope, the test runner and the report files - the SpecMgrDemo model). The mutation
+  score is a measure of the test suite, not a gate of the pull request.
+* Cadence: coverage runs per pull request; the property and mutation recipes run on a
+  nightly or manual cadence - NOT a per-PR gate (the plan pins the cadence; the
+  standard ships no CI job for them, the adoption and the cadence are per consuming
+  repository).
+
+The exit codes are the house contract: 0 pass, 1 a finding (the run is red or the
+coverage is below the threshold), 2 an operational error (pnpm missing, no lock file,
+the wiring missing, a failed install, the report not made).
 
 ## Adoption
 

@@ -292,3 +292,53 @@ def readme_sources(root: Path) -> dict[str, list[Path]]:
                 found.append(path)
         result[lang] = found
     return result
+
+
+# feat-6-gate-improvement-1-2-0 (task 150.100, decision D26): the optional threshold of
+# the per-pack coverage gates. The coverage gates are REPORT-FIRST (the plan, REQ-008: no
+# threshold at adoption; the threshold is set from the measured baseline): a consuming
+# repository that sets a threshold for a pack from its measured baseline writes the line
+# `<pack> <percent>` into tools/coverage/thresholds.txt; a gate without a line for its
+# pack makes the report and passes. The four coverage gates share this reader so the
+# format cannot drift apart (the feat-4 shared-code precedent above).
+
+COVERAGE_THRESHOLDS_FILE = Path("tools") / "coverage" / "thresholds.txt"
+
+# The packs that carry a coverage gate (the packs of the standard).
+COVERAGE_PACKS = ("python", "java", "js-ts", "dotnet")
+
+THRESHOLD_LINE = re.compile(r"^(python|java|js-ts|dotnet) ([0-9]+(?:\.[0-9]+)?)$")
+
+
+def coverage_threshold(root: Path, pack: str) -> float | None:
+    """Return the line-coverage threshold (percent) of one pack, or None when no line sets it.
+
+    The config file is optional (report-first: no threshold at adoption). A line that is
+    not of the form `<pack> <percent>`, a percent outside 0..100 and a pack that is twice
+    are config errors and stop the gate (fail closed, the house contract).
+    """
+    path = root / COVERAGE_THRESHOLDS_FILE
+    if not path.is_file():
+        return None
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError) as error:
+        raise GateError(f"cannot read {path}: {error}") from error
+    found: dict[str, float] = {}
+    for number, raw in enumerate(lines, start=1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        match = THRESHOLD_LINE.fullmatch(line)
+        if not match:
+            raise GateError(
+                f"{path}, line {number}: the line is not of the form `<pack> <percent>` "
+                f"({'|'.join(COVERAGE_PACKS)} and a number between 0 and 100): {line}"
+            )
+        value = float(match.group(2))
+        if not 0.0 <= value <= 100.0:
+            raise GateError(f"{path}, line {number}: the percent {value} is not between 0 and 100")
+        if match.group(1) in found:
+            raise GateError(f"{path}, line {number}: {match.group(1)} is twice in the file")
+        found[match.group(1)] = value
+    return found.get(pack)

@@ -11,10 +11,10 @@ Gates for a Java repository (Maven). Part of the CI gate standard
 | Maven | 3.10.0 (the wrapper pins it) | `MAVEN_VERSION` + checksum |
 | JUnit | 5.14.4 | `JUNIT_VERSION`, the pom |
 | Testcontainers | 1.21.4 | `TESTCONTAINERS_VERSION`, the pom |
-| jqwik | 1.10.2 | `JQWIK_VERSION`, the pom |
-| PIT (mutation) | 1.30.2 | `PIT_VERSION`, the pom |
+| jqwik | 1.10.2 | `JQWIK_VERSION`, the pom (the property-test recipe verifies the wiring) |
+| PIT (mutation) | 1.30.2 | `PIT_VERSION` (the mutation recipe runs the goal with the pin; the pom wires the JUnit 5 support of PIT) |
 | ArchUnit | 1.5.1 | `ARCHUNIT_VERSION`, the pom |
-| JaCoCo | 0.8.16 | `JACOCO_VERSION`, the pom |
+| JaCoCo | 0.8.16 | `JACOCO_VERSION` (the coverage gate runs the goals with the pin) |
 | cyclonedx-maven-plugin | 2.9.3 | `CYCLONEDX_MAVEN_PLUGIN_VERSION` |
 | PMD | 7.31.0 | `PMD_VERSION` + `PMD_SHA256` (checksummed download; the dead-code gate) |
 
@@ -142,6 +142,48 @@ Adoption section adds it). The invocations:
 
 The exit codes are the house contract: 0 pass, 1 a finding, 2 an operational error (no
 Maven Wrapper, the Gradle-only stop, the formatter not wired in).
+
+## Optional Tier 2: coverage, property tests, mutation tests (feat-6, phase 150)
+
+The standard carries the java Tier 2 recipes (REQ-008; decision D26). They are OPT-IN
+("adopted per consuming repository"); this repository carries no java project, the
+recipes pass here vacuously (the dead-code "no language" pattern).
+
+```just
+# Gate: the coverage report of the java pack with JaCoCo, report-first.
+coverage-java:
+    @uv run --frozen python tools/gates/coverage_java.py
+
+# Recipe: the property tests of the java project with jqwik (nightly or manual cadence).
+property-test-java:
+    @uv run --frozen python tools/gates/property_test_java.py
+
+# Recipe: the mutation tests of the java project with PIT (nightly or manual cadence).
+mutation-java:
+    @uv run --frozen python tools/gates/mutation_java.py
+```
+
+* `coverage-java` is a per-PR gate (one CI job, job id `coverage-java`): one run of the
+  Maven Wrapper starts the JaCoCo goals of `JACOCO_VERSION` (prepare-agent, the phase
+  test, report - the SpecMgrDemo coverage-backend model); the report is the deliverable
+  (`target/site/jacoco/`, keep it out of git through `target/`). REPORT-FIRST: no
+  threshold at adoption; a consuming repository sets the threshold from its measured
+  baseline: one line `java <percent>` in `tools/coverage/thresholds.txt`.
+* `property-test-java` runs `./mvnw test -Dtest=*PropertyTest` (the SpecMgrDemo
+  convention: the property-test classes carry the PropertyTest suffix). The pom must
+  wire jqwik (a missing wiring is an operational error, the roe-manifest precedent).
+* `mutation-java` starts `org.pitest:pitest-maven:<PIT_VERSION>:mutationCoverage` after
+  the phase test-compile (the SpecMgrDemo mutation-backend model); the report is
+  `target/pit-reports/`. The pom wires the PIT plugin and its JUnit 5 support
+  (org.pitest:pitest-junit5-plugin) and names the target classes and tests.
+* Cadence: coverage runs per pull request; the property and mutation recipes run on a
+  nightly or manual cadence - NOT a per-PR gate (the plan pins the cadence; the
+  standard ships no CI job for them, the adoption and the cadence are per consuming
+  repository).
+
+The exit codes are the house contract: 0 pass, 1 a finding (the run is red or the
+coverage is below the threshold), 2 an operational error (no Maven Wrapper, the
+Gradle-only stop, jqwik not wired in, the report not made).
 
 ## Adoption
 

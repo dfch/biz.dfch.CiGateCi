@@ -184,6 +184,73 @@ build-js-ts:
 test-js-ts:
     @{{ just_executable() }} _gate test_js_ts.py 140.120
 
+# Optional Tier 2 adoption (feat-6-gate-improvement-1-2-0, phase 150; the owner-confirmed
+# optional gates, adopted per consuming repository; decision D26). The mandatory nine
+# gates are unchanged; these items ship as recipes, gates and rules - present and
+# documented per pack (packs/*/README.md). The property-test and mutation recipes have
+# NO CI job of their own: the plan pins their cadence (nightly or manual, not a
+# per-PR gate) and the adoption is per consuming repository.
+
+# Gate: the coverage report of the python pack, REPORT-FIRST (the pytest suite under
+# coverage.py, the report in build/coverage/; no threshold at adoption - a consuming
+# repository sets `python <percent>` in tools/coverage/thresholds.txt from its measured
+# baseline; the SpecMgrDemo report-first model).
+coverage-python:
+    @{{ just_executable() }} _gate coverage_python.py 150.100
+
+# Gate: the coverage report of the java pack with JaCoCo, report-first (the unit tests
+# under the JaCoCo goals of the Maven Wrapper, the report in target/site/jacoco/; the
+# threshold line `java <percent>` in tools/coverage/thresholds.txt).
+coverage-java:
+    @{{ just_executable() }} _gate coverage_java.py 150.100
+
+# Gate: the coverage report of the js-ts pack with the Vitest v8 provider, report-first
+# (the unit tests under `vitest run --coverage`, the report in coverage/; the threshold
+# line `js-ts <percent>` in tools/coverage/thresholds.txt).
+coverage-js-ts:
+    @{{ just_executable() }} _gate coverage_js_ts.py 150.100
+
+# Gate: the coverage report of the dotnet pack with coverlet, report-first (the unit
+# tests with the XPlat Code Coverage collector, the report in TestResults/; the
+# threshold line `dotnet <percent>` in tools/coverage/thresholds.txt).
+coverage-dotnet:
+    @{{ just_executable() }} _gate coverage_dotnet.py 150.100
+
+# Gate: the breaking changes of the OpenAPI contract with oasdiff (the SpecMgrDemo
+# model: the contract against the merge base of the target branch - a pull request to
+# dev compares with dev, a release pull request to main with main; the base comes from
+# $GITHUB_BASE_REF in CI, else origin/dev). The gate runs ONLY where the repository
+# carries a contract (default contracts/openapi.yaml): a repository without one passes
+# vacuously - this repository carries none. A breaking change needs an ignore-file
+# entry and a higher contract version. `--base REF --contract PATH --ignore PATH
+# --severity-levels PATH` override the defaults.
+breaking-changes *args:
+    @{{ just_executable() }} _gate breaking_changes.py 150.120 {{ args }}
+
+# Recipe: the property tests of the java project with jqwik (opt-in; the PropertyTest
+# classes of the pom under the Maven Wrapper; nightly or manual cadence, not a per-PR
+# gate - no CI job; the SpecMgrDemo model).
+property-test-java:
+    @{{ just_executable() }} _gate property_test_java.py 150.110
+
+# Recipe: the property tests of the js-ts project with fast-check (opt-in; the
+# `test:property` script after the frozen install; nightly or manual cadence, not a
+# per-PR gate - no CI job; the SpecMgrDemo model).
+property-test-js-ts:
+    @{{ just_executable() }} _gate property_test_js_ts.py 150.110
+
+# Recipe: the mutation tests of the java project with PIT (opt-in; the mutationCoverage
+# goal of the Maven Wrapper, the report in target/pit-reports/; nightly or manual
+# cadence, NOT a per-PR gate - no CI job; the SpecMgrDemo model).
+mutation-java:
+    @{{ just_executable() }} _gate mutation_java.py 150.130
+
+# Recipe: the mutation tests of the js-ts project with Stryker (opt-in; the
+# `stryker run` after the frozen install, the report as stryker.config.json configures
+# it; nightly or manual cadence, NOT a per-PR gate - no CI job; the SpecMgrDemo model).
+mutation-js-ts:
+    @{{ just_executable() }} _gate mutation_js_ts.py 150.130
+
 # Diagnostic: the installed tool versions against tools/versions.env (a mismatch exits 1).
 verify-tools:
     @{{ just_executable() }} _gate verify_tools.py 120.110

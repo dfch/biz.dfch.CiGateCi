@@ -105,6 +105,32 @@ committed (the GraphMgr model); a failed locked restore is an operational error 
 2). The exit codes are the house contract: 0 pass, 1 a finding, 2 an operational error
 (the SDK missing, a failed restore).
 
+## Optional Tier 2: coverage (feat-6, phase 150)
+
+The standard carries the dotnet coverage recipe (REQ-008; decision D26). It is OPT-IN
+("adopted per consuming repository"); this repository carries no dotnet project, the
+recipe passes here vacuously (the dead-code "no language" pattern).
+
+```just
+# Gate: the coverage report of the dotnet pack with coverlet, report-first.
+coverage-dotnet:
+    @uv run --frozen python tools/gates/coverage_dotnet.py
+```
+
+`coverage-dotnet` is a per-PR gate (one CI job, job id `coverage-dotnet`): the locked
+restore, then `dotnet test <anchor> -c Release --no-restore --collect:XPlat Code
+Coverage` (the coverlet VSTest collector - the SDK test templates wire
+`coverlet.collector` by default; the test project must carry it, a run without a
+coverage report is an operational error with guidance). The report is the deliverable
+(`TestResults/`: coverage.cobertura.xml, keep it out of git). REPORT-FIRST: no
+threshold at adoption; a consuming repository sets the threshold from its measured
+baseline: one line `dotnet <percent>` in `tools/coverage/thresholds.txt` (the gate
+compares the aggregate over all coverage reports).
+
+The exit codes are the house contract: 0 pass, 1 a finding (the suite is red or the
+coverage is below the threshold), 2 an operational error (the SDK missing, a failed
+locked restore, no coverage report made).
+
 ## Adoption
 
 1. Add `global.json` (sdk.version = DOTNET_SDK_VERSION, rollForward latestPatch).

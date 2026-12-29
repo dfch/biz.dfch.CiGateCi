@@ -4,7 +4,7 @@ created: '2026-12-28T18:54:39.495+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
 status: active
 type: tsk
-updated: '2026-12-29T07:54:59.721+01:00'
+updated: '2026-12-29T09:00:58.122+01:00'
 version: 1.0.0
 ---
 
@@ -36,12 +36,12 @@ Entscheidungen. -->
 - [x] Das diagrams-Gate hinzufügen: ein just-Rezept und ein CI-Job; das Gateskript rendert diagrams/**/*.puml offline im gepinnten PlantUML-Container (PLANTUML_IMAGE-Digest in tools/versions.env), vergleicht das Ergebnis mit den eingecheckten SVGs und schlägt bei einem veralteten oder verwaisten SVG fehl; ein Repository ohne Diagramme endet mit 0; render-diagrams ist der Builder, kein Gate (die Präzedenz von GraphMgr und SpecVwr)
 - [x] Das check-branch-flow-Gate hinzufügen: ein just-Rezept und ein CI-Job mit pull_request_target; ein Pull Request nach main muss von einem release/*-Zweig dieses Repositorys kommen; es verhält sich fail-closed (Exit 2) ohne Event-Kontext oder GITHUB_TOKEN und besteht für andere Events und einen lokalen Lauf (die GraphMgr-Präzedenz)
 - [x] Die Build-, Format- und Test-Gates pro Paket für die dotnet-, java- und js-ts-Pakete hinzufügen - das dotnet-Trio von GraphMgr als Modell (format-dotnet: dotnet format --verify-no-changes nach einem Lock-Restore; build: Lock-Restore, Release, Warnungen als Fehler; test-unit), mit der Werkzeugkette, die jedes Paket dokumentiert; python bleibt bei lint-python und test-gates
-- [ ] Das optionale coverage-Gate pro Paket hinzufügen (das SpecMgrDemo-Report-first-Modell: kein Schwellenwert bei der Übernahme, der Schwellenwert wird aus der gemessenen Baseline gesetzt; JaCoCo für java, Vitest v8 für js-ts, coverage.py für python, coverlet für dotnet)
-- [ ] Die optionalen Property-Test-Rezepte pro Paket hinzufügen (das SpecMgrDemo-Modell: jqwik für java, fast-check für js-ts)
-- [ ] Das optionale breaking-changes-Gate hinzufügen (oasdiff gegen den OpenAPI-Vertrag; nur für ein konsumierendes Repository, das einen Vertrag trägt - das SpecMgrDemo-Modell)
-- [ ] Die optionalen Mutation-Test-Rezepte pro Paket hinzufügen (das SpecMgrDemo-Modell: PIT für java, Stryker für js-ts; nächtlicher oder manueller Rhythmus, kein per-PR-Gate)
+- [x] Das optionale coverage-Gate pro Paket hinzufügen (das SpecMgrDemo-Report-first-Modell: kein Schwellenwert bei der Übernahme, der Schwellenwert wird aus der gemessenen Baseline gesetzt; JaCoCo für java, Vitest v8 für js-ts, coverage.py für python, coverlet für dotnet)
+- [x] Die optionalen Property-Test-Rezepte pro Paket hinzufügen (das SpecMgrDemo-Modell: jqwik für java, fast-check für js-ts)
+- [x] Das optionale breaking-changes-Gate hinzufügen (oasdiff gegen den OpenAPI-Vertrag; nur für ein konsumierendes Repository, das einen Vertrag trägt - das SpecMgrDemo-Modell)
+- [x] Die optionalen Mutation-Test-Rezepte pro Paket hinzufügen (das SpecMgrDemo-Modell: PIT für java, Stryker für js-ts; nächtlicher oder manueller Rhythmus, kein per-PR-Gate)
 - [x] Die NOTICE- und Lizenz-Attributionsprüfung in die license-check-Richtung einarbeiten (das SpecMgr-Modell: die NOTICE listet die direkten Laufzeit-Abhängigkeiten; für die AGPL-Familien-Repositorys)
-- [ ] commit-check um die optionalen SpecVwr-Regeln erweitern (die Feature-id als Commit-Scope; kein Co-authored-by-Trailer für KI-Assistenten)
+- [x] commit-check um die optionalen SpecVwr-Regeln erweitern (die Feature-id als Commit-Scope; kein Co-authored-by-Trailer für KI-Assistenten)
 - [ ] Den REUSE-Annotations-Bereich bei den Dateien halten, die keinen Header tragen können: Die packs/**-Annotation schrumpft auf die Paket-READMEs, wenn ein Paket ein Gateskript trägt (das Skript bekommt einen eigenen SPDX-Header); die reuse-lint-Rezept-Dokumentation hält die Regel fest - reuse lint bleibt die Per-Datei-Lizenzprüfung, die SPDX-Liste (reuse spdx) bleibt ein Release-Artefakt
 - [ ] Die neuen Gates dokumentieren: die Rezept-TXTs (en/de/fr), die Katalog-SET-Einträge und die README-TXT-Varianten für die diagrams- und check-branch-flow-Gates, die Build-/Format-/Test-Gates pro Paket und die übernommenen optionalen Gates; jedes neue Gateskript folgt dem test-gates-Muster
 - [ ] make-readme härten: alle drei Quellen validieren, bevor irgendeine kopiert wird (der atomare Build; Review-Verbesserung I2 des dritten feat-4-Reviews)

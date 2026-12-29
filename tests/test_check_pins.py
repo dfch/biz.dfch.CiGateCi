@@ -37,6 +37,14 @@ GOOD_VERSIONS = (
     # The diagrams pin (feat-6-gate-improvement-1-2-0, phase 140): the PlantUML
     # renderer of the gate, a digest-pinned container.
     f"PLANTUML_IMAGE=plantuml/plantuml:1.2026.10@sha256:{HEX}\n"
+    # The optional Tier 2 pins (feat-6-gate-improvement-1-2-0, phase 150; decision
+    # D26): oasdiff (the checksummed download), coverage.py (the pinned uvx version)
+    # and the two Maven plugins of the java coverage/mutation gates.
+    "OASDIFF_VERSION=1.35.0\n"
+    f"OASDIFF_SHA256={HEX}\n"
+    "COVERAGE_VERSION=7.18.1\n"
+    "JACOCO_VERSION=0.8.16\n"
+    "PIT_VERSION=1.30.2\n"
 )
 
 
@@ -108,6 +116,23 @@ def test_missing_java_pack_sbom_key_fails(tmp_path):
     # every other key of the full standard set).
     build(tmp_path, versions=GOOD_VERSIONS.replace("CYCLONEDX_MAVEN_PLUGIN_VERSION=2.9.3\n", ""))
     assert check_pins.main(["--root", str(tmp_path)]) == EXIT_FAIL
+
+
+def test_missing_tier2_keys_fail(tmp_path):
+    # The optional Tier 2 pins of feat-6 (phase 150; decision D26): oasdiff (the
+    # checksummed download of the breaking-changes gate), coverage.py (the pinned uvx
+    # version) and the two Maven plugins of the java coverage/mutation gates. Each key
+    # missing stops the gate.
+    for name, line in (
+        ("oasdiff-version", "OASDIFF_VERSION=1.35.0\n"),
+        ("oasdiff-sha256", f"OASDIFF_SHA256={HEX}\n"),
+        ("coverage", "COVERAGE_VERSION=7.18.1\n"),
+        ("jacoco", "JACOCO_VERSION=0.8.16\n"),
+        ("pit", "PIT_VERSION=1.30.2\n"),
+    ):
+        root = tmp_path / name
+        build(root, versions=GOOD_VERSIONS.replace(line, ""))
+        assert check_pins.main(["--root", str(root)]) == EXIT_FAIL, name
 
 
 def test_sha256_key_with_wrong_form_fails(tmp_path):

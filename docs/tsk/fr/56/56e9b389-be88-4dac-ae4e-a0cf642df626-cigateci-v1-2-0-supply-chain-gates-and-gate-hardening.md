@@ -4,7 +4,7 @@ created: '2026-12-28T18:54:39.626+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
 status: active
 type: tsk
-updated: '2026-12-29T07:55:00.547+01:00'
+updated: '2026-12-29T09:00:59.544+01:00'
 version: 1.0.0
 ---
 
@@ -35,12 +35,12 @@ reporté - les points dead-code ci-dessous portent les décisions. -->
 - [x] Ajouter le gate diagrams : une recette just et un job CI ; le script de gate rend diagrams/**/*.puml hors ligne dans le conteneur PlantUML épinglé (digest PLANTUML_IMAGE dans tools/versions.env), compare le résultat aux SVG validés et échoue sur un SVG périmé ou orphelin ; un repository sans diagrammes sort 0 ; render-diagrams est le constructeur, pas un gate (le précédent GraphMgr et SpecVwr)
 - [x] Ajouter le gate check-branch-flow : une recette just et un job CI pull_request_target ; une pull request vers main doit venir d'une branche release/* de ce repository ; il échoue en mode fermé (exit 2) sans le contexte d'événement ou GITHUB_TOKEN et passe pour les autres événements et pour un run local (le précédent GraphMgr)
 - [x] Ajouter les gates de build, format et test par pack pour les packs dotnet, java et js-ts - le trio dotnet de GraphMgr comme modèle (format-dotnet : dotnet format --verify-no-changes après un restore verrouillé ; build : restore verrouillé, Release, avertissements en erreurs ; test-unit), avec la chaîne d'outils que chaque pack documente ; python reste sur lint-python et test-gates
-- [ ] Ajouter le gate coverage optionnel par pack (le modèle report-first de SpecMgrDemo : pas de seuil à l'adoption, le seuil fixé depuis la baseline mesurée ; JaCoCo pour java, Vitest v8 pour js-ts, coverage.py pour python, coverlet pour dotnet)
-- [ ] Ajouter les recettes de property tests optionnelles par pack (le modèle SpecMgrDemo : jqwik pour java, fast-check pour js-ts)
-- [ ] Ajouter le gate breaking-changes optionnel (oasdiff contre le contrat OpenAPI ; seulement pour un repository consommateur qui porte un contrat - le modèle SpecMgrDemo)
-- [ ] Ajouter les recettes de mutation tests optionnelles par pack (le modèle SpecMgrDemo : PIT pour java, Stryker pour js-ts ; cadence nocturne ou manuelle, pas un gate par pull request)
+- [x] Ajouter le gate coverage optionnel par pack (le modèle report-first de SpecMgrDemo : pas de seuil à l'adoption, le seuil fixé depuis la baseline mesurée ; JaCoCo pour java, Vitest v8 pour js-ts, coverage.py pour python, coverlet pour dotnet)
+- [x] Ajouter les recettes de property tests optionnelles par pack (le modèle SpecMgrDemo : jqwik pour java, fast-check pour js-ts)
+- [x] Ajouter le gate breaking-changes optionnel (oasdiff contre le contrat OpenAPI ; seulement pour un repository consommateur qui porte un contrat - le modèle SpecMgrDemo)
+- [x] Ajouter les recettes de mutation tests optionnelles par pack (le modèle SpecMgrDemo : PIT pour java, Stryker pour js-ts ; cadence nocturne ou manuelle, pas un gate par pull request)
 - [x] Intégrer la vérification NOTICE et d'attribution des licences dans la direction license-check (le modèle SpecMgr : la NOTICE liste les dépendances d'exécution directes ; pour les repositories de la famille AGPL)
-- [ ] Étendre commit-check avec les règles optionnelles de SpecVwr (l'identifiant de feature comme scope du commit ; pas de trailer Co-authored-by pour les assistants IA)
+- [x] Étendre commit-check avec les règles optionnelles de SpecVwr (l'identifiant de feature comme scope du commit ; pas de trailer Co-authored-by pour les assistants IA)
 - [ ] Garder la portée des annotations REUSE sur les fichiers qui ne peuvent pas porter un header : l'annotation packs/** se restreint aux README des packs quand un pack porte un script de gate (le script reçoit son propre header SPDX) ; la documentation de la recette reuse-lint consigne la règle - reuse lint reste la vérification de licence par fichier, la liste SPDX (reuse spdx) reste un artefact de release
 - [ ] Documenter les nouveaux gates : les TXT de recette (en/de/fr), les entrées du catalogue SET et les variantes TXT du README pour les gates diagrams et check-branch-flow, les gates de build/format/test par pack et les gates optionnels adoptés ; chaque nouveau script de gate suit le motif test-gates
 - [ ] Durcir make-readme : valider les trois sources avant de copier (la construction atomique ; amélioration I2 de la troisième review feat-4)

@@ -37,6 +37,14 @@ path = "**/*.json"
 SPDX-FileCopyrightText = "2026 Ronald Rink, d-fens GmbH, https://d-fens.ch"
 SPDX-License-Identifier = "MIT"
 
+# The severity levels file of the breaking-changes gate (feat-6, phase 150): oasdiff
+# reads every line strictly (a comment line stops it with exit code 106), so the file
+# cannot carry an SPDX header - the annotation is the mechanism (the uv.lock precedent).
+[[annotations]]
+path = "tools/breaking/oasdiff-severity-levels.txt"
+SPDX-FileCopyrightText = "2026 Ronald Rink, d-fens GmbH, https://d-fens.ch"
+SPDX-License-Identifier = "MIT"
+
 # .python-version: uv ignores comment lines, but other readers of the file (the
 # setup actions, the check-pins gate) expect the version only.
 [[annotations]]

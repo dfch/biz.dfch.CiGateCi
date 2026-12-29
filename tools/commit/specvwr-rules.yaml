@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Ronald Rink, d-fens GmbH, https://d-fens.ch
+
+# The optional SpecVwr commit-check rules (feat-6-gate-improvement-1-2-0, task 150.140;
+# decision D26). The file ENABLES the rules: a repository without it runs commit-check
+# with the conventional-commit rule only (the default). The gate discovers the file at
+# tools/commit/specvwr-rules.yaml of the working directory.
+#
+# Two optional keys, one per rule (the semantics of the SpecVwr commit-msg hooks,
+# scripts/gates/ in biz.dfch.SpecVwr):
+#
+# feature_id: <the feature id>
+#   The feature-id-scope rule ("the feature id as the commit scope"): every checked
+#   subject must be `type(<feature_id>)!: subject`; a commit without a scope does not
+#   pass. The SpecVwr hook allows no exception.
+#
+# ai_assistant_names: [<names>]
+#   The no-ai-co-author rule ("no Co-authored-by trailer for AI assistants"): a message
+#   fails when a line is a Co-authored-by trailer that names one of the names
+#   (case-insensitive). Other co-authors and other mentions are not blocked.
+
+# The AI assistant names of the Co-authored-by rule: the set of the SpecVwr hook
+# (claude, anthropic); a consuming repository may add the names it blocks.
+ai_assistant_names:
+  - claude
+  - anthropic
+
+# The feature-id-scope rule is NOT enabled in this repository (decision D26): the
+# literal SpecVwr rule requires the feature id as the scope of EVERY commit, and the
+# house convention of this repository carries non-feature scopes (docs(tsk),
+# chore(release) - the release recipe of the standard commits `chore(release): v<X>`
+# itself). The rule ships in its literal SpecVwr form (the gate implements it; a
+# consuming repository that enforces it on every commit enables it with its feature
+# id); this repository records the deviation instead of forcing a rule its own
+# convention cannot satisfy. To enable it, uncomment the line (the feature id of the
+# repository, without the slug):
+# feature_id: feat-6

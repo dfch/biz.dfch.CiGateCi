@@ -15,6 +15,7 @@ agnostic and stay, this pack adds the Python-specific ones.
 | license-expression | >=30.4.4,<31 | the repo `pyproject.toml` dev group, locked by `uv.lock` (the license-check gate) |
 | cdxgen | 12.9.3 | `CDXGEN_VERSION` (npm package version) |
 | vulture | 2.16 | `VULTURE_VERSION` (pinned uvx version; the dead-code gate) |
+| coverage.py | 7.18.1 | `COVERAGE_VERSION` (pinned uv version; the coverage gate) |
 
 The tools run through `uv run --frozen`, so the lock file pins them; the
 versions above are the reference set (decision D4).
@@ -91,6 +92,33 @@ dead-code:
 
 One CI job (job id `dead-code`). SQL is reported as deferred (no viable tooling);
 the gate never fails on it.
+
+## Optional Tier 2: coverage (feat-6, phase 150)
+
+The standard carries the python coverage recipe (REQ-008; decision D26). It is OPT-IN
+("adopted per consuming repository"); this repository IS the python pack's reference:
+the recipe runs here (the pytest suite under coverage.py, the report in build/coverage/).
+
+```just
+# Gate: the coverage report of the python pack, report-first.
+coverage-python:
+    @uv run --frozen python tools/gates/coverage_python.py
+```
+
+`coverage-python` is a per-PR gate (one CI job, job id `coverage-python`): it runs the
+repository's pytest suite under coverage.py (`uv run --with coverage==<COVERAGE_VERSION>`
+in the project environment - the pinned version, the vulture pattern; the repository's
+locked pytest runs under it) and makes the report: `build/coverage/coverage.json` (the
+numbers), `build/coverage/html/` (the HTML report) and the terminal numbers. The suite
+must be green (a red suite stops the gate). REPORT-FIRST: no threshold at adoption; a
+consuming repository sets the threshold from its measured baseline: one line
+`python <percent>` in `tools/coverage/thresholds.txt` (the gate compares the line
+coverage of the report; the repository's own coverage config narrows the measured
+scope).
+
+The exit codes are the house contract: 0 pass, 1 a finding (the suite is red or the
+coverage is below the threshold), 2 an operational error (pytest missing, the report
+not made, a wrong thresholds file).
 
 ## Adoption
 

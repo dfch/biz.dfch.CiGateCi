@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Ronald Rink, d-fens GmbH, https://d-fens.ch
+
+# The thresholds of the per-pack coverage gates (feat-6-gate-improvement-1-2-0, task
+# 150.100; REQ-008; decision D26). The coverage gates are REPORT-FIRST: no threshold at
+# adoption - a gate without a line for its pack makes the report and passes. A consuming
+# repository sets the threshold of a pack from its MEASURED BASELINE (the number the
+# gate prints): one line `<pack> <percent>`, the pack one of python, java, js-ts,
+# dotnet, the percent a number between 0 and 100. A line that is not of this form
+# stops the gate (the config is checked like the other configs of the standard).
+#
+# This repository ships the file with no line: the coverage gates are report-first here
+# (the python gate makes the report of the pytest suite; the other three pass
+# vacuously - this repository is python-only).
+#
+# Format: <pack> <percent>
+#
+# Example (a real line has no `#` at the start):
+#
+#   python 85
