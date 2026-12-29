@@ -7,6 +7,8 @@ Semantic Versioning. Every release tag `vX.Y.Z` publishes the marker manifest
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-29
+
 ### Added
 
 - The supply-chain trio (issue #6; decisions D20, D22, D23): the `sbom` recipe makes the CycloneDX SBOMs of the repository into `build/sbom/*.cdx.json` (the python and js-ts packs via cdxgen, the java pack via the cyclonedx-maven-plugin); the opt-in `vuln-scan` gate runs OSV-Scanner over the SBOM against api.osv.dev with the SpecMgrDemo baseline level gate (a Critical or High finding stops in each case, a finding that is not in the baseline stops, a stale baseline line warns; the baseline `tools/security/osv-baseline.txt` ships empty; the gate fails closed - exit 1 in every failure mode); the optional `license-check` gate compares the SBOM licences against `tools/license/permitted-licenses.txt` and folds in the NOTICE and license-attribution check (the SpecMgr model). The mandatory set stays offline and universal.
