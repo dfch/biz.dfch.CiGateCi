@@ -4,7 +4,7 @@ created: '2026-12-28T22:45:54.111+01:00'
 id: feat-6-gate-improvement-1-2-0
 status: review
 type: feat
-updated: '2026-12-29T10:09:08.774+01:00'
+updated: '2026-12-29T10:17:48.602+01:00'
 version: 1.0.0
 ---
 
@@ -169,7 +169,7 @@ Order of work: the scope confirmation (phase 110) precedes the supply chain (120
 #### Phase 180: Quality gate and PR
 
 - [x] Task 180.100: The full local gate run green (the mandatory nine plus the new repository-local gates); the CHANGELOG entry.
-- [ ] Task 180.110: The PR to dev; the CI run green.
+- [x] Task 180.110: The PR to dev; the CI run green.
 
 #### Phase 900: Close-out
 
@@ -181,7 +181,7 @@ Order of work: the scope confirmation (phase 110) precedes the supply chain (120
 
 ### Current Status
 
-**As of 2026-12-29**: Phase 180 (Quality gate and PR) is complete - Task 180.100 delivered, Task 180.110 rides the orchestrator's final step (the PR is not created by this phase). The full local gate run is green at the feature tip (7fde0a8): 43 gate runs - the 41 public recipes of the gate set (the mandatory nine - validate, commit-check, check-pins, check-sudo, check-workflows, workflow-scan, secret-scan, reuse-lint, check-standard - plus the 32 repository-local recipes) plus the two --strict runs (check-translation-drift --strict, check-translation-coverage --strict); of the 44 recipes of `just --summary`, default (the listing), release (owner-run, phase 900) and make-manifest (the build recipe) are not gates and were not run (decision D29(b)). Key results: validate (156 tracked Markdown files, linted=156 failed=0 skipped=0), commit-check (range origin/dev..HEAD, checked: 8, failed: 0), check-pins (failed: 0 - the 26 required keys), check-sudo (checked: 58 files, failed: 0), check-workflows (actionlint green), workflow-scan (no findings), secret-scan (betterleaks v2.0.3, no leaks found), reuse-lint (REUSE 3.3 compliant), check-standard (standard 1.1.0, 42 manifest files, 0 drifted, 0 unlisted, 0 pin problems), lint-python (63 files, all checks passed), test-gates (426 passed, 1 skipped - the pre-existing PMD skip), dead-code (PASS, python checked), sbom (PASS, 1 pack), vuln-scan (PASS - 0 findings against api.osv.dev, the baseline empty, no Critical or High), license-check (PASS - 11 components, all licences permitted), coverage-python (PASS report-first - 426 tests, line coverage 87.01%, no threshold set), the diagrams gate and render-diagrams (vacuous - no diagrams), check-branch-flow (PASS - local run), breaking-changes (vacuous - no contract), the nine per-pack trio recipes and coverage-java/js-ts/dotnet (vacuous - this repository is python-only), property-test-java/js-ts and mutation-java/js-ts (vacuous), check-translation-drift and check-translation-coverage (51 EN documents, 102 pairs, 0 findings - WARN and --strict), make-readme (byte-identical rebuild) and check-readme (byte-match), verify-tools (9 keys, 9 match). The CHANGELOG carries the v1.2.0 entry under ## [Unreleased] (12 Added bullets, 5 Changed bullets, the new Fixed section; the v1.1.0 content left as-is - the retitling wart flagged, not fixed; decision D29(a)). Next is the orchestrator's final step (task 180.110): the status review, the commit, the push of feat-6, the PR to dev and the CI run - then phase 900 (close-out and release) post-merge.
+**As of 2026-12-29**: The implementation is complete - Task 180.110 delivered (PR #7 created, feat-6 to dev; the CI run 52488939397 green, all 34 jobs, after the CI fix fdb5310 - the hermetic fixture SBOMs and the gjf 2.0.0 pin, decision D30); the feature status is review. What remains is phase 900 post-merge (owner-run: just release 1.2.0, the close-out ticks + the TSK status done, the conditional de ss re-sync waiting on SpecMgr #349) and the post-implementation review.
 
 ### Blockers
 
@@ -192,6 +192,10 @@ Order of work: the scope confirmation (phase 110) precedes the supply chain (120
 ### Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+#### 2026-12-29T09:17:26.116Z - PR #7: CI green; Task 180.110 delivered
+
+PR #7 (https://github.com/dfch/biz.dfch.CiGateCi/pull/7, feat-6 to dev): task 180.110 delivered. The first CI run (52485929105) was red on two jobs - test-gates and coverage-python (the same pytest suite under coverage, one root-cause family; the other 32 jobs green). The two root causes: (1) the fixture SBOMs under the tests' build/sbom/ directories were untracked - the unanchored build/ gitignore rule (any depth) ignores them, a fresh checkout has none, and the license-check and vuln-scan fixture tests depended on the development-machine files (9 of the 10 failures); (2) the real-Maven spotless test failed on the CI runner's JDK - gjf 1.24.0 (the unpinned spotless 2.44.5 default) calls com.sun.tools.javac.util.Log$DeferredDiagnosticHandler.getDiagnostics() with the Queue return type of the JDK-21-and-earlier javac and hits a NoSuchMethodError on the JDK 22+ List-return javac; the local green run was masked by ~/.mavenrc (machine-local, JAVA_HOME=java-21, from another feature). The fix commit fdb5310 (decision D30): the committed sbom-fixture.cdx.json files at non-ignored paths with the runtime materialization into the generated build/sbom/ layout of the scratch copies (prepare_tree / copy_root), the gjf 2.0.0 pin in the test's pom template (verified on JDK 21 and JDK 25) and the apply-step failure surface (the captured mvnw log on failure). The green re-run (52488939397): all 34 jobs passed, including the two that were red. The feature status is review. What remains: phase 900 post-merge (owner-run: just release 1.2.0, the close-out ticks + the TSK status done, the conditional de ss re-sync waiting on SpecMgr #349) and the post-implementation review.
 
 #### 2026-12-29T09:08:35.872Z - CI fix: test hermeticity + the java format matrix
 
