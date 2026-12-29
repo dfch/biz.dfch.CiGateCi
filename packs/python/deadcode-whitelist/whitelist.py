@@ -16,10 +16,11 @@ it is a genuine false positive (a framework false positive, an intentional bare 
 - a re-export, a CLI seam, a metaclass or decorator registration), not real dead code.
 Genuine dead code found by vulture should be deleted instead.
 
-There are no entries yet: the pinned vulture finds no dead code in this repository (the
-gate scans it with --min-confidence 60, the SpecMgr invocation, and the standard noise
-exclusions; the test functions of tests/ get the pytest handling of vulture - test_*
-functions and methods and Test* classes are not reported). An entry looks like:
+There are two entries below, both framework false positives (the http.server handler of
+the test API of tests/test_check_branch_flow.py: BaseHTTPRequestHandler dispatches
+`do_GET` reflectively and calls `log_message` as its logging hook; neither is called by
+name in the code). The test functions of tests/ get the pytest handling of vulture -
+test_* functions and methods and Test* classes are not reported. An entry looks like:
 
     # <why the name is intentional>
     <name>
@@ -28,3 +29,8 @@ functions and methods and Test* classes are not reported). An entry looks like:
 The recipe: dead-code (one CI job, job id dead-code); the pins: VULTURE_VERSION of
 tools/versions.env. The pack: packs/python/README.md.
 """
+
+# The methods of the http.server request handler of the test API: the framework calls
+# them reflectively (do_GET dispatches the GET method, log_message is the logging hook).
+do_GET
+log_message

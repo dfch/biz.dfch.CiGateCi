@@ -34,6 +34,9 @@ GOOD_VERSIONS = (
     "KNIP_VERSION=6.59.0\n"
     "LUACHECK_VERSION=1.2.0\n"
     f"LUACHECK_SHA256={HEX}\n"
+    # The diagrams pin (feat-6-gate-improvement-1-2-0, phase 140): the PlantUML
+    # renderer of the gate, a digest-pinned container.
+    f"PLANTUML_IMAGE=plantuml/plantuml:1.2026.10@sha256:{HEX}\n"
 )
 
 
@@ -80,6 +83,23 @@ def test_missing_dead_code_key_fails(tmp_path):
     # The dead-code pins of feat-6 (phase 130): the five tool pins and the two
     # checksums of the checksummed downloads (the OSV-Scanner pattern).
     build(tmp_path, versions=GOOD_VERSIONS.replace("VULTURE_VERSION=2.16\n", ""))
+    assert check_pins.main(["--root", str(tmp_path)]) == EXIT_FAIL
+
+
+def test_missing_knip_key_fails(tmp_path):
+    # KNIP_VERSION is one of the five dead-code pins of D24; phase 140 adds it to
+    # REQUIRED_KEYS (it was the one pin the phase-130 list missed).
+    build(tmp_path, versions=GOOD_VERSIONS.replace("KNIP_VERSION=6.59.0\n", ""))
+    assert check_pins.main(["--root", str(tmp_path)]) == EXIT_FAIL
+
+
+def test_missing_diagrams_key_fails(tmp_path):
+    # The diagrams pin of feat-6 (phase 140): the PlantUML renderer of the gate, a
+    # digest-pinned container.
+    build(
+        tmp_path,
+        versions=GOOD_VERSIONS.replace("PLANTUML_IMAGE=plantuml/plantuml:1.2026.10@sha256:" + HEX + "\n", ""),
+    )
     assert check_pins.main(["--root", str(tmp_path)]) == EXIT_FAIL
 
 

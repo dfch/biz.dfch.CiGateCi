@@ -89,8 +89,12 @@ REQUIRED_KEYS = (
     "ROE_VERSION",
     "PMD_VERSION",
     "PMD_SHA256",
+    "KNIP_VERSION",
     "LUACHECK_VERSION",
     "LUACHECK_SHA256",
+    # The diagrams gate (feat-6-gate-improvement-1-2-0, phase 140): the PlantUML
+    # renderer of the gate, a digest-pinned container (the ACTIONLINT_IMAGE form).
+    "PLANTUML_IMAGE",
 )
 EXACT_VERSION = re.compile(r"[0-9]+(?:\.[0-9]+){1,3}")
 DIGEST = r"@sha256:[0-9a-f]{64}"

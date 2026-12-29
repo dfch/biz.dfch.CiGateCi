@@ -11,9 +11,9 @@
 # - The workflow can only read the repository, and the checkout keeps no credentials.
 #
 # A tool that a gate needs on the runner is installed by ./.github/actions/setup, not by an
-# extra step here. The jobs that run a pinned container (check-workflows, secret-scan) use
-# the Docker of the runner. Every job has a timeout, so a hanging tool cannot hold a runner
-# for the default six hours.
+# extra step here. The jobs that run a pinned container (check-workflows, secret-scan,
+# diagrams) use the Docker of the runner. Every job has a timeout, so a hanging tool cannot
+# hold a runner for the default six hours.
 name: CI
 
 on:
@@ -138,6 +138,116 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: just dead-code
+
+  # The diagrams gate (feat-6, phase 140; decision D25): it renders diagrams/**/*.puml
+  # offline in the digest-pinned PlantUML container, so it uses the Docker of the runner
+  # (like check-workflows and secret-scan). This repository carries no diagrams: the gate
+  # passes vacuously; a consuming repository with diagrams/ gets the stale/orphan check.
+  diagrams:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just diagrams
+
+  # The per-pack build, format and test gates (feat-6, phase 140; task 140.120; REQ-007):
+  # the dotnet, java and js-ts packs (the GraphMgr dotnet trio as the model). This
+  # repository carries python only, so the nine gates pass vacuously here; a consuming
+  # repository runs them with the toolchain its pack documents (the setup action of that
+  # repository installs it). The check-branch-flow gate is not here: it runs in
+  # branch-flow.yml (pull_request_target).
+  format-dotnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just format-dotnet
+
+  build-dotnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just build-dotnet
+
+  test-dotnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just test-dotnet
+
+  format-java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just format-java
+
+  build-java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just build-java
+
+  test-java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just test-java
+
+  format-js-ts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just format-js-ts
+
+  build-js-ts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just build-js-ts
+
+  test-js-ts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just test-js-ts
 
   reuse-lint:
     runs-on: ubuntu-latest

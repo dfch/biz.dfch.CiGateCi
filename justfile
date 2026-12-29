@@ -110,6 +110,80 @@ license-check: sbom
 dead-code:
     @{{ just_executable() }} _gate dead_code.py 130.100
 
+# Gate expansion (feat-6-gate-improvement-1-2-0, phase 140; the Tier 1 gates the owner
+# confirmed on 2026-12-28: diagrams, check-branch-flow, the per-pack build/format/test
+# gates; decision D25).
+
+# Gate: the committed diagram SVGs are complete and up to date: it renders
+# diagrams/**/*.puml offline in the digest-pinned PlantUML container (PLANTUML_IMAGE of
+# tools/versions.env) and fails on a stale or an orphaned SVG. A repository without
+# diagrams passes. The builder is render-diagrams below, not this gate (the GraphMgr and
+# SpecVwr precedent).
+diagrams:
+    @{{ just_executable() }} _gate diagrams.py 140.100
+
+# Render the diagram SVGs again and remove the orphaned SVGs (not a gate: the builder of
+# the diagrams gate above; it has no CI job of its own).
+render-diagrams:
+    @uv run --frozen python tools/gates/diagrams.py --render
+
+# Gate: a pull request into main comes from a release/* branch of this repository (the
+# GraphMgr precedent). It fails closed (exit 2) without the event context or
+# GITHUB_TOKEN; other events and a local run pass. The CI job is branch-flow.yml
+# (pull_request_target); `--base REF --head REF` simulates a pull request locally.
+check-branch-flow *args:
+    @{{ just_executable() }} _gate check_branch_flow.py 140.110 {{ args }}
+
+# The per-pack build, format and test gates (feat-6, task 140.120; REQ-007): the dotnet,
+# java and js-ts packs carry their build, format and test gates (the GraphMgr dotnet trio
+# as the model); python stays on lint-python and test-gates. Each gate detects the
+# projects of its pack at the root of the repository; a repository without a project of
+# the pack passes the gate with an informational line (the dead-code "no language"
+# pattern) - this repository is python-only, all nine pass here vacuously.
+
+# Gate: the C# code follows .editorconfig (dotnet format --verify-no-changes after a
+# locked restore; the GraphMgr model).
+format-dotnet:
+    @{{ just_executable() }} _gate format_dotnet.py 140.120
+
+# Gate: the dotnet projects build in Release with 0 warnings (locked restore,
+# /warnaserror; the GraphMgr model).
+build-dotnet:
+    @{{ just_executable() }} _gate build_dotnet.py 140.120
+
+# Gate: the unit tests of the dotnet projects pass (dotnet test -c Release after a
+# locked restore).
+test-dotnet:
+    @{{ just_executable() }} _gate test_dotnet.py 140.120
+
+# Gate: the Java code follows the formatter the pom wires in (the Maven Wrapper runs
+# spotless:check; the java pack toolchain).
+format-java:
+    @{{ just_executable() }} _gate format_java.py 140.120
+
+# Gate: the java project builds with the Maven Wrapper (package, compiler warnings as
+# errors; the java pack toolchain).
+build-java:
+    @{{ just_executable() }} _gate build_java.py 140.120
+
+# Gate: the unit tests of the java project pass (./mvnw test; the java pack toolchain).
+test-java:
+    @{{ just_executable() }} _gate test_java.py 140.120
+
+# Gate: the js-ts code follows the format check of the project (pnpm run format:check
+# after the frozen install; the js-ts pack toolchain).
+format-js-ts:
+    @{{ just_executable() }} _gate format_js_ts.py 140.120
+
+# Gate: the js-ts project builds (pnpm run build after the frozen install).
+build-js-ts:
+    @{{ just_executable() }} _gate build_js_ts.py 140.120
+
+# Gate: the unit tests of the js-ts project pass (pnpm exec vitest run after the frozen
+# install).
+test-js-ts:
+    @{{ just_executable() }} _gate test_js_ts.py 140.120
+
 # Diagnostic: the installed tool versions against tools/versions.env (a mismatch exits 1).
 verify-tools:
     @{{ just_executable() }} _gate verify_tools.py 120.110

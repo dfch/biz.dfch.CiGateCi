@@ -97,6 +97,52 @@ dead-code:
 
 One CI job (job id `dead-code`).
 
+## Build, format and test: the per-pack gates (feat-6, phase 140)
+
+The standard carries the java trio of the GraphMgr model (REQ-007, decision D25):
+
+```just
+# Gate: the Java code follows the formatter the pom wires in.
+format-java:
+    @uv run --frozen python tools/gates/format_java.py
+
+# Gate: the java project builds with the Maven Wrapper.
+build-java:
+    @uv run --frozen python tools/gates/build_java.py
+
+# Gate: the unit tests of the java project pass.
+test-java:
+    @uv run --frozen python tools/gates/test_java.py
+```
+
+One CI job per recipe (the job ids `format-java`, `build-java`, `test-java`).
+
+Detection: the gates find the java project at the root of the repository - `pom.xml` is
+the Maven anchor; a Gradle marker (`build.gradle`, `build.gradle.kts`) without a
+`pom.xml` stops the gate (exit 2): this pack documents the Maven Wrapper as its
+toolchain, and the gate never runs an invocation it does not document (a Gradle
+repository adapts the recipes to its wrapper). A repository without a marker passes the
+gate with an informational line (the dead-code "no language" pattern).
+
+The toolchain is the Maven Wrapper: `./mvnw` is committed (the wrapper pins Maven; the
+Adoption section adds it). The invocations:
+
+* `format-java`: `./mvnw --batch-mode --no-transfer-progress spotless:check`. The pom
+  wires the formatter - the reference is `com.diffplug.spotless:spotless-maven-plugin`
+  (e.g. with `googleJavaFormat`); a pom without the plugin stops the gate (exit 2, the
+  roe-manifest precedent: a missing tooling pin is an operational error with guidance).
+  A finding means the formatter would change something (run `./mvnw spotless:apply` and
+  commit).
+* `build-java`: `./mvnw --batch-mode --no-transfer-progress -DskipTests
+  -Dmaven.compiler.showWarnings=true -Dmaven.compiler.failOnWarning=true package` - the
+  package phase, the tests belong to test-java, compiler warnings as errors (the
+  "warnings as errors" of the GraphMgr model).
+* `test-java`: `./mvnw --batch-mode --no-transfer-progress test` (the test-unit recipe
+  of this pack; the JUnit Platform runs the JUnit and jqwik tests of the pom).
+
+The exit codes are the house contract: 0 pass, 1 a finding, 2 an operational error (no
+Maven Wrapper, the Gradle-only stop, the formatter not wired in).
+
 ## Adoption
 
 1. Add the Maven Wrapper (`./mvnw`) and the pom with the pinned test tools.

@@ -1,0 +1,2 @@
+<!-- The slnx marker of the fixture. -->
+<Project Sdk="Microsoft.Build.Solution.Slnx" />

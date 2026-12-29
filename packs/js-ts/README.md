@@ -86,6 +86,48 @@ dead-code:
 
 One CI job (job id `dead-code`).
 
+## Build, format and test: the per-pack gates (feat-6, phase 140)
+
+The standard carries the js-ts trio of the GraphMgr model (REQ-007, decision D25):
+
+```just
+# Gate: the js-ts code follows the format check of the project.
+format-js-ts:
+    @uv run --frozen python tools/gates/format_js_ts.py
+
+# Gate: the js-ts project builds.
+build-js-ts:
+    @uv run --frozen python tools/gates/build_js_ts.py
+
+# Gate: the unit tests of the js-ts project pass.
+test-js-ts:
+    @uv run --frozen python tools/gates/test_js_ts.py
+```
+
+One CI job per recipe (the job ids `format-js-ts`, `build-js-ts`, `test-js-ts`).
+
+Detection: the gates find the js-ts project at the root of the repository -
+`package.json`, the dead-code detection marker. A repository without the marker passes
+the gate with an informational line (the dead-code "no language" pattern).
+
+The toolchain is pnpm (this pack documents it): the gates make the locked install
+`pnpm install --frozen-lockfile --ignore-scripts` (the install recipe of this pack;
+`pnpm-lock.yaml` is committed - the "locked restore" of the GraphMgr model) and then
+run the project wiring:
+
+* `format-js-ts`: `pnpm run format:check` - the repository wires its formatter (e.g.
+  prettier) into the `format:check` script; a package.json without the script stops the
+  gate (exit 2, the roe-manifest precedent). A finding means the formatter would change
+  something (run the apply command and commit).
+* `build-js-ts`: `pnpm run build` - the build script of package.json (the SpecMgrDemo
+  model: tsc and the bundler live in it).
+* `test-js-ts`: `pnpm exec vitest run` - the test-unit recipe of this pack; the package
+  must carry vitest (the pinned test runner, `VITEST_VERSION`); a package.json without
+  vitest stops the gate (exit 2).
+
+The exit codes are the house contract: 0 pass, 1 a finding, 2 an operational error
+(pnpm missing, no lock file, the wiring missing, a failed install).
+
 ## Adoption
 
 1. Add `package.json` (exact versions) and `pnpm-lock.yaml`; the setup action
