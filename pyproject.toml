@@ -21,6 +21,9 @@ dev = [
     "pytest>=9.2.0,<10",
     "pyyaml>=6.0.5,<7",
     "ruff>=0.17.8,<0.18",
+    # The license-expression library of the license-check gate (feat-6, phase 120;
+    # the SpecMgrDemo model): it parses the SPDX expressions of the SBOM licences.
+    "license-expression>=30.4.4,<31",
 ]
 
 [tool.uv]

@@ -1,0 +1,1 @@
+-- The sql marker of the fixture.

@@ -1,0 +1,35 @@
+{
+  "results": [
+    {
+      "source": {
+        "type": "filesystem",
+        "path": "/fixture"
+      },
+      "packages": [
+        {
+          "package": {
+            "name": "ghost",
+            "version": "2.0.0",
+            "ecosystem": "npm",
+            "purl": "pkg:npm/ghost@2.0.0"
+          },
+          "groups": [],
+          "vulnerabilities": [
+            {
+              "id": "GHSA-dead-beef-0001",
+              "database_specific": {
+                "severity": "MODERATE"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "experimental_config": {
+    "licenses": {
+      "summary": false,
+      "allowlist": null
+    }
+  }
+}

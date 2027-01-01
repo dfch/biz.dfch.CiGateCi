@@ -1,0 +1,3 @@
+# The fixture baseline with a line of a Critical finding (the wrong baseline: a line of
+# a Critical or High finding is an error of the feature, and the gate stops with it).
+GHSA-cccc-dddd-eeee openssl@1.0.0

@@ -1,0 +1,12 @@
+# The permitted licences of the license-check fixture (feat-6-gate-improvement-1-2-0,
+# task 120.120): the estate's permissive default set.
+
+MIT
+Apache-2.0
+BSD-2-Clause
+BSD-3-Clause
+ISC
+0BSD
+Unlicense
+CC0-1.0
+Python-2.0

@@ -21,9 +21,27 @@ path = ["README.md", "CHANGELOG.md"]
 SPDX-FileCopyrightText = "2026 Ronald Rink, d-fens GmbH, https://d-fens.ch"
 SPDX-License-Identifier = "MIT"
 
+# The generated README variants (feat-4, task 120.135; decision D18): byte-identical full
+# copies of the de/fr README TXT variants, which cannot carry an SPDX header the TXT body
+# does not; REUSE.toml is the mechanism README.md already uses. The files arrive with the
+# README build (phase 140); the annotation covers them from now on (reuse lint accepts
+# annotations for files that do not exist yet).
+[[annotations]]
+path = ["README.de.md", "README.fr.md"]
+SPDX-FileCopyrightText = "2026 Ronald Rink, d-fens GmbH, https://d-fens.ch"
+SPDX-License-Identifier = "MIT"
+
 # JSON cannot hold a comment (for example the vendored manifest).
 [[annotations]]
 path = "**/*.json"
+SPDX-FileCopyrightText = "2026 Ronald Rink, d-fens GmbH, https://d-fens.ch"
+SPDX-License-Identifier = "MIT"
+
+# The severity levels file of the breaking-changes gate (feat-6, phase 150): oasdiff
+# reads every line strictly (a comment line stops it with exit code 106), so the file
+# cannot carry an SPDX header - the annotation is the mechanism (the uv.lock precedent).
+[[annotations]]
+path = "tools/breaking/oasdiff-severity-levels.txt"
 SPDX-FileCopyrightText = "2026 Ronald Rink, d-fens GmbH, https://d-fens.ch"
 SPDX-License-Identifier = "MIT"
 
@@ -47,8 +65,13 @@ path = "tests/fixtures/**"
 SPDX-FileCopyrightText = "2026 Ronald Rink, d-fens GmbH, https://d-fens.ch"
 SPDX-License-Identifier = "MIT"
 
-# The language packs (their READMEs and any gate scripts they carry).
+# The language packs: their READMEs. The packs/** annotation narrows to the pack READMEs
+# when a pack carries a file that carries its own SPDX header (the feat-6, REQ-009 rule;
+# decisions D28, D34 - D28 records the broader condition explicitly: a pack-carried file
+# with its own SPDX header, the literal "gate script" of REQ-009 read as this condition):
+# packs/python carries the dead-code whitelist packs/python/deadcode-whitelist/whitelist.py,
+# which carries its own header.
 [[annotations]]
-path = "packs/**"
+path = "packs/*/README.md"
 SPDX-FileCopyrightText = "2026 Ronald Rink, d-fens GmbH, https://d-fens.ch"
 SPDX-License-Identifier = "MIT"

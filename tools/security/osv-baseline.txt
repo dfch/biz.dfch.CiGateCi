@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Ronald Rink, d-fens GmbH, https://d-fens.ch
+
+# The baseline of the vuln-scan gate (feat-6-gate-improvement-1-2-0, task 120.110;
+# the SpecMgrDemo convention, tools/security/osv-baseline.txt). The baseline is EMPTY
+# on purpose: an empty baseline means every finding stops the gate; nothing is
+# pre-baselined (a finding is accepted only through an owner decision, one line at a
+# time, with the reason in the commit that adds it).
+#
+# One line for each accepted finding: the OSV identifier, a space, and the package
+# with its version (<name>@<version>), for example GHSA-4mjr-xmp4-gh2g qs@6.15.1.
+# The file carries the identifiers and the counts only: no advisory text and no copy
+# of a record (the condition of the deviation of the OSV data, the SpecMgrDemo model).
+#
+# The rules of the level gate (tools/gates/vuln_scan.py):
+#   - A finding that is not in this file stops the gate (a new finding).
+#   - A finding that is Critical or High stops the gate in each case. This file must
+#     have no line of these levels: a line of such a finding is an error of the feature.
+#   - A line of this file that has no finding any more is a warning: delete the line
+#     (the baseline gets smaller).
+#   - A new version of the package is another line: the finding of the old version is
+#     no finding any more.

@@ -1,0 +1,42 @@
+{
+  "results": [
+    {
+      "source": {
+        "type": "filesystem",
+        "path": "/fixture"
+      },
+      "packages": [
+        {
+          "package": {
+            "name": "curl",
+            "version": "8.0.0",
+            "ecosystem": "npm",
+            "purl": "pkg:npm/curl@8.0.0"
+          },
+          "groups": [
+            {
+              "ids": ["GHSA-bbbb-aaaa-dddd"],
+              "aliases": ["CVE-2026-00003", "GHSA-bbbb-aaaa-dddd"],
+              "max_severity": "7.5"
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "id": "GHSA-bbbb-aaaa-dddd",
+              "aliases": ["CVE-2026-00003"],
+              "database_specific": {
+                "severity": "HIGH"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "experimental_config": {
+    "licenses": {
+      "summary": false,
+      "allowlist": null
+    }
+  }
+}

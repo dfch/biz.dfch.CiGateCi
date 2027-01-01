@@ -1,0 +1,30 @@
+{
+  "number": 7,
+  "pull_request": {
+    "number": 7,
+    "base": {
+      "ref": "main",
+      "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "repo": {
+        "full_name": "dfch/biz.dfch.CiGateCi"
+      }
+    },
+    "head": {
+      "ref": "feat-x",
+      "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "repo": {
+        "full_name": "dfch/biz.dfch.CiGateCi"
+      }
+    }
+  },
+  "repository": {
+    "full_name": "dfch/biz.dfch.CiGateCi"
+  },
+  "changes": {
+    "base": {
+      "ref": {
+        "from": "dev"
+      }
+    }
+  }
+}
