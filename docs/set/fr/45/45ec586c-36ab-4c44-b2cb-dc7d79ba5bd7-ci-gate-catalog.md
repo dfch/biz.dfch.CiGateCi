@@ -4,7 +4,7 @@ created: '2026-12-27T20:42:36.259+01:00'
 id: 45ec586c-36ab-4c44-b2cb-dc7d79ba5bd7
 status: draft
 type: set
-updated: '2026-12-29T09:33:35.347+01:00'
+updated: '2027-01-01T06:59:41.851+01:00'
 version: 1.1.0
 ---
 
@@ -54,9 +54,11 @@ une par ligne dans `tools/standard-deviations.txt` - un fichier divergent listé
 garde au lieu d'échouer, et un fichier listé sans dérive est un avertissement de
 déviation obsolète (le retirer). Pour rafraîchir après un changement de standard :
 `just make-manifest --write` régénère le manifeste et imprime le nouveau
-STANDARD_MANIFEST_SHA256 - à mettre dans `tools/standard.env` ; au moment du tag, la
-recette `just release <version>` répète la régénération, épingle le manifeste, committe,
-tape et crée la release GitHub avec le manifeste comme asset.
+STANDARD_MANIFEST_SHA256 - à mettre dans `tools/standard.env` ; au moment de la
+release, `just release-prepare <version>` sur la branche `release/*` répète la
+régénération, épingle le manifeste et committe, et après le merge vers `main`,
+`just release-publish <version>` sur `main` tague, pousse le tag et crée la release GitHub
+avec le manifeste comme asset - les tags viennent uniquement de `main`.
 
 ### Related documents
 
@@ -109,4 +111,5 @@ tape et crée la release GitHub avec le manifeste comme asset.
 - TXT ccb455aa-1259-47c6-9bd0-533c6ca89126: Recette test-gates
 - TXT 8d14531a-1802-42de-a6b3-f88d11bac171: Recette make-manifest
 - TXT fea671ae-d6fe-4308-b01a-ee3470f8d060: Recette make-readme
-- TXT 3d71192e-ee2c-413d-85d9-82e752af4df9: Recette release
+- TXT 3d71192e-ee2c-413d-85d9-82e752af4df9: Recette release-prepare
+- TXT 3c45c0d3-a768-41a1-a46d-bb0f057379cc: Recette release-publish

@@ -4,7 +4,7 @@ created: '2026-12-27T20:44:32.617+01:00'
 id: 8d14531a-1802-42de-a6b3-f88d11bac171
 status: draft
 type: txt
-updated: '2026-12-27T20:44:39.259+01:00'
+updated: '2027-01-01T07:00:08.222+01:00'
 version: 1.0.0
 ---
 
@@ -42,13 +42,13 @@ Pas un gate - il n'a pas de constats ; sa sortie est le manifeste et son sha256.
 régénération voyage avec le commit de fin de phase qui touche un fichier couvert par le
 manifeste (le justfile, tools/gates/*.py et tools/release/*.py sont couverts par la
 liste), pour que chaque frontière de phase garde check-standard vert ; la
-standard_version consignée reste 0.0.0 jusqu'à ce que la recette release écrive la
+standard_version consignée reste 0.0.0 jusqu'à ce que la recette release-prepare écrive la
 version de release (cosmétique - check-standard ne lit jamais ce champ).
 
 ## CI job mapping
 
-Aucun job CI - étape de build propriétaire/locale ; la recette release répète la
-régénération au moment du tag.
+Aucun job CI - étape de build propriétaire/locale ; la recette release-prepare répète
+la régénération sur la branche de release.
 
 ## Related documents
 

@@ -4,7 +4,7 @@ created: '2026-12-27T20:30:37.551+01:00'
 id: 45ec586c-36ab-4c44-b2cb-dc7d79ba5bd7
 status: draft
 type: set
-updated: '2026-12-29T09:33:22.501+01:00'
+updated: '2027-01-01T06:58:30.210+01:00'
 version: 1.1.0
 ---
 
@@ -51,9 +51,11 @@ The marker flow of a consuming repository (feat-1, REQ-006): the vendored manife
 per line in `tools/standard-deviations.txt` - a drifted file listed there warns instead of
 failing, and a listed file without drift any more is a stale-deviation warning (remove it).
 To refresh after a standard change: `just make-manifest --write` regenerates the manifest
-and prints the new STANDARD_MANIFEST_SHA256 - put it into `tools/standard.env`; at tag time
-the `just release <version>` recipe repeats the regeneration, pins the manifest, commits,
-tags and creates the GitHub release with the manifest asset.
+and prints the new STANDARD_MANIFEST_SHA256 - put it into `tools/standard.env`; at release
+time `just release-prepare <version>` on the `release/*` branch repeats the regeneration,
+pins the manifest and commits, and after the merge into `main` `just release-publish
+<version>` on `main` tags, pushes the tag and creates the GitHub release with the manifest
+asset - tags come only from `main`.
 
 ### Related documents
 
@@ -106,4 +108,5 @@ tags and creates the GitHub release with the manifest asset.
 - TXT ccb455aa-1259-47c6-9bd0-533c6ca89126: Recipe test-gates
 - TXT 8d14531a-1802-42de-a6b3-f88d11bac171: Recipe make-manifest
 - TXT fea671ae-d6fe-4308-b01a-ee3470f8d060: Recipe make-readme
-- TXT 3d71192e-ee2c-413d-85d9-82e752af4df9: Recipe release
+- TXT 3d71192e-ee2c-413d-85d9-82e752af4df9: Recipe release-prepare
+- TXT 3c45c0d3-a768-41a1-a46d-bb0f057379cc: Recipe release-publish

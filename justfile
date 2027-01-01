@@ -276,10 +276,21 @@ make-manifest *args:
 make-readme:
     @uv run --frozen python tools/gates/make_readme.py
 
-# Release: publish a standard version - regenerate the manifest, tag, and create the GitHub release (owner-run, not a gate).
-release version:
+# Release, step 1 of 2: on a release/* branch - regenerate the manifest, pin it and commit the release (owner-run, not a gate).
+release-prepare version:
     #!/usr/bin/env bash
     set -euo pipefail
+    branch=$(git symbolic-ref --quiet --short HEAD || true)
+    case "$branch" in
+        release/*) ;;
+        *) echo "release-prepare: run on a release/* branch, not '${branch:-a detached HEAD}'" >&2; exit 1 ;;
+    esac
+    if [ -n "$(git status --porcelain)" ]; then
+        echo "release-prepare: the working tree is not clean" >&2; exit 1
+    fi
+    if git rev-parse --quiet --verify "refs/tags/v{{version}}" >/dev/null || [ -n "$(git ls-remote --tags origin "refs/tags/v{{version}}")" ]; then
+        echo "release-prepare: the tag v{{version}} already exists" >&2; exit 1
+    fi
     uv run --frozen python tools/release/make-manifest.py --version "{{version}}" --write
     pin=$(uv run --frozen python -c "import hashlib; print(hashlib.sha256(open('tools/standard-manifest.json', 'rb').read()).hexdigest())")
     sed -i "s/^STANDARD_VERSION=.*/STANDARD_VERSION={{version}}/" tools/standard.env
@@ -287,5 +298,31 @@ release version:
     just check-standard
     git add tools/standard-manifest.json tools/standard.env
     git commit -m "chore(release): v{{version}}"
+    echo "release-prepare: v{{version}} committed on ${branch}; push it, merge the pull request into main, then run 'just release-publish {{version}}' on main"
+
+# Release, step 2 of 2: on main after the release merge - tag, push the tag and create the GitHub release (owner-run, not a gate).
+release-publish version:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    branch=$(git symbolic-ref --quiet --short HEAD || true)
+    if [ "$branch" != "main" ]; then
+        echo "release-publish: run on main, not '${branch:-a detached HEAD}' - tags come only from main" >&2; exit 1
+    fi
+    if [ -n "$(git status --porcelain)" ]; then
+        echo "release-publish: the working tree is not clean" >&2; exit 1
+    fi
+    git fetch --quiet origin main
+    if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+        echo "release-publish: main is not at origin/main - pull or push first" >&2; exit 1
+    fi
+    recorded=$(sed -n 's/^STANDARD_VERSION=//p' tools/standard.env)
+    if [ "$recorded" != "{{version}}" ]; then
+        echo "release-publish: tools/standard.env records STANDARD_VERSION=${recorded}, not {{version}} - run 'just release-prepare {{version}}' on the release branch first" >&2; exit 1
+    fi
+    if git rev-parse --quiet --verify "refs/tags/v{{version}}" >/dev/null || [ -n "$(git ls-remote --tags origin "refs/tags/v{{version}}")" ]; then
+        echo "release-publish: the tag v{{version}} already exists" >&2; exit 1
+    fi
+    just check-standard
     git tag "v{{version}}"
-    gh release create "v{{version}}" tools/standard-manifest.json --title "v{{version}}" --notes "biz.dfch.CiGateCi v{{version}}: the marker manifest for this standard version."
+    git push origin "v{{version}}"
+    gh release create "v{{version}}" tools/standard-manifest.json --verify-tag --title "v{{version}}" --notes "biz.dfch.CiGateCi v{{version}}: the marker manifest for this standard version."

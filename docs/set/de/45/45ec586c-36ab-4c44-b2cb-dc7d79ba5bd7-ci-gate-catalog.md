@@ -4,7 +4,7 @@ created: '2026-12-27T20:40:00.220+01:00'
 id: 45ec586c-36ab-4c44-b2cb-dc7d79ba5bd7
 status: draft
 type: set
-updated: '2026-12-29T09:33:34.752+01:00'
+updated: '2027-01-01T06:59:41.469+01:00'
 version: 1.1.0
 ---
 
@@ -53,9 +53,11 @@ pro Zeile in `tools/standard-deviations.txt` gelistet - eine dort gelistete abwe
 Datei warnt statt zu scheitern, und eine gelistete Datei ohne weitere Drift ist eine
 veraltete-Abweichungswarnung (entfernen). Zum Refresh nach einer Standard-Änderung:
 `just make-manifest --write` regeneriert das Manifest und druckt das neue
-STANDARD_MANIFEST_SHA256 - in `tools/standard.env` eintragen; beim Tagging wiederholt das
-Rezept `just release <version>` die Regenerierung, pinnt das Manifest, committet, taggt
-und erstellt das GitHub-Release mit dem Manifest-Asset.
+STANDARD_MANIFEST_SHA256 - in `tools/standard.env` eintragen; beim Release wiederholt
+`just release-prepare <version>` auf dem `release/*`-Branch die Regenerierung, pinnt das
+Manifest und committet, und nach dem Merge nach `main` taggt `just release-publish
+<version>` auf `main`, pusht den Tag und erstellt das GitHub-Release mit dem
+Manifest-Asset - Tags kommen nur von `main`.
 
 ### Related documents
 
@@ -108,4 +110,5 @@ und erstellt das GitHub-Release mit dem Manifest-Asset.
 - TXT ccb455aa-1259-47c6-9bd0-533c6ca89126: Rezept test-gates
 - TXT 8d14531a-1802-42de-a6b3-f88d11bac171: Rezept make-manifest
 - TXT fea671ae-d6fe-4308-b01a-ee3470f8d060: Rezept make-readme
-- TXT 3d71192e-ee2c-413d-85d9-82e752af4df9: Rezept release
+- TXT 3d71192e-ee2c-413d-85d9-82e752af4df9: Rezept release-prepare
+- TXT 3c45c0d3-a768-41a1-a46d-bb0f057379cc: Rezept release-publish

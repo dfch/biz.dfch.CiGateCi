@@ -4,7 +4,7 @@ created: '2026-12-27T20:30:27.598+01:00'
 id: 8d14531a-1802-42de-a6b3-f88d11bac171
 status: draft
 type: txt
-updated: '2026-12-27T20:30:27.598+01:00'
+updated: '2027-01-01T06:59:59.560+01:00'
 version: 1.0.0
 ---
 
@@ -42,13 +42,13 @@ Not a gate - it has no findings; its output is the manifest and its sha256. The
 regeneration rides with the phase-end commit that touches a manifest-covered file (the
 justfile, tools/gates/*.py and tools/release/*.py are covered by the list), so every phase
 boundary keeps check-standard green; the recorded standard_version stays 0.0.0 until the
-release recipe writes the release version (cosmetic - check-standard never reads that
+release-prepare recipe writes the release version (cosmetic - check-standard never reads that
 field).
 
 ## CI job mapping
 
-No CI job - owner-run/local build step; the release recipe repeats the regeneration at tag
-time.
+No CI job - owner-run/local build step; the release-prepare recipe repeats the regeneration on
+the release branch.
 
 ## Related documents
 

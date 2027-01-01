@@ -4,7 +4,7 @@ created: '2026-12-27T20:42:36.137+01:00'
 id: 58d81483-dcb0-439b-ac3c-b047dc272131
 status: draft
 type: txt
-updated: '2026-12-29T22:00:53.921+01:00'
+updated: '2027-01-01T06:59:42.117+01:00'
 version: 1.0.0
 ---
 
@@ -127,7 +127,10 @@ Publié : `v1.0.0` (le tag et la release GitHub avec le manifeste marqueur). `v1
 la vérification des secrets betterleaks, la documentation des gates (une TXT par recette,
 le SET catalogue, les README générés) et les traductions de/fr ; il livre le manifeste
 marqueur via l'étape propriétaire `just release 1.1.0` (manifeste, tag, asset de release
-GitHub). Voir
+GitHub). À partir de `v1.2.1`, une release demande deux étapes propriétaires :
+`just release-prepare <version>` sur une branche `release/*` (manifeste, épinglage, commit
+de release), puis après le merge vers `main`, `just release-publish <version>` sur `main`
+(tag, asset de release GitHub) - les tags viennent uniquement de `main`. Voir
 `.specmgr/feat/feat-4-v1-1-0-betterleaks-gate-documentation/README.md` pour le plan, le
 journal des décisions et la liste de tâches, et la SOP d'adoption sous `docs/` pour savoir
 comment adopter.

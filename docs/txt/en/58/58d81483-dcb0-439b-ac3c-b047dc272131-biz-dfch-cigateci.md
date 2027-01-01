@@ -4,7 +4,7 @@ created: '2026-12-27T20:30:47.684+01:00'
 id: 58d81483-dcb0-439b-ac3c-b047dc272131
 status: draft
 type: txt
-updated: '2026-12-29T10:46:25.493+01:00'
+updated: '2027-01-01T06:58:24.045+01:00'
 version: 1.0.0
 ---
 
@@ -119,7 +119,10 @@ Released: `v1.0.0` (the tag and the GitHub release with the marker manifest). `v
 carries the betterleaks secret scan, the gate documentation (one TXT per recipe, the
 catalog SET, the generated READMEs) and the de/fr translations; it ships the marker
 manifest through the owner step `just release 1.1.0` (manifest, tag, GitHub release
-asset). See `.specmgr/feat/feat-4-v1-1-0-betterleaks-gate-documentation/README.md` for
+asset). From `v1.2.1` on a release takes two owner steps: `just release-prepare
+<version>` on a `release/*` branch (manifest, pin, release commit), and after the merge
+into `main`, `just release-publish <version>` on `main` (tag, GitHub release asset) - tags
+come only from `main`. See `.specmgr/feat/feat-4-v1-1-0-betterleaks-gate-documentation/README.md` for
 the plan, the decision log and the task list, and the adoption SOP under `docs/` for how
 to adopt.
 

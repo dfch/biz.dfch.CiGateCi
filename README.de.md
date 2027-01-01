@@ -4,7 +4,7 @@ created: '2026-12-27T20:39:54.848+01:00'
 id: 58d81483-dcb0-439b-ac3c-b047dc272131
 status: draft
 type: txt
-updated: '2026-12-31T23:53:16.469+01:00'
+updated: '2027-01-01T06:59:42.006+01:00'
 version: 1.0.0
 ---
 
@@ -127,7 +127,10 @@ Veröffentlicht: `v1.0.0` (der Tag und das GitHub-Release mit dem Marker-Manifes
 `v1.1.0` trägt den betterleaks Secret-Scan, die Gate-Dokumentation (ein TXT pro Rezept,
 der Katalog-SET, die generierten READMEs) und die de/fr-Übersetzungen; es bringt das
 Marker-Manifest durch den Eigentümer-Schritt `just release 1.1.0` (Manifest, Tag,
-GitHub-Release-Asset). Siehe
+GitHub-Release-Asset). Ab `v1.2.1` braucht ein Release zwei Eigentümer-Schritte:
+`just release-prepare <version>` auf einem `release/*`-Branch (Manifest, Pin,
+Release-Commit) und nach dem Merge nach `main` `just release-publish <version>` auf
+`main` (Tag, GitHub-Release-Asset) - Tags kommen nur von `main`. Siehe
 `.specmgr/feat/feat-4-v1-1-0-betterleaks-gate-documentation/README.md` für den Plan, das
 Entscheidungsprotokoll und die Aufgabenliste, und die Adoptierungs-SOP unter `docs/`, wie
 man adoptiert.
