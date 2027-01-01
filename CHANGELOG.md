@@ -7,6 +7,8 @@ Semantic Versioning. Every release tag `vX.Y.Z` publishes the marker manifest
 
 ## [Unreleased]
 
+## [1.2.1] - 2027-01-01
+
 ### Changed
 
 - The specmgr pin `SPECMGR_VERSION` moves from 0.40.0 to 0.42.0 (`tools/versions.env`, the tool-versions and verify-tools documentation in en/de/fr). specmgr 0.42.0 ships the ss spelling in its de heading table (dfch/biz.dfch.SpecMgr issue #349) and drops the sharp-s key; the `validate` and `check-translation-drift` gates need 0.42.0 to parse the de SOPs.
