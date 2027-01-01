@@ -4,7 +4,7 @@ created: '2026-12-27T20:44:32.706+01:00'
 id: 3d71192e-ee2c-413d-85d9-82e752af4df9
 status: draft
 type: txt
-updated: '2027-01-01T06:59:19.425+01:00'
+updated: '2027-01-01T07:02:06.231+01:00'
 version: 1.0.0
 ---
 
@@ -32,8 +32,9 @@ sujet du commit est `chore(release): v<version>` ; le tag `v<version>` suit à l
 
 - 0 : le commit de release est sur la branche de release (manifeste et épinglage).
 - 1 : une précondition n'est pas remplie - la branche courante n'est pas `release/*`,
-  l'arbre de travail n'est pas propre, ou le tag `v<version>` existe déjà (en local ou sur
-  origin).
+  l'arbre de travail n'est pas propre, le tag `v<version>` existe déjà (en local ou sur
+  origin), ou tools/standard.env consigne déjà la version (la release est préparée - pas
+  de second commit de release).
 - Non-zéro sinon : la recette s'arrête à la première étape en échec (set -euo pipefail) -
   un check-standard en échec ou une étape git en échec ; l'étape en échec se nomme
   elle-même dans la sortie.

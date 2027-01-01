@@ -291,6 +291,9 @@ release-prepare version:
     if git rev-parse --quiet --verify "refs/tags/v{{version}}" >/dev/null || [ -n "$(git ls-remote --tags origin "refs/tags/v{{version}}")" ]; then
         echo "release-prepare: the tag v{{version}} already exists" >&2; exit 1
     fi
+    if [ "$(sed -n 's/^STANDARD_VERSION=//p' tools/standard.env)" = "{{version}}" ]; then
+        echo "release-prepare: tools/standard.env already records {{version}} - the release is prepared" >&2; exit 1
+    fi
     uv run --frozen python tools/release/make-manifest.py --version "{{version}}" --write
     pin=$(uv run --frozen python -c "import hashlib; print(hashlib.sha256(open('tools/standard-manifest.json', 'rb').read()).hexdigest())")
     sed -i "s/^STANDARD_VERSION=.*/STANDARD_VERSION={{version}}/" tools/standard.env

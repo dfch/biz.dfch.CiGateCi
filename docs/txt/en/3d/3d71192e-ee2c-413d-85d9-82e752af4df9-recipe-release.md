@@ -4,7 +4,7 @@ created: '2026-12-27T20:30:30.786+01:00'
 id: 3d71192e-ee2c-413d-85d9-82e752af4df9
 status: draft
 type: txt
-updated: '2027-01-01T06:58:10.086+01:00'
+updated: '2027-01-01T07:01:55.311+01:00'
 version: 1.0.0
 ---
 
@@ -32,7 +32,8 @@ commit subject is `chore(release): v<version>`; the tag `v<version>` follows in 
 
 - 0: the release commit is on the release branch (manifest and pin).
 - 1: a precondition failed - the current branch is not `release/*`, the working tree is not
-  clean, or the tag `v<version>` already exists (locally or on origin).
+  clean, the tag `v<version>` already exists (locally or on origin), or tools/standard.env
+  already records the version (the release is prepared - no second release commit).
 - Non-zero otherwise: the recipe stops at the first failing step (set -euo pipefail) - a
   failing check-standard or a failing git step; the failing step names itself in the output.
 

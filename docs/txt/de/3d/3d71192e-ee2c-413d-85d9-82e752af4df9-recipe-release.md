@@ -4,7 +4,7 @@ created: '2026-12-27T20:41:22.379+01:00'
 id: 3d71192e-ee2c-413d-85d9-82e752af4df9
 status: draft
 type: txt
-updated: '2027-01-01T06:59:19.325+01:00'
+updated: '2027-01-01T07:02:06.144+01:00'
 version: 1.0.0
 ---
 
@@ -34,8 +34,9 @@ Schritt 2).
 
 - 0: der Release-Commit liegt auf dem Release-Branch (Manifest und Pin).
 - 1: eine Vorbedingung ist nicht erfüllt - der aktuelle Branch ist nicht `release/*`, der
-  Arbeitsbaum ist nicht clean, oder der Tag `v<version>` existiert bereits (lokal oder auf
-  origin).
+  Arbeitsbaum ist nicht clean, der Tag `v<version>` existiert bereits (lokal oder auf
+  origin), oder tools/standard.env dokumentiert die Version bereits (das Release ist
+  vorbereitet - kein zweiter Release-Commit).
 - Sonst ungleich 0: das Rezept stoppt beim ersten scheiternden Schritt (set -euo pipefail) -
   ein scheiterndes check-standard oder ein scheiternder git-Schritt; der scheiternde
   Schritt nennt sich selbst in der Ausgabe.
