@@ -4,7 +4,7 @@ created: '2026-12-28T22:45:54.111+01:00'
 id: feat-6-gate-improvement-1-2-0
 status: done
 type: feat
-updated: '2026-12-29T22:30:49.680+01:00'
+updated: '2027-01-01T00:01:59.900+01:00'
 version: 1.0.0
 ---
 
@@ -175,7 +175,7 @@ Order of work: the scope confirmation (phase 110) precedes the supply chain (120
 
 - [x] Task 900.100: Owner-run: just release 1.2.0 (manifest, tag v1.2.0, the GitHub release with the manifest asset); tools/standard.env marks 1.2.0. Done: the release commit 4d32bb4 (the manifest standard_version 1.2.0, 42 files; tools/standard.env STANDARD_VERSION=1.2.0, the pin f336385574059ecc6944d45c4b64b17cd1ba6ec7d946ff4fd5227b66a7c320a5), the tag v1.2.0 pushed, the GitHub release published (https://github.com/dfch/biz.dfch.CiGateCi/releases/tag/v1.2.0) with the standard-manifest.json asset.
 - [x] Task 900.110: The TSK 56e9b389 checkbox ticks for the delivered items, the de/fr variant re-sync, a Recent Updates entry and the status switch to done. Done: the final TSK item ticked in en/de/fr (marker-only), the Recent Updates entry prepended + mirrored (the close-out record), the de/fr re-sync verified (drift/coverage --strict green), the TSK status done (en/de/fr); the two remaining items documented as unticked (the optional Design-Note out of scope; the ss re-sync conditional - task 900.120).
-- [ ] Task 900.120: The de ss heading re-sync after the specmgr bump (SpecMgr #349) - conditional, it rides when the upstream lands.
+- [x] Task 900.120: The de ss heading re-sync after the specmgr bump (SpecMgr #349) - conditional, it rides when the upstream lands. Done 2027-01-01 on dev after the v1.2.0 release: specmgr 0.42.0 ships the ss key and drops the sharp-s key, so the two de SOP headings were switched to "Sicherheit und Vorsichtsmassnahmen" in the files; SPECMGR_VERSION 0.40.0 -> 0.42.0 (versions.env, the en/de/fr TXTs, the gate-script comments, re-verified); the remaining de sharp-s words switched to ss; the TSK item ticked in en/de/fr. Ships with the next release (see CHANGELOG [Unreleased]).
 - [x] Task 900.130: Owner-run: retitle the CHANGELOG [Unreleased] block at release time (the v1.2.0 content is under [Unreleased] - D29(a); just release does not edit CHANGELOG.md) before tagging v1.2.0 (the post-implementation review, finding 17; the documented owner release would otherwise publish a changelog with released content under [Unreleased]; decision D31). The v1.1.0 block was retitled in the owner-decision round (the v1.1.0 content now sits under `## [1.1.0] - 2026-12-28`; decision D33) - the task covers the v1.2.0 retitle only. Done: the retitle is committed as c90b8ca (docs(feat-6): retitle the CHANGELOG for the v1.2.0 release), before the release commit 4d32bb4 and the tag v1.2.0.
 
 ## Progress

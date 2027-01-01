@@ -4,7 +4,7 @@ created: '2026-12-29T09:32:03.894+01:00'
 id: 0fdf1d83-72af-4a35-a1a9-119f3cb46c95
 status: draft
 type: txt
-updated: '2026-12-29T10:45:56.654+01:00'
+updated: '2026-12-31T23:53:16.610+01:00'
 version: 1.0.0
 ---
 
@@ -30,7 +30,7 @@ SpecMgrDemo-Mutation-Backend-Modell): die Phase test-compile, dann
 des Moduls und führt die Ziel-Tests der pom auf jedem Mutanten aus. Der Lauf muss grün sein:
 ein roter Lauf stoppt das Rezept (Exit-Code 1). Es erstellt den Bericht (das Lieferergebnis):
 target/pit-reports/ (index.html und mutations.xml - die PIT-Standards; das konsumierende
-Repository hält den Ordner außer git, durch target/) und gibt die Mutations-Zahlen des XML-
+Repository hält den Ordner ausser git, durch target/) und gibt die Mutations-Zahlen des XML-
 Berichts aus. Ein Projekt ohne Test-Source-Rots wird von PIT übersprungen: der Lauf ist grün
 ohne einen Bericht, und das Rezept gibt eine informationale Zeile aus (die Bericht-Kadenz
 braucht die Tests des Moduls; packs/java/README.md dokumentiert die pom-Einbindung).
@@ -68,7 +68,7 @@ Der Haus-Vertrag 0/1/2.
 ## Findings and fix
 
 Ein überlebender Mutant: die Tests verstärken (der Bericht nennt den Mutanten und das
-Modul). Ein roter Lauf: den Lauf-Fehler reparieren. Die Mutation-Score ist ein Maß der
+Modul). Ein roter Lauf: den Lauf-Fehler reparieren. Die Mutation-Score ist ein Mass der
 Testsuite, kein Gate des Pull-Requests; die Kadenz ist nächtlich oder manuell.
 
 ## CI job mapping

@@ -9,7 +9,7 @@ pinned tool before the recipe was wired (task 120.110): uv, just and pre-commit 
 `--version` ("uv 0.13.17 (...)", "just 1.60.0", "pre-commit 4.7.0"); reuse and zizmor are
 resolved with uvx and answer `--version` ("reuse, version 6.3.0", "zizmor 1.33.1");
 specmgr lives under the `version` subcommand -- `specmgr --version` does not exist and
-exits 2, verified against the pinned 0.40.0, which prints exactly "0.40.0"; the container
+exits 2, verified against the pinned 0.42.0, which prints exactly "0.42.0"; the container
 images of versions.env are compared with `docker image inspect` (the digest of the pin
 against the digest of the local image). PYTHON_VERSION is not probed: the setup action
 installs Python through uv, and the .python-version file that carries it is compared by

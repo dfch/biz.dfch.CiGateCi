@@ -4,7 +4,7 @@ created: '2026-12-27T20:39:54.848+01:00'
 id: 58d81483-dcb0-439b-ac3c-b047dc272131
 status: draft
 type: txt
-updated: '2026-12-29T10:46:25.668+01:00'
+updated: '2026-12-31T23:53:16.469+01:00'
 version: 1.0.0
 ---
 
@@ -106,7 +106,7 @@ report-first, kein Schwellenwert bei der Adoption) und `breaking-changes` (der
 OpenAPI-Vertrag; nur wo ein Vertrag existiert). Ein per-Paket-Gate besteht leerlaufend mit
 einer informationalen Zeile, wenn das Repository kein Projekt seines Pakets trägt (dieses
 Repository ist python-only). Die Supply-Chain-Rezepte `sbom` (der Builder), `vuln-scan`
-und `license-check` sind opt-in gemäß Entscheidung D20 und brauchen das Netzwerk;
+und `license-check` sind opt-in gemäss Entscheidung D20 und brauchen das Netzwerk;
 `vuln-scan` und `license-check` sind adoptierte Gates mit einem eigenen CI-Job, `sbom` ist
 ihr Builder und hat keinen, und `render-diagrams` ist der Builder des diagrams-Gates.
 `property-test-java`, `property-test-js-ts`, `mutation-java` und `mutation-js-ts` sind

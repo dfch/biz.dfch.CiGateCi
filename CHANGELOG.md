@@ -7,6 +7,14 @@ Semantic Versioning. Every release tag `vX.Y.Z` publishes the marker manifest
 
 ## [Unreleased]
 
+### Changed
+
+- The specmgr pin `SPECMGR_VERSION` moves from 0.40.0 to 0.42.0 (`tools/versions.env`, the tool-versions and verify-tools documentation in en/de/fr). specmgr 0.42.0 ships the ss spelling in its de heading table (dfch/biz.dfch.SpecMgr issue #349) and drops the sharp-s key; the `validate` and `check-translation-drift` gates need 0.42.0 to parse the de SOPs.
+
+### Fixed
+
+- The German documentation uses the ss spelling throughout: the two de SOP headings read "Sicherheit und Vorsichtsmassnahmen" (feat-6 task 900.120), and the sharp-s words that the v1.2.0 translations reintroduced (gemäss, ausser, Mass, standardmässig, schliesst, ausserhalb) are switched to ss; `README.de.md` is rebuilt.
+
 ## [1.2.0] - 2026-12-29
 
 ### Added

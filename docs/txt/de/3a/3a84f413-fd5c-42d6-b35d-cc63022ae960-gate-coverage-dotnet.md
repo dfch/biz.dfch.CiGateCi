@@ -4,7 +4,7 @@ created: '2026-12-29T09:31:53.670+01:00'
 id: 3a84f413-fd5c-42d6-b35d-cc63022ae960
 status: draft
 type: txt
-updated: '2026-12-29T09:31:53.670+01:00'
+updated: '2026-12-31T23:53:16.877+01:00'
 version: 1.0.0
 ---
 
@@ -19,11 +19,11 @@ Zeile (das dead-code-"no language"-Muster). Für jeden Anker führt es das Locke
 (`dotnet restore --locked-mode <anchor>`; die Lock-Datei packages.lock.json ist committet -
 das GraphMgr-Modell), dann die Tests mit dem coverlet-Collector: `dotnet test <anchor> -c
 Release --no-restore --collect:XPlat Code Coverage`. Die Testprojekte tragen
-coverlet.collector (die SDK-Templates binden ihn standardmäßig ein; die Version ist die des
+coverlet.collector (die SDK-Templates binden ihn standardmässig ein; die Version ist die des
 Repositorys - das dotnet-Paket pinnt seine NuGet-Referenzen in der csproj). Die Suite muss
 grün sein: eine rote Suite stoppt das Gate (Exit-Code 1). Es erstellt den Bericht (das
 Lieferergebnis): die coverage.cobertura.xml-Dateien unter TestResults/ (die Collector-
-Ausgabe; das konsumierende Repository hält den Ordner außer git) und gibt die Zeilen-
+Ausgabe; das konsumierende Repository hält den Ordner ausser git) und gibt die Zeilen-
 Abdeckung jedes Berichts und den Aggregate aus.
 
 REPORT-FIRST (der Plan, REQ-008): kein Schwellenwert bei der Adoption. Ein konsumierendes

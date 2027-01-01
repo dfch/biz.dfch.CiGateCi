@@ -4,7 +4,7 @@ created: '2026-12-28T18:54:39.626+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
 status: done
 type: tsk
-updated: '2026-12-29T22:30:23.630+01:00'
+updated: '2027-01-01T00:01:56.494+01:00'
 version: 1.0.0
 ---
 
@@ -50,12 +50,16 @@ reporté - les points dead-code ci-dessous portent les décisions. -->
 - [x] Restreindre la sonde de table de headings du gate drift à ValueError au lieu de toute Exception (une erreur interne de résolution ou de packaging ne doit pas se dégrader en skip informationnel - code smell de review)
 - [x] Rejeter la langue source 'en' dans tools/translation-languages.txt (une variante EN obligatoire est nonsensée - amélioration de review)
 - [ ] Optionnel : aligner la formulation de la Design Note make-readme du plan feat-4 avec le contrat d'implémentation (une source ambiguë sort aussi 1) - le plan feat-4 est historique ; n'intégrer la correction que si le plan est éditoré à nouveau
-- [ ] Après la livraison de l'orthographe ss par specmgr dans sa table de headings (dfch/biz.dfch.SpecMgr issue #349) et l'arrivée d'un bump de version specmgr : basculer vers ss les deux headings SOP allemands conservés avec sharp s (« Sicherheit und Vorsichtsmaßnahmen ») dans les traductions allemandes, et re-synchroniser la variante allemande
+- [x] Après la livraison de l'orthographe ss par specmgr dans sa table de headings (dfch/biz.dfch.SpecMgr issue #349) et l'arrivée d'un bump de version specmgr : basculer vers ss les deux headings SOP allemands conservés avec sharp s (« Sicherheit und Vorsichtsmaßnahmen ») dans les traductions allemandes, et re-synchroniser la variante allemande
 - [x] Publier v1.2.0 (just release 1.2.0)
 
 ## Mises à jour récentes
 
 <!-- Entrée la plus récente d'abord -- insérer les nouvelles entrées directement sous ce commentaire. -->
+
+### 2026-12-31T23:01:26.000Z - Re-synchronisation des headings de en ss terminée (specmgr 0.42.0)
+
+specmgr 0.42.0 livre l'orthographe ss dans la table de headings de (dfch/biz.dfch.SpecMgr issue #349) ; il retire en même temps la clé avec sharp s, si bien que les deux headings SOP allemands ne se parsaient plus et ont été basculés directement dans les fichiers vers « Sicherheit und Vorsichtsmassnahmen » (specmgr ne peut pas éditer un document non parsable). Le pin SPECMGR_VERSION est passé de 0.40.0 à 0.42.0 (tools/versions.env, les TXT des versions d'outils et de verify-tools en en/de/fr, les deux commentaires de version vérifiée dans les scripts de gate, revérifiés sur 0.42.0). Les autres mots avec sharp s des documents allemands (gemäss, ausser, Mass, standardmässig, schliesst, ausserhalb) ont été basculés vers ss et README.de.md reconstruit. L'élément de re-synchronisation ss est coché en en/de/fr. Gates au vert : validate (156 contrôlés, 0 en échec), check-pins, check-translation-drift --strict et check-translation-coverage --strict (0 constat), check-readme, verify-tools (9 concordants), test-gates (477 réussis).
 
 ### 2026-12-29T21:29:38.979Z - Clôturé : v1.2.0 publié, fonctionnalité terminée
 

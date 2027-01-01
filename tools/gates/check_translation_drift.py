@@ -15,7 +15,7 @@ existence is the coverage gate's job (check-translation-coverage, REQ-009). A la
 the pinned specmgr has no heading table for is an informational skip: the snippet probes
 the heading table (resolve_heading_table, per language, cached) before the tool call and
 the gate prints an INFO line; the skip never counts toward --strict. The probe catches
-ValueError only - the exception the pinned specmgr (0.40.0, verified 2026-12-29) raises
+ValueError only - the exception the pinned specmgr (0.42.0, verified 2026-12-31) raises
 for a language it has no heading table for; any other exception (an internal resolver or
 packaging failure) propagates, the uvx process fails and the gate exits 2: an operational
 failure is never an informational skip (feat-6, task 160.140). A per-pair error of the

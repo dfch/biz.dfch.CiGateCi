@@ -4,7 +4,7 @@ created: '2026-12-29T09:31:18.400+01:00'
 id: 47ebe658-ed52-44cd-bdbd-3a73143611ef
 status: draft
 type: txt
-updated: '2026-12-29T09:31:18.400+01:00'
+updated: '2026-12-31T23:53:17.113+01:00'
 version: 1.0.0
 ---
 
@@ -12,7 +12,7 @@ version: 1.0.0
 
 Zweck: die bekannten Verwundbarkeiten in den Abhängigkeiten (feat-6-gate-improvement-1-2-0,
 task 120.110; REQ-002): OSV-Scanner über die SBOM-Dateien mit dem SpecMgrDemo-Baseline-
-Level-Gate. Das Gate ist OPT-IN gemäß Entscheidung D20: die verpflichtenden neun Gates
+Level-Gate. Das Gate ist OPT-IN gemäss Entscheidung D20: die verpflichtenden neun Gates
 bleiben offline und universell; dieses Gate braucht das Netzwerk (api.osv.dev und den
 Checksummen-Download des Scanners; OSV_SCANNER_VERSION/OSV_SCANNER_SHA256, Linux x86_64).
 Es liest die SBOM-Dateien build/sbom/*.cdx.json von `just sbom` (das Rezept hat sbom als

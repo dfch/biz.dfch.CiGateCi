@@ -4,7 +4,7 @@ created: '2026-12-29T09:32:03.951+01:00'
 id: 26cbcf9c-d70b-489f-96d8-36437d6b50df
 status: draft
 type: txt
-updated: '2026-12-29T09:32:03.951+01:00'
+updated: '2026-12-31T23:53:16.692+01:00'
 version: 1.0.0
 ---
 
@@ -30,8 +30,8 @@ verdrahtet (die Konfiguration trägt den mutierten Umfang, den Test-Runner und d
 Berichtsdateien - das SpecMgrDemo-Modell; ein fehlender Tooling-Pin ist ein operationeller
 Fehler mit Anleitung, nie ein stillers Bestehen). Es führt die Mutationstests aus:
 `pnpm exec stryker run` (die Konfiguration macht den Bericht - das SpecMgrDemo-Modell
-schreibt ihn in mutation-report/; das konsumierende Repository hält den Ordner außer git).
-Die Mutation-Score ist ein Maß der Testsuite, kein Gate des Pull-Requests: ein grüner Lauf
+schreibt ihn in mutation-report/; das konsumierende Repository hält den Ordner ausser git).
+Die Mutation-Score ist ein Mass der Testsuite, kein Gate des Pull-Requests: ein grüner Lauf
 besteht, ein roter Lauf stoppt (Exit-Code 1).
 
 ## Command
@@ -62,7 +62,7 @@ Der Haus-Vertrag 0/1/2.
 ## Findings and fix
 
 Ein überlebender Mutant: die Tests verstärken (der Bericht nennt den Mutanten und die
-Quelle). Ein roter Lauf: den Lauf-Fehler reparieren. Die Mutation-Score ist ein Maß der
+Quelle). Ein roter Lauf: den Lauf-Fehler reparieren. Die Mutation-Score ist ein Mass der
 Testsuite, kein Gate des Pull-Requests; die Kadenz ist nächtlich oder manuell.
 
 ## CI job mapping

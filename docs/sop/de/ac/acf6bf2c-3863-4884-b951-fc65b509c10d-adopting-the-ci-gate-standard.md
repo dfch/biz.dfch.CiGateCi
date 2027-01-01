@@ -52,7 +52,7 @@ Der Eigentümer des adoptierenden Repositorys.
 
 - Keine.
 
-## Sicherheit und Vorsichtsmaßnahmen
+## Sicherheit und Vorsichtsmassnahmen
 
 - Jedes Gate lokal ausführen (`just <gate>`), bis es grün ist, bevor ein Pull Request
   geöffnet wird.

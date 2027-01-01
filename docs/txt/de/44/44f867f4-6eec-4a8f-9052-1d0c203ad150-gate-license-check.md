@@ -4,7 +4,7 @@ created: '2026-12-29T09:31:18.459+01:00'
 id: 44f867f4-6eec-4a8f-9052-1d0c203ad150
 status: draft
 type: txt
-updated: '2026-12-29T09:31:18.459+01:00'
+updated: '2026-12-31T23:53:16.996+01:00'
 version: 1.0.0
 ---
 
@@ -13,7 +13,7 @@ version: 1.0.0
 Zweck: die Lizenzen der SBOM-Dateien gegen die Liste der erlaubten Lizenzen, mit der
 NOTICE- und Lizenz-Attributions-Prüfung eingelegt (feat-6-gate-improvement-1-2-0, task
 120.120; REQ-002; die SpecMgrDemo- und das SpecMgr-Modell). Das Gate ist OPTIONAL und
-opt-in gemäß Entscheidung D20: der Standard bringt das Rezept, das Gate-Skript und die
+opt-in gemäss Entscheidung D20: der Standard bringt das Rezept, das Gate-Skript und die
 Dokumentation; ein konsumierendes Repository aktiviert es in seiner eigenen justfile und
 CI. Es liest die SBOM-Dateien build/sbom/*.cdx.json von `just sbom` (das Rezept hat sbom
 als Voraussetzung) und vergleicht die Lizenz jeder Komponente (verschachtelte Komponenten

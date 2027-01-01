@@ -4,7 +4,7 @@ created: '2026-12-28T18:54:25.770+01:00'
 id: 56e9b389-be88-4dac-ae4e-a0cf642df626
 status: done
 type: tsk
-updated: '2026-12-29T22:30:06.680+01:00'
+updated: '2027-01-01T00:01:35.195+01:00'
 version: 1.0.0
 ---
 
@@ -49,12 +49,16 @@ items below carry the decisions. -->
 - [x] Narrow the drift gate's heading-table probe to ValueError instead of every Exception (an internal resolver or packaging failure should not degrade to an informational skip - review code smell)
 - [x] Reject the source language 'en' in tools/translation-languages.txt (a mandated EN variant is nonsensical - review improvement)
 - [ ] Optional: align the make-readme Design Note wording of the feat-4 plan with the implementation contract (the ambiguous source also exits 1) - the feat-4 plan is historical; fold the correction in only if the plan is edited again
-- [ ] After specmgr ships the ss spelling in the de heading table (dfch/biz.dfch.SpecMgr issue #349) and a specmgr version bump lands: switch the two retained sharp-s SOP headings ("Sicherheit und Vorsichtsmaßnahmen") in the German translations to ss and re-sync the de variant
+- [x] After specmgr ships the ss spelling in the de heading table (dfch/biz.dfch.SpecMgr issue #349) and a specmgr version bump lands: switch the two retained sharp-s SOP headings ("Sicherheit und Vorsichtsmaßnahmen") in the German translations to ss and re-sync the de variant
 - [x] Release v1.2.0 (just release 1.2.0)
 
 ## Recent Updates
 
 <!-- Newest entry first -- prepend new entries directly below this comment. -->
+
+### 2026-12-31T23:01:26.000Z - The de ss heading re-sync done (specmgr 0.42.0)
+
+specmgr 0.42.0 ships the ss spelling in the de heading table (dfch/biz.dfch.SpecMgr issue #349); it also drops the sharp-s key, so the two de SOP headings no longer parsed and were switched to "Sicherheit und Vorsichtsmassnahmen" directly in the files (specmgr cannot edit an unparseable document). The pin SPECMGR_VERSION moved from 0.40.0 to 0.42.0 (tools/versions.env, the tool-versions and verify-tools TXTs in en/de/fr, the two verified-version comments in the gate scripts, re-verified on 0.42.0). The remaining sharp-s words of the de documents (gemäss, ausser, Mass, standardmässig, schliesst, ausserhalb) were switched to ss and README.de.md rebuilt. The ss re-sync item is ticked in en/de/fr. Gates green: validate (156 linted, 0 failed), check-pins, check-translation-drift --strict and check-translation-coverage --strict (0 findings), check-readme, verify-tools (9 match), test-gates (477 passed).
 
 ### 2026-12-29T21:29:38.979Z - Closed out: v1.2.0 released, feature done
 

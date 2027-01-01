@@ -4,7 +4,7 @@ created: '2026-12-29T09:31:53.556+01:00'
 id: a77f9ca5-4608-4ba9-bbfe-2982196b0ab0
 status: draft
 type: txt
-updated: '2026-12-29T10:46:06.533+01:00'
+updated: '2026-12-31T23:53:17.216+01:00'
 version: 1.0.0
 ---
 
@@ -24,7 +24,7 @@ Pinning-Regel der java-Paket-Maven-Plugins - das CYCLONEDX_MAVEN_PLUGIN_VERSION-
 SpecMgrDemo-Coverage-Backend-Modell): prepare-agent, die Phase test (die Unit-Tests des
 Projekts), report. Der Lauf muss grün sein: eine rote Suite stoppt das Gate (Exit-Code 1).
 Es erstellt den Bericht (das Lieferergebnis): target/site/jacoco/ (index.html und
-jacoco.xml - das konsumierende Repository hält den Ordner außer git, durch target/) und gibt
+jacoco.xml - das konsumierende Repository hält den Ordner ausser git, durch target/) und gibt
 die LINE- und BRANCH-Zahlen des Bericht-Elements aus.
 
 REPORT-FIRST (der Plan, REQ-008): kein Schwellenwert bei der Adoption. Ein konsumierendes
